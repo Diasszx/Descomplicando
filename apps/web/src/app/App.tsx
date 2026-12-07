@@ -20,6 +20,9 @@ import {
   PacienteHomePage,
   ProfissionalHomePage,
 } from '@/features/auth/pages/role-home-pages';
+import { GamesCatalogPage } from '@/features/games/pages/games-catalog-page';
+import { GamePlayPage } from '@/features/games/pages/game-play-page';
+import { GameHistoryPage } from '@/features/games/pages/game-history-page';
 
 export function App() {
   return (
@@ -112,6 +115,30 @@ export function App() {
               element={
                 <RoleRouteGuard allowedRoles={['AUTONOMO']}>
                   <DashboardView />
+                </RoleRouteGuard>
+              }
+            />
+            <Route
+              path="/jogos"
+              element={
+                <RoleRouteGuard allowedRoles={['ADMIN', 'PROFISSIONAL', 'PACIENTE', 'AUTONOMO']}>
+                  <GamesCatalogPage />
+                </RoleRouteGuard>
+              }
+            />
+            <Route
+              path="/jogos/historico"
+              element={
+                <RoleRouteGuard allowedRoles={['PROFISSIONAL', 'PACIENTE', 'AUTONOMO']}>
+                  <GameHistoryPage />
+                </RoleRouteGuard>
+              }
+            />
+            <Route
+              path="/jogos/:slug"
+              element={
+                <RoleRouteGuard allowedRoles={['ADMIN', 'PROFISSIONAL', 'PACIENTE', 'AUTONOMO']}>
+                  <GamePlayPage />
                 </RoleRouteGuard>
               }
             />

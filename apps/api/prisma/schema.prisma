@@ -19,6 +19,43 @@ enum UserStatus {
   INACTIVE
 }
 
+enum GameMechanicType {
+  ASSOCIACAO
+  MEMORIA
+  SEQUENCIA
+}
+
+enum GameRuntimeType {
+  INTERNAL
+  EXTERNAL_IFRAME
+}
+
+enum GameCategoryTheme {
+  ROSE
+  EMERALD
+  PURPLE
+  BLUE
+  AMBER
+}
+
+enum TherapeuticPlanStatus {
+  ACTIVE
+  PAUSED
+  COMPLETED
+}
+
+enum GameSessionOrigin {
+  CLINICA_PRESENCIAL
+  CASA_REMOTO
+  TESTE_PROFISSIONAL_AUTONOMO
+}
+
+enum GameSessionStatus {
+  IN_PROGRESS
+  COMPLETED
+  ABANDONED
+}
+
 // Modelagem inicial para validação de conexões e migrations no CI
 model SystemHealthCheck {
   id        String   @id @default(uuid())
@@ -48,6 +85,9 @@ model User {
   createdAt                 DateTime         @default(now()) @map("created_at")
   updatedAt                 DateTime         @updatedAt @map("updated_at")
   mfaSessions               UserMfaSession[]
+  professionalProfile       Professional?
+  patientProfile            Patient?
+  executedGameSessions      GameSession[]    @relation("ExecutedGameSessions")
 
   @@index([role, status])
   @@index([deletedAt])
@@ -65,4 +105,214 @@ model UserMfaSession {
   @@unique([userId, firebaseAuthTime])
   @@index([userId, revokedAt])
   @@map("user_mfa_sessions")
+}
+
+model Professional {
+  id                       String            @id @default(uuid())
+  userId                   String            @unique @map("user_id")
+  professionalRegistration String            @map("professional_registration")
+  phone                    String?
+  deletedAt                DateTime?         @map("deleted_at")
+  createdAt                DateTime          @default(now()) @map("created_at")
+  updatedAt                DateTime          @updatedAt @map("updated_at")
+  user                     User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  patients                 Patient[]
+  therapeuticPlans         TherapeuticPlan[]
+
+  @@index([deletedAt])
+  @@map("professionals")
+}
+
+model Patient {
+  id               String            @id @default(uuid())
+  userId           String            @unique @map("user_id")
+  professionalId   String            @map("professional_id")
+  name             String
+  birthDate        DateTime          @db.Date @map("birth_date")
+  ageGroup         String            @map("age_group")
+  deletedAt        DateTime?         @map("deleted_at")
+  createdAt        DateTime          @default(now()) @map("created_at")
+  updatedAt        DateTime          @updatedAt @map("updated_at")
+  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  professional     Professional      @relation(fields: [professionalId], references: [id], onDelete: Restrict)
+  therapeuticPlans TherapeuticPlan[]
+  gameSessions     GameSession[]
+
+  @@index([professionalId, deletedAt])
+  @@map("patients")
+}
+
+model TherapeuticArea {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  skills    Skill[]
+
+  @@map("therapeutic_areas")
+}
+
+model Skill {
+  id         String                 @id @default(uuid())
+  areaId     String                 @map("area_id")
+  name       String
+  createdAt  DateTime               @default(now()) @map("created_at")
+  updatedAt  DateTime               @updatedAt @map("updated_at")
+  area       TherapeuticArea        @relation(fields: [areaId], references: [id], onDelete: Cascade)
+  objectives TherapeuticObjective[]
+
+  @@unique([areaId, name])
+  @@map("skills")
+}
+
+model TherapeuticObjective {
+  id          String     @id @default(uuid())
+  skillId     String     @map("skill_id")
+  description String
+  createdAt   DateTime   @default(now()) @map("created_at")
+  updatedAt   DateTime   @updatedAt @map("updated_at")
+  skill       Skill      @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  exercises   Exercise[]
+
+  @@map("therapeutic_objectives")
+}
+
+model Exercise {
+  id          String               @id @default(uuid())
+  objectiveId String               @map("objective_id")
+  name        String
+  description String?
+  createdAt   DateTime             @default(now()) @map("created_at")
+  updatedAt   DateTime             @updatedAt @map("updated_at")
+  objective   TherapeuticObjective @relation(fields: [objectiveId], references: [id], onDelete: Cascade)
+  games       GameExercise[]
+
+  @@map("exercises")
+}
+
+model Game {
+  id             String                @id @default(uuid())
+  slug           String                @unique
+  name           String
+  description    String?
+  categoryLabel  String                @map("category_label")
+  theme          GameCategoryTheme     @default(EMERALD)
+  coverImagePath String?               @map("cover_image_path")
+  mechanicType   GameMechanicType      @map("mechanic_type")
+  runtimeType    GameRuntimeType       @default(INTERNAL) @map("runtime_type")
+  externalUrl    String?               @map("external_url")
+  isActive       Boolean               @default(true) @map("is_active")
+  deletedAt      DateTime?             @map("deleted_at")
+  createdAt      DateTime              @default(now()) @map("created_at")
+  updatedAt      DateTime              @updatedAt @map("updated_at")
+  exercises      GameExercise[]
+  levels         GameLevel[]
+  planReleases   TherapeuticPlanGame[]
+  sessions       GameSession[]
+
+  @@index([isActive, deletedAt])
+  @@map("games")
+}
+
+model GameExercise {
+  gameId     String   @map("game_id")
+  exerciseId String   @map("exercise_id")
+  game       Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  exercise   Exercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+
+  @@id([gameId, exerciseId])
+  @@map("game_exercises")
+}
+
+model GameLevel {
+  id              String        @id @default(uuid())
+  gameId          String        @map("game_id")
+  levelNumber     Int           @map("level_number")
+  title           String
+  difficultyLabel String        @map("difficulty_label")
+  config          Json
+  isActive        Boolean       @default(true) @map("is_active")
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+  game            Game          @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  sessions        GameSession[]
+
+  @@unique([gameId, levelNumber])
+  @@map("game_levels")
+}
+
+model TherapeuticPlan {
+  id             String                @id @default(uuid())
+  patientId      String                @map("patient_id")
+  professionalId String                @map("professional_id")
+  startDate      DateTime              @db.Date @map("start_date")
+  status         TherapeuticPlanStatus @default(ACTIVE)
+  deletedAt      DateTime?             @map("deleted_at")
+  createdAt      DateTime              @default(now()) @map("created_at")
+  updatedAt      DateTime              @updatedAt @map("updated_at")
+  patient        Patient               @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  professional   Professional          @relation(fields: [professionalId], references: [id], onDelete: Restrict)
+  releasedGames  TherapeuticPlanGame[]
+
+  @@index([patientId, status, deletedAt])
+  @@index([professionalId, deletedAt])
+  @@map("therapeutic_plans")
+}
+
+model TherapeuticPlanGame {
+  planId     String          @map("plan_id")
+  gameId     String          @map("game_id")
+  releasedAt DateTime        @default(now()) @map("released_at")
+  plan       TherapeuticPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  game       Game            @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@id([planId, gameId])
+  @@map("therapeutic_plan_games")
+}
+
+model GameSession {
+  id                 String               @id @default(uuid())
+  patientId          String?              @map("patient_id")
+  executedByUserId   String               @map("executed_by_user_id")
+  gameId             String               @map("game_id")
+  levelId            String               @map("level_id")
+  origin             GameSessionOrigin
+  status             GameSessionStatus    @default(IN_PROGRESS)
+  startedAt          DateTime             @default(now()) @map("started_at")
+  endedAt            DateTime?            @map("ended_at")
+  correctCount       Int                  @default(0) @map("correct_count")
+  errorCount         Int                  @default(0) @map("error_count")
+  totalAttempts      Int                  @default(0) @map("total_attempts")
+  durationSeconds    Int                  @default(0) @map("duration_seconds")
+  accuracyPercentage Decimal              @default(0) @db.Decimal(5, 2) @map("accuracy_percentage")
+  deletedAt          DateTime?            @map("deleted_at")
+  createdAt          DateTime             @default(now()) @map("created_at")
+  updatedAt          DateTime             @updatedAt @map("updated_at")
+  patient            Patient?             @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  executedByUser     User                 @relation("ExecutedGameSessions", fields: [executedByUserId], references: [id], onDelete: Restrict)
+  game               Game                 @relation(fields: [gameId], references: [id], onDelete: Restrict)
+  level              GameLevel            @relation(fields: [levelId], references: [id], onDelete: Restrict)
+  attempts           GameSessionAttempt[]
+
+  @@index([patientId, gameId, levelId, status, deletedAt])
+  @@index([executedByUserId, startedAt])
+  @@map("game_sessions")
+}
+
+model GameSessionAttempt {
+  id                  String      @id @default(uuid())
+  sessionId           String      @map("session_id")
+  sequenceOrder       Int         @map("sequence_order")
+  roundNumber         Int         @map("round_number")
+  stimulusId          String      @map("stimulus_id")
+  stimulusLabel       String      @map("stimulus_label")
+  selectedOptionId    String      @map("selected_option_id")
+  selectedOptionLabel String      @map("selected_option_label")
+  isCorrect           Boolean     @map("is_correct")
+  reactionTimeMs      Int         @map("reaction_time_ms")
+  createdAt           DateTime    @default(now()) @map("created_at")
+  session             GameSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, sequenceOrder])
+  @@map("game_session_attempts")
 }

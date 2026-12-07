@@ -1,6 +1,7 @@
 import { type ReactNode, useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from '@/features/auth/hooks/use-auth';
+import { ClinicalContextProvider } from '@/features/patients/context/clinical-context';
 
 interface ProvidersProps {
   children: ReactNode;
@@ -21,7 +22,9 @@ export function Providers({ children }: ProvidersProps) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>{children}</AuthProvider>
+      <AuthProvider>
+        <ClinicalContextProvider>{children}</ClinicalContextProvider>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }
