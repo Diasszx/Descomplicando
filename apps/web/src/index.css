@@ -165,10 +165,57 @@
   }
 }
 
+@keyframes fono-star-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.35) rotate(-18deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.24) rotate(6deg);
+  }
+  85% {
+    transform: scale(0.94) rotate(-2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes fono-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes fono-toast-timer {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
 @layer utilities {
   .animate-stagger-in {
     opacity: 0;
     animation: fono-stagger-in 380ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .animate-star-pop {
+    opacity: 0;
+    animation: fono-star-pop 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .animate-modal-in {
+    animation: fono-modal-in 300ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
 
   .animate-progress-shimmer {
@@ -182,8 +229,37 @@
   }
 }
 
+/* Barra de tempo animada nos toasts Sonner usando tokens semânticos */
+[data-sonner-toast] {
+  overflow: hidden;
+  position: relative;
+}
+
+[data-sonner-toast]::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background-color: hsl(var(--primary));
+  transform-origin: left center;
+  animation: fono-toast-timer 3.5s linear forwards;
+  pointer-events: none;
+}
+
+[data-sonner-toast][data-type='error']::after {
+  background-color: hsl(var(--destructive));
+}
+
+[data-sonner-toast][data-type='warning']::after {
+  background-color: hsl(var(--brand-amber));
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-stagger-in {
+  .animate-stagger-in,
+  .animate-star-pop,
+  .animate-modal-in {
     opacity: 1;
     animation: none;
     transform: none;
@@ -192,5 +268,9 @@
   .animate-progress-shimmer {
     animation: none;
     display: none;
+  }
+
+  [data-sonner-toast]::after {
+    animation: none;
   }
 }

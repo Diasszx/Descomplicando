@@ -37,7 +37,11 @@ Este documento consolida a estrutura, responsabilidades e os **guardrails de seg
     * **Contadores Animados (Count-up):** Métricas numéricas de destaque (KPIs e resumo de partida concluída) devem usar o componente `AnimatedCounter`, animando de `0` até o valor real na montagem.
     * **Barras de Progresso com Vida:** Barras de evolução terapêutica e progresso de rodada devem apresentar preenchimento animado na montagem + brilho sutil (`shimmer`) contínuo.
     * **Sincronização de Áudio de Vitória:** O efeito sonoro de fase concluída (`playLevelComplete`) deve ser disparado **exatamente quando a tela de conclusão (`GameSummaryCard` / `completedSummary`) for carregada**, nunca antes da resposta da API, com controle por `summary.id` para evitar disparos duplicados.
-    * **Acessibilidade de Movimento:** Toda animação DEVE respeitar `prefers-reduced-motion: reduce`, desativando deslocamentos e brilhos para usuários com sensibilidade a movimento.
+    * **Feedback Sensorial (Toasts, Confete & Modal de Vitória):**
+      * Utilizar **Toasts deslizantes (`sonner`)** estilizados com tokens semânticos e barra de tempo animada no lugar de banners estáticos de texto para feedbacks de ações e troca de contexto.
+      * Disparar **confete leve (`triggerCelebrationConfetti` via `canvas-confetti`)** ao concluir uma fase, subir de nível ou atingir uma meta.
+      * Apresentar o encerramento da fase em **Modal de Vitória (`GameSummaryCard`)** exibindo estrelas ganhas uma por uma (`⭐ → ⭐⭐ → ⭐⭐⭐`), XP somado animado (`AnimatedCounter`) e CTA principal 3D `"Continuar"` (`variant="gamified"`).
+    * **Acessibilidade de Movimento:** Toda animação DEVE respeitar `prefers-reduced-motion: reduce`, desativando deslocamentos, confetes e brilhos para usuários com sensibilidade a movimento.
 * **Padrões de Interface:**
   * Paleta clínica e amigável em tons **Azul/Teal e acentos temáticos** via variáveis CSS e classes Tailwind.
   * Tipografia oficial: `Inter`.

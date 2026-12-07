@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { Link } from 'react-router-dom';
+import { toast } from 'sonner';
 import {
   Home,
   BookOpen,
@@ -136,27 +137,21 @@ export const DashboardView: React.FC = () => {
   const { session, isBootstrapping, sessionError, retrySessionSync, logout } = useAuth();
   const [activeNav, setActiveNav] = React.useState('home');
   const [isSidebarCollapsed, setIsSidebarCollapsed] = React.useState(false);
-  const [feedback, setFeedback] = React.useState<string | null>(null);
   const [selectedPatientContext, setSelectedPatientContext] = React.useState<Patient | null>(null);
   const [isLoggingOut, setIsLoggingOut] = React.useState(false);
-  const feedbackTimerRef = React.useRef<number | null>(null);
-
-  React.useEffect(() => {
-    return () => {
-      if (feedbackTimerRef.current !== null) {
-        window.clearTimeout(feedbackTimerRef.current);
-      }
-    };
-  }, []);
 
   const user = session?.user;
 
-  const showFeedback = (msg: string, durationMs = 3000) => {
-    setFeedback(msg);
-    if (feedbackTimerRef.current !== null) {
-      window.clearTimeout(feedbackTimerRef.current);
+  const showFeedback = (
+    msg: string,
+    variant: 'success' | 'info' = 'info',
+    durationMs = 3500,
+  ) => {
+    if (variant === 'success') {
+      toast.success(msg, { duration: durationMs });
+      return;
     }
-    feedbackTimerRef.current = window.setTimeout(() => setFeedback(null), durationMs);
+    toast.info(msg, { duration: durationMs });
   };
 
   const handleLogout = async () => {
@@ -176,16 +171,20 @@ export const DashboardView: React.FC = () => {
     setActiveNav(itemId);
   };
 
-  const handleActionClick = (msg: string) => {
-    showFeedback(msg, 3000);
+  const handleActionClick = (msg: string, variant: 'success' | 'info' = 'info') => {
+    showFeedback(msg, variant, 3500);
   };
 
   const handleSelectPatientContext = (patient: Patient | null) => {
     setSelectedPatientContext(patient);
     if (patient) {
-      showFeedback(`Contexto ativo: ${patient.nome}. Partidas gravadas no prontuário.`, 4000);
+      showFeedback(
+        `Contexto ativo: ${patient.nome}. Partidas gravadas no prontuário.`,
+        'success',
+        4000,
+      );
     } else {
-      showFeedback('Contexto livre: Seu Perfil Profissional (modo testes).', 4000);
+      showFeedback('Contexto livre: Seu Perfil Profissional (modo testes).', 'info', 3500);
     }
   };
 
@@ -466,12 +465,6 @@ export const DashboardView: React.FC = () => {
                 <span>Desmarcar</span>
               </button>
             </div>
-          </div>
-        )}
-
-        {feedback && (
-          <div className="p-3.5 rounded-xl bg-card border border-primary/30 text-primary font-semibold text-xs animate-in fade-in">
-            {feedback}
           </div>
         )}
 
