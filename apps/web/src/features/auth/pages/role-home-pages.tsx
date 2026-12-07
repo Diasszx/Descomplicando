@@ -21,6 +21,7 @@ export function AdminHomePage() {
       pageSubtitle="Gerenciamento global de conteúdos terapêuticos, profissionais e segurança clínica."
       navItems={[
         { id: 'overview', label: 'Visão Geral', icon: Home },
+        { id: 'games', label: 'Jogos', icon: Gamepad2, to: '/jogos' },
         { id: 'professionals', label: 'Profissionais', icon: Users },
         { id: 'catalog', label: 'Conteúdos Base', icon: LayoutGrid },
         { id: 'security', label: 'Segurança e MFA', icon: Shield },
@@ -72,6 +73,7 @@ export function ProfissionalHomePage() {
       pageSubtitle="Acompanhe seus pacientes, prescreva planos terapêuticos e acesse atividades clínicas."
       navItems={[
         { id: 'overview', label: 'Visão Geral', icon: Home },
+        { id: 'games', label: 'Jogos', icon: Gamepad2, to: '/jogos' },
         { id: 'patients', label: 'Meus Pacientes', icon: Users },
         { id: 'plans', label: 'Planos Terapêuticos', icon: ClipboardList },
         { id: 'metrics', label: 'Evolução Clínica', icon: Activity },
@@ -138,7 +140,7 @@ export function PacienteHomePage() {
       pageSubtitle="Jogos fonoaudiológicos liberados no seu plano terapêutico."
       showOptionalMfaAction
       navItems={[
-        { id: 'overview', label: 'Meus Jogos', icon: Gamepad2 },
+        { id: 'overview', label: 'Jogos', icon: Gamepad2, to: '/jogos' },
         { id: 'lessons', label: 'Plano Terapêutico', icon: BookOpen },
       ]}
     >
