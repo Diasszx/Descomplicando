@@ -1,5 +1,6 @@
 import { Suspense, useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import axios from 'axios';
 import type { GameDetailResponse, GameLevelDetail } from '@fono/shared';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -84,7 +85,11 @@ export function GameRunner({ game }: GameRunnerProps) {
       {session.startError && (
         <Alert variant="destructive">
           <p className="text-sm">
-            Não foi possível iniciar a sessão deste nível. Verifique suas permissões e tente novamente.
+            {axios.isAxiosError(session.startError) &&
+            typeof (session.startError.response?.data as { message?: unknown } | undefined)?.message ===
+              'string'
+              ? (session.startError.response?.data as { message: string }).message
+              : 'Não foi possível iniciar a sessão deste nível. Verifique suas permissões e tente novamente.'}
           </p>
         </Alert>
       )}

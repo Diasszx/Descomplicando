@@ -129,7 +129,7 @@ export function App() {
             <Route
               path="/jogos/historico"
               element={
-                <RoleRouteGuard allowedRoles={['PROFISSIONAL', 'PACIENTE', 'AUTONOMO']}>
+                <RoleRouteGuard allowedRoles={['ADMIN', 'PROFISSIONAL', 'PACIENTE', 'AUTONOMO']}>
                   <GameHistoryPage />
                 </RoleRouteGuard>
               }

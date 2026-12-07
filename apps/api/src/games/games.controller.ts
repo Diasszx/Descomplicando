@@ -64,7 +64,7 @@ export class GamesController {
 
   @Post('sessions')
   @HttpCode(HttpStatus.CREATED)
-  @Roles('PROFISSIONAL', 'PACIENTE', 'AUTONOMO')
+  @Roles('ADMIN', 'PROFISSIONAL', 'PACIENTE', 'AUTONOMO')
   async startSession(
     @CurrentUser() actor: CurrentAuthUser | undefined,
     @Body(new ZodValidationPipe(StartGameSessionRequestSchema)) body: StartGameSessionRequest,
@@ -74,7 +74,7 @@ export class GamesController {
   }
 
   @Get('sessions/history')
-  @Roles('PROFISSIONAL', 'PACIENTE', 'AUTONOMO')
+  @Roles('ADMIN', 'PROFISSIONAL', 'PACIENTE', 'AUTONOMO')
   async listHistory(
     @CurrentUser() actor: CurrentAuthUser | undefined,
     @Query('patientId') patientId?: string,
@@ -90,7 +90,7 @@ export class GamesController {
   }
 
   @Get('sessions/:sessionId')
-  @Roles('PROFISSIONAL', 'PACIENTE', 'AUTONOMO')
+  @Roles('ADMIN', 'PROFISSIONAL', 'PACIENTE', 'AUTONOMO')
   async getSessionDetail(
     @CurrentUser() actor: CurrentAuthUser | undefined,
     @Param('sessionId', createUuidPipe('sessão')) sessionId: string,
@@ -100,7 +100,7 @@ export class GamesController {
   }
 
   @Post('sessions/:sessionId/attempts')
-  @Roles('PROFISSIONAL', 'PACIENTE', 'AUTONOMO')
+  @Roles('ADMIN', 'PROFISSIONAL', 'PACIENTE', 'AUTONOMO')
   async recordAttempt(
     @CurrentUser() actor: CurrentAuthUser | undefined,
     @Param('sessionId', createUuidPipe('sessão')) sessionId: string,
@@ -115,7 +115,7 @@ export class GamesController {
 
   @Patch('sessions/:sessionId/finish')
   @HttpCode(HttpStatus.OK)
-  @Roles('PROFISSIONAL', 'PACIENTE', 'AUTONOMO')
+  @Roles('ADMIN', 'PROFISSIONAL', 'PACIENTE', 'AUTONOMO')
   async finishSession(
     @CurrentUser() actor: CurrentAuthUser | undefined,
     @Param('sessionId', createUuidPipe('sessão')) sessionId: string,
