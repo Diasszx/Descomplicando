@@ -11,6 +11,7 @@ export interface RoleNavItem {
   id: string;
   label: string;
   icon: LucideIcon;
+  to?: string;
 }
 
 export interface RoleHomeShellProps {
@@ -77,18 +78,29 @@ export function RoleHomeShell({
             {navItems.map((item) => {
               const Icon = item.icon;
               const isSelected = activeNav === item.id;
+              const itemClasses = cn(
+                'w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-sm font-semibold transition-all duration-200',
+                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                isSelected
+                  ? 'bg-sidebar-active text-sidebar-active-foreground shadow-xs'
+                  : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+              );
+
+              if (item.to) {
+                return (
+                  <Link key={item.id} to={item.to} className={itemClasses}>
+                    <Icon className="w-5 h-5" aria-hidden="true" />
+                    <span>{item.label}</span>
+                  </Link>
+                );
+              }
+
               return (
                 <button
                   key={item.id}
                   type="button"
                   onClick={() => setActiveNav(item.id)}
-                  className={cn(
-                    'w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-sm font-semibold transition-all duration-200',
-                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                    isSelected
-                      ? 'bg-sidebar-active text-sidebar-active-foreground shadow-xs'
-                      : 'text-muted-foreground hover:bg-muted hover:text-foreground',
-                  )}
+                  className={itemClasses}
                 >
                   <Icon className="w-5 h-5" aria-hidden="true" />
                   <span>{item.label}</span>

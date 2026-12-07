@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   Home,
   BookOpen,
+  Gamepad2,
   Users,
   Activity,
   Bell,
@@ -33,10 +34,12 @@ interface NavItem {
   id: string;
   label: string;
   icon: LucideIcon;
+  to?: string;
 }
 
 const NAV_ITEMS: NavItem[] = [
   { id: 'home', label: 'Início', icon: Home },
+  { id: 'games', label: 'Jogos', icon: Gamepad2, to: '/jogos' },
   { id: 'patients', label: 'Pacientes', icon: Users },
   { id: 'lessons', label: 'Exercícios & Jogos', icon: BookOpen },
   { id: 'logout', label: 'Sair', icon: LogOut },
@@ -238,6 +241,31 @@ export const DashboardView: React.FC = () => {
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const isSelected = activeNav === item.id;
+              const itemClasses = cn(
+                'w-full flex items-center rounded-xl text-sm font-medium transition-all duration-200',
+                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                isSidebarCollapsed ? 'justify-center p-3' : 'gap-3 px-3.5 py-2.5',
+                isSelected
+                  ? 'bg-sidebar-active text-sidebar-active-foreground shadow-xs font-semibold'
+                  : 'text-sidebar-foreground/80 hover:bg-sidebar-card/80 hover:text-sidebar-foreground transition-colors',
+              );
+
+              if (item.to) {
+                return (
+                  <Link
+                    key={item.id}
+                    to={item.to}
+                    title={isSidebarCollapsed ? item.label : undefined}
+                    className={itemClasses}
+                  >
+                    <Icon className="w-5 h-5 shrink-0" aria-hidden="true" />
+                    {!isSidebarCollapsed && (
+                      <span className="truncate animate-in fade-in duration-200">{item.label}</span>
+                    )}
+                  </Link>
+                );
+              }
+
               return (
                 <button
                   key={item.id}
@@ -245,14 +273,7 @@ export const DashboardView: React.FC = () => {
                   disabled={item.id === 'logout' && isLoggingOut}
                   onClick={() => handleNavClick(item.id)}
                   title={isSidebarCollapsed ? item.label : undefined}
-                  className={cn(
-                    'w-full flex items-center rounded-xl text-sm font-medium transition-all duration-200',
-                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                    isSidebarCollapsed ? 'justify-center p-3' : 'gap-3 px-3.5 py-2.5',
-                    isSelected
-                      ? 'bg-sidebar-active text-sidebar-active-foreground shadow-xs font-semibold'
-                      : 'text-sidebar-foreground/80 hover:bg-sidebar-card/80 hover:text-sidebar-foreground transition-colors',
-                  )}
+                  className={itemClasses}
                 >
                   <Icon className="w-5 h-5 shrink-0" aria-hidden="true" />
                   {!isSidebarCollapsed && (

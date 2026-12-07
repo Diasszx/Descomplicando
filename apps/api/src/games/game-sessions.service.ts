@@ -104,14 +104,14 @@ export class GameSessionsService {
         resolvedPatientId = null;
         resolvedOrigin = 'TESTE_PROFISSIONAL_AUTONOMO';
       }
-    } else if (actor.role === 'AUTONOMO') {
+    } else if (actor.role === 'AUTONOMO' || actor.role === 'ADMIN') {
       if (input.patientId) {
-        throw new ForbiddenException('Usuários autônomos não podem gravar sessões para pacientes.');
+        throw new ForbiddenException('Este perfil não pode gravar sessões vinculadas a pacientes.');
       }
       resolvedPatientId = null;
       resolvedOrigin = 'TESTE_PROFISSIONAL_AUTONOMO';
     } else {
-      throw new ForbiddenException('Perfil não autorizado a executar partidas clínicas.');
+      throw new ForbiddenException('Perfil não autorizado a executar partidas.');
     }
 
     const session = await this.prisma.gameSession.create({
@@ -299,9 +299,9 @@ export class GameSessionsService {
         throw new ForbiddenException('Acesso negado ao histórico de outro paciente.');
       }
       whereFilter = { deletedAt: null, patientId: patient.id };
-    } else if (actor.role === 'AUTONOMO') {
+    } else if (actor.role === 'AUTONOMO' || actor.role === 'ADMIN') {
       if (patientIdQuery) {
-        throw new ForbiddenException('Usuários autônomos não acessam histórico de pacientes.');
+        throw new ForbiddenException('Este perfil não acessa histórico clínico de pacientes.');
       }
       whereFilter = { deletedAt: null, executedByUserId: actor.id, patientId: null };
     } else {
