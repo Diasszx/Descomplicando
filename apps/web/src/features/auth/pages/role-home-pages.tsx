@@ -1,8 +1,10 @@
+import { Link } from 'react-router-dom';
 import {
   Activity,
   BookOpen,
   ClipboardList,
   Gamepad2,
+  History,
   Home,
   LayoutGrid,
   Shield,
@@ -91,10 +93,26 @@ export function ProfissionalHomePage() {
           <div className="w-10 h-10 rounded-2xl bg-game-amber-subtle text-game-amber-foreground flex items-center justify-center">
             <ClipboardList className="w-5 h-5" aria-hidden="true" />
           </div>
-          <h2 className="text-base font-bold text-card-foreground">Prescrição de Jogos</h2>
+          <h2 className="text-base font-bold text-card-foreground">Catálogo &amp; Jogos Clínicos</h2>
           <p className="text-sm text-muted-foreground">
-            Selecione atividades fonoaudiológicas alinhadas aos objetivos terapêuticos individuais.
+            Execute jogos no modo teste ou selecione um paciente para gravar diretamente no prontuário.
           </p>
+          <div className="flex flex-wrap gap-2 pt-2">
+            <Link
+              to="/jogos"
+              className="inline-flex h-9 items-center justify-center rounded-xl bg-primary px-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <Gamepad2 className="mr-1.5 h-4 w-4" aria-hidden="true" />
+              Abrir catálogo
+            </Link>
+            <Link
+              to="/jogos/historico"
+              className="inline-flex h-9 items-center justify-center rounded-xl border border-border bg-background px-3 text-sm font-medium text-foreground transition-colors hover:bg-card focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <History className="mr-1.5 h-4 w-4" aria-hidden="true" />
+              Histórico
+            </Link>
+          </div>
         </div>
 
         <div className="bg-card rounded-3xl p-6 border border-border shadow-xs space-y-2">
@@ -125,11 +143,29 @@ export function PacienteHomePage() {
       ]}
     >
       <section aria-label="Jogos liberados no plano terapêutico" className="space-y-4">
-        <div>
-          <h2 className="text-xl font-bold text-foreground">Jogos Liberados</h2>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Complete os exercícios indicados pelo seu fonoaudiólogo para acompanhar sua evolução.
-          </p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-xl font-bold text-foreground">Jogos Liberados</h2>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Complete os exercícios indicados pelo seu fonoaudiólogo para acompanhar sua evolução.
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <Link
+              to="/jogos"
+              className="inline-flex h-9 items-center justify-center rounded-xl bg-primary px-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <Gamepad2 className="mr-1.5 h-4 w-4" aria-hidden="true" />
+              Ver minhas atividades
+            </Link>
+            <Link
+              to="/jogos/historico"
+              className="inline-flex h-9 items-center justify-center rounded-xl border border-border bg-background px-3 text-sm font-medium text-foreground transition-colors hover:bg-card focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <History className="mr-1.5 h-4 w-4" aria-hidden="true" />
+              Meu histórico
+            </Link>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-6">

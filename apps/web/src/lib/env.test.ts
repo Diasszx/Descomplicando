@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { loadWebEnv } from './env';
 
 const VALID_PROD_FIREBASE_ENV = {
+  VITE_MEDIA_BASE_URL: 'https://demo.supabase.co/storage/v1/object/public/fonogames-media',
   VITE_FIREBASE_API_KEY: 'prod-web-key-placeholder',
   VITE_FIREBASE_AUTH_DOMAIN: 'fono-prod.firebaseapp.com',
   VITE_FIREBASE_PROJECT_ID: 'fono-prod',
@@ -38,6 +39,15 @@ describe('WebEnvSchema (loadWebEnv)', () => {
         PROD: true,
       }),
     ).toThrow(/VITE_API_URL/);
+
+    expect(() =>
+      loadWebEnv({
+        VITE_API_URL: 'https://fono-api-xyz.a.run.app',
+        ...VALID_PROD_FIREBASE_ENV,
+        VITE_MEDIA_BASE_URL: 'http://demo.supabase.co/storage/v1/object/public/fonogames-media',
+        PROD: true,
+      }),
+    ).toThrow(/VITE_MEDIA_BASE_URL/);
   });
 
   it('deve rejeitar credenciais Firebase ausentes ou emulador ativo em produção', () => {

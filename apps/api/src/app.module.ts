@@ -7,6 +7,8 @@ import { SafeHttpExceptionFilter } from './common/filters/safe-http-exception.fi
 import { PrismaModule } from './prisma/prisma.module';
 import { HealthModule } from './health/health.module';
 import { AuthModule } from './auth/auth.module';
+import { GamesModule } from './games/games.module';
+import { PatientsModule } from './patients/patients.module';
 
 @Module({
   imports: [
@@ -19,6 +21,8 @@ import { AuthModule } from './auth/auth.module';
     PrismaModule,
     HealthModule,
     AuthModule,
+    GamesModule,
+    PatientsModule,
   ],
   providers: [
     StructuredLoggerService,

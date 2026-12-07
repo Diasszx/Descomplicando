@@ -5,6 +5,7 @@ const DEV_FIREBASE_API_KEY = 'demo-fono-api-key';
 const DEV_FIREBASE_AUTH_DOMAIN = 'demo-fono-local.firebaseapp.com';
 const DEV_FIREBASE_PROJECT_ID = 'demo-fono-local';
 const DEV_FIREBASE_APP_ID = '1:000000000000:web:0000000000000000000000';
+const DEV_MEDIA_BASE_URL = 'http://localhost:5173/mock-media';
 
 const emptyToUndefined = (value: unknown): unknown => (value === '' ? undefined : value);
 
@@ -14,6 +15,13 @@ export const WebEnvSchema = z
       .string()
       .url('VITE_API_URL deve ser uma URL válida')
       .default('http://localhost:3000'),
+    VITE_MEDIA_BASE_URL: z.preprocess(
+      emptyToUndefined,
+      z
+        .string()
+        .url('VITE_MEDIA_BASE_URL deve ser uma URL válida')
+        .default(DEV_MEDIA_BASE_URL),
+    ),
     VITE_FIREBASE_API_KEY: z.preprocess(
       emptyToUndefined,
       z.string().min(1, 'VITE_FIREBASE_API_KEY obrigatório').default(DEV_FIREBASE_API_KEY),
@@ -43,6 +51,13 @@ export const WebEnvSchema = z
           code: z.ZodIssueCode.custom,
           path: ['VITE_API_URL'],
           message: 'Em produção, VITE_API_URL deve utilizar protocolo seguro https://',
+        });
+      }
+      if (!data.VITE_MEDIA_BASE_URL.startsWith('https://')) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['VITE_MEDIA_BASE_URL'],
+          message: 'Em produção, VITE_MEDIA_BASE_URL deve utilizar protocolo seguro https://',
         });
       }
       if (data.VITE_FIREBASE_API_KEY === DEV_FIREBASE_API_KEY) {
@@ -88,6 +103,7 @@ export type WebEnv = z.infer<typeof WebEnvSchema>;
 export function loadWebEnv(source?: Record<string, unknown>): WebEnv {
   const defaultSource: Record<string, unknown> = {
     VITE_API_URL: import.meta.env.VITE_API_URL || 'http://localhost:3000',
+    VITE_MEDIA_BASE_URL: import.meta.env.VITE_MEDIA_BASE_URL,
     VITE_FIREBASE_API_KEY: import.meta.env.VITE_FIREBASE_API_KEY,
     VITE_FIREBASE_AUTH_DOMAIN: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
     VITE_FIREBASE_PROJECT_ID: import.meta.env.VITE_FIREBASE_PROJECT_ID,
