@@ -76,12 +76,13 @@ export const GameCard = React.forwardRef<HTMLDivElement, GameCardProps>(
         {/* Banner Ilustrado Superior */}
         <div
           className={cn(
-            'relative w-full h-36 rounded-xl overflow-hidden flex items-center justify-center p-4 bg-gradient-to-br border border-border/50 shadow-xs',
+            'relative w-full h-44 rounded-xl overflow-hidden flex items-center justify-center bg-gradient-to-br border border-border/50 shadow-xs',
+            !imageUrl && 'p-4',
             THEME_GRADIENTS[theme],
           )}
         >
           {difficultyBadge && (
-            <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-card/90 text-card-foreground border border-border/60 shadow-xs backdrop-blur-xs">
+            <span className="absolute top-2.5 left-2.5 z-10 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-card/90 text-card-foreground border border-border/60 shadow-xs backdrop-blur-xs">
               {difficultyBadge}
             </span>
           )}
@@ -90,7 +91,7 @@ export const GameCard = React.forwardRef<HTMLDivElement, GameCardProps>(
             <img
               src={imageUrl}
               alt={imageAlt || title}
-              className="w-full h-full object-contain drop-shadow-sm group-hover:scale-108 transition-transform duration-300 ease-out pointer-events-none"
+              className="w-full h-full object-cover object-center group-hover:scale-108 transition-transform duration-300 ease-out pointer-events-none"
               loading="lazy"
             />
           ) : (
