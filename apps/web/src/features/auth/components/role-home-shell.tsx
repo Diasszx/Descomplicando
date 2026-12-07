@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { LogOut, ShieldCheck, type LucideIcon } from 'lucide-react';
 import type { UserRole } from '@fono/shared';
 import { Badge } from '@/components/ui/badge';
@@ -39,8 +39,13 @@ export function RoleHomeShell({
   children,
 }: RoleHomeShellProps) {
   const { session, logout } = useAuth();
+  const location = useLocation();
   const [activeNav, setActiveNav] = React.useState(navItems[0]?.id ?? 'overview');
   const [isSigningOut, setIsSigningOut] = React.useState(false);
+
+  const hasRouteMatch = navItems.some(
+    (item) => item.to && (location.pathname === item.to || location.pathname.startsWith(`${item.to}/`)),
+  );
 
   const user = session?.user;
 
@@ -77,7 +82,14 @@ export function RoleHomeShell({
           <nav className="space-y-1.5" aria-label="Menu principal">
             {navItems.map((item) => {
               const Icon = item.icon;
-              const isSelected = activeNav === item.id;
+              const isRouteSelected = item.to
+                ? location.pathname === item.to ||
+                  (item.to !== '/jogos/historico' &&
+                    item.to === '/jogos' &&
+                    location.pathname.startsWith('/jogos/') &&
+                    location.pathname !== '/jogos/historico')
+                : false;
+              const isSelected = hasRouteMatch ? isRouteSelected : activeNav === item.id;
               const itemClasses = cn(
                 'w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-sm font-semibold transition-all duration-200',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
