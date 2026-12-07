@@ -150,30 +150,36 @@ export function SoundImageGame({
         </Button>
       </div>
 
-      {/* Barra de progresso visual */}
+      {/* Barra de progresso visual com brilho sutil (shimmer) */}
       <div
         role="progressbar"
         aria-valuenow={roundIndex + 1}
         aria-valuemin={1}
         aria-valuemax={totalRounds}
         aria-label={`Progresso: rodada ${roundIndex + 1} de ${totalRounds}`}
-        className="h-2.5 w-full overflow-hidden rounded-full bg-muted"
+        className="h-2.5 w-full overflow-hidden rounded-full bg-muted border border-border/40"
       >
         <div
-          className="h-full rounded-full bg-primary transition-all duration-300"
+          className="relative h-full overflow-hidden rounded-full bg-primary transition-[width] duration-500 ease-out"
           style={{ width: `${Math.round(((roundIndex + 1) / totalRounds) * 100)}%` }}
-        />
+        >
+          <span
+            aria-hidden="true"
+            className="animate-progress-shimmer absolute inset-y-0 left-0 w-1/2 pointer-events-none"
+          />
+        </div>
       </div>
 
       {/* Controle de áudio pré-gravado */}
       <div className="flex flex-col items-center gap-3 rounded-2xl border border-border bg-background p-5">
         <Button
           type="button"
+          variant="gamified"
           size="lg"
           onClick={() => void audio.play()}
           disabled={isTransitioning}
           aria-label="Ouvir som novamente"
-          className="h-14 rounded-full px-8 text-base font-semibold"
+          className="h-14 rounded-full px-8 text-base font-bold"
         >
           <Volume2 className="mr-2 h-5 w-5" aria-hidden="true" />
           {audio.status === 'playing'

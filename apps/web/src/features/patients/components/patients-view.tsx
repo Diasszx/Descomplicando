@@ -8,6 +8,8 @@ import {
   Play,
   UserCheck,
 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { AnimatedProgressBar } from '@/components/ui/animated-progress-bar';
 import { INITIAL_PATIENTS, type Patient } from '../types';
 import { PatientModal } from './patient-modal';
 
@@ -90,14 +92,15 @@ export const PatientsView: React.FC<PatientsViewProps> = ({
           </p>
         </div>
 
-        <button
+        <Button
           type="button"
+          variant="gamified"
           onClick={() => setIsModalOpen(true)}
-          className="h-10 px-4 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-bold transition-all shadow-xs flex items-center gap-2 self-start sm:self-auto"
+          className="h-10 px-4 rounded-xl text-xs flex items-center gap-2 self-start sm:self-auto"
         >
           <UserPlus className="w-4 h-4" />
           <span>Cadastrar Novo Paciente</span>
-        </button>
+        </Button>
       </div>
 
       {/* Barra de Filtros e Busca */}
@@ -130,13 +133,14 @@ export const PatientsView: React.FC<PatientsViewProps> = ({
 
       {/* Grid de Cards de Pacientes */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {filteredPatients.map((patient) => {
+        {filteredPatients.map((patient, index) => {
           const isSelected = selectedPatientContextId === patient.id;
 
           return (
             <div
               key={patient.id}
-              className={`bg-card-patient rounded-2xl border p-5 flex flex-col justify-between transition-all duration-200 shadow-xs hover:shadow-md ${
+              style={{ animationDelay: `${index * 50}ms` }}
+              className={`animate-stagger-in bg-card-patient rounded-2xl border p-5 flex flex-col justify-between transition-all duration-200 shadow-xs hover:-translate-y-0.5 hover:shadow-md ${
                 isSelected
                   ? 'border-primary ring-2 ring-primary/20 bg-card-patient'
                   : 'border-border hover:border-primary/40'
@@ -220,16 +224,15 @@ export const PatientsView: React.FC<PatientsViewProps> = ({
 
                 {/* Progresso Terapêutico */}
                 <div className="mt-4 pt-3 border-t border-border/50">
-                  <div className="flex items-center justify-between text-[11px] font-semibold text-foreground mb-1">
+                  <div className="flex items-center justify-between text-[11px] font-semibold text-foreground mb-1.5">
                     <span>Evolução terapêutica</span>
-                    <span className="text-primary font-bold">{patient.progressoPercent}%</span>
+                    <span className="text-primary font-bold tabular-nums">{patient.progressoPercent}%</span>
                   </div>
-                  <div className="w-full bg-card h-2 rounded-full overflow-hidden border border-border/40">
-                    <div
-                      className="bg-primary h-full rounded-full transition-all duration-500"
-                      style={{ width: `${patient.progressoPercent}%` }}
-                    />
-                  </div>
+                  <AnimatedProgressBar
+                    value={patient.progressoPercent}
+                    delayMs={index * 50 + 120}
+                    label={`Evolução terapêutica de ${patient.nome}`}
+                  />
                   <p className="text-[10px] text-muted-foreground mt-1">
                     Último atendimento: {patient.ultimoAtendimento}
                   </p>
@@ -238,18 +241,27 @@ export const PatientsView: React.FC<PatientsViewProps> = ({
 
               {/* Botões de Ação do Card */}
               <div className="mt-5 pt-3 border-t border-border flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleToggleSelectContext(patient)}
-                  className={`flex-1 h-9 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
-                    isSelected
-                      ? 'bg-foreground text-background hover:bg-foreground/90'
-                      : 'bg-primary text-primary-foreground hover:bg-primary-hover shadow-xs'
-                  }`}
-                >
-                  <UserCheck className="w-3.5 h-3.5" />
-                  <span>{isSelected ? 'Desmarcar Paciente' : 'Selecionar Paciente'}</span>
-                </button>
+                {isSelected ? (
+                  <button
+                    type="button"
+                    onClick={() => handleToggleSelectContext(patient)}
+                    className="flex-1 h-9 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 bg-foreground text-background hover:bg-foreground/90"
+                  >
+                    <UserCheck className="w-3.5 h-3.5" />
+                    <span>Desmarcar Paciente</span>
+                  </button>
+                ) : (
+                  <Button
+                    type="button"
+                    variant="gamified"
+                    size="sm"
+                    onClick={() => handleToggleSelectContext(patient)}
+                    className="flex-1 h-9 rounded-xl text-xs flex items-center justify-center gap-1.5"
+                  >
+                    <UserCheck className="w-3.5 h-3.5" />
+                    <span>Selecionar Paciente</span>
+                  </Button>
+                )}
 
                 {onNavigateToGames && (
                   <button

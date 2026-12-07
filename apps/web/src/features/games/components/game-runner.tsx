@@ -1,4 +1,4 @@
-import { Suspense, useCallback, useState } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { Volume2, VolumeX } from 'lucide-react';
@@ -28,6 +28,21 @@ export function GameRunner({ game }: GameRunnerProps) {
 
   const [selectedLevel, setSelectedLevel] = useState<GameLevelDetail | null>(null);
   const [showAbortConfirm, setShowAbortConfirm] = useState(false);
+  const playedSummaryIdRef = useRef<string | null>(null);
+
+  // Toca o som de fase concluída somente quando a tela "Parabéns! Fase concluída" for carregada
+  useEffect(() => {
+    const completedSummaryId = session.completedSummary?.id ?? null;
+    if (!completedSummaryId) {
+      playedSummaryIdRef.current = null;
+      return;
+    }
+    if (playedSummaryIdRef.current === completedSummaryId) {
+      return;
+    }
+    playedSummaryIdRef.current = completedSummaryId;
+    feedbackSounds.playLevelComplete();
+  }, [feedbackSounds, session.completedSummary?.id]);
 
   const handleStartLevel = useCallback(
     async (level: GameLevelDetail) => {
@@ -55,9 +70,8 @@ export function GameRunner({ game }: GameRunnerProps) {
   );
 
   const handleComplete = useCallback(() => {
-    feedbackSounds.playLevelComplete();
     void session.finishActiveSession('COMPLETED');
-  }, [feedbackSounds, session]);
+  }, [session]);
 
   const handleConfirmAbort = useCallback(async () => {
     setShowAbortConfirm(false);

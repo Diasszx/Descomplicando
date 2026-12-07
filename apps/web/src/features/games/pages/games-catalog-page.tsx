@@ -77,7 +77,7 @@ export function GamesCatalogPage() {
             aria-label="Lista de jogos disponíveis"
             className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
           >
-            {games.map((game) => (
+            {games.map((game, index) => (
               <GameCard
                 key={game.id}
                 id={game.id}
@@ -90,6 +90,8 @@ export function GamesCatalogPage() {
                   ? { imageUrl: resolveGameMediaUrl(game.coverImagePath) }
                   : {})}
                 imageAlt={`Capa do jogo ${game.name}`}
+                style={{ animationDelay: `${index * 50}ms` }}
+                className="animate-stagger-in"
                 onPlay={() => navigate(`/jogos/${game.slug}`)}
               />
             ))}

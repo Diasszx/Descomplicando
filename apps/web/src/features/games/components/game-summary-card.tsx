@@ -1,6 +1,7 @@
 import { Trophy, RotateCcw, ArrowRight, ArrowLeft } from 'lucide-react';
 import type { GameSessionSummary } from '@fono/shared';
 import { Button } from '@/components/ui/button';
+import { AnimatedCounter } from '@/components/ui/animated-counter';
 
 export interface GameSummaryCardProps {
   summary: GameSessionSummary;
@@ -34,23 +35,41 @@ export function GameSummaryCard({
       </div>
 
       <div className="grid w-full max-w-2xl grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-xl border border-border bg-background p-4">
+        <div
+          style={{ animationDelay: '0ms' }}
+          className="animate-stagger-in rounded-xl border border-border bg-background p-4"
+        >
           <p className="text-xs font-medium text-muted-foreground">Acertos</p>
-          <p className="mt-1 text-2xl font-bold text-foreground">{summary.correctCount}</p>
-        </div>
-        <div className="rounded-xl border border-border bg-background p-4">
-          <p className="text-xs font-medium text-muted-foreground">Erros</p>
-          <p className="mt-1 text-2xl font-bold text-foreground">{summary.errorCount}</p>
-        </div>
-        <div className="rounded-xl border border-border bg-background p-4">
-          <p className="text-xs font-medium text-muted-foreground">Taxa de Acerto</p>
-          <p className="mt-1 text-2xl font-bold text-primary">
-            {summary.accuracyPercentage.toFixed(0)}%
+          <p className="mt-1 text-2xl font-bold text-foreground">
+            <AnimatedCounter value={summary.correctCount} delayMs={50} />
           </p>
         </div>
-        <div className="rounded-xl border border-border bg-background p-4">
+        <div
+          style={{ animationDelay: '50ms' }}
+          className="animate-stagger-in rounded-xl border border-border bg-background p-4"
+        >
+          <p className="text-xs font-medium text-muted-foreground">Erros</p>
+          <p className="mt-1 text-2xl font-bold text-foreground">
+            <AnimatedCounter value={summary.errorCount} delayMs={100} />
+          </p>
+        </div>
+        <div
+          style={{ animationDelay: '100ms' }}
+          className="animate-stagger-in rounded-xl border border-border bg-background p-4"
+        >
+          <p className="text-xs font-medium text-muted-foreground">Taxa de Acerto</p>
+          <p className="mt-1 text-2xl font-bold text-primary">
+            <AnimatedCounter value={Math.round(summary.accuracyPercentage)} delayMs={150} />%
+          </p>
+        </div>
+        <div
+          style={{ animationDelay: '150ms' }}
+          className="animate-stagger-in rounded-xl border border-border bg-background p-4"
+        >
           <p className="text-xs font-medium text-muted-foreground">Tempo</p>
-          <p className="mt-1 text-2xl font-bold text-foreground">{summary.durationSeconds}s</p>
+          <p className="mt-1 text-2xl font-bold text-foreground">
+            <AnimatedCounter value={summary.durationSeconds} delayMs={200} />s
+          </p>
         </div>
       </div>
 
@@ -61,7 +80,7 @@ export function GameSummaryCard({
         </Button>
 
         {hasNextLevel && (
-          <Button type="button" onClick={onNextLevel}>
+          <Button type="button" variant="gamified" onClick={onNextLevel} className="rounded-xl">
             Próximo nível
             <ArrowRight className="ml-1.5 h-4 w-4" aria-hidden="true" />
           </Button>

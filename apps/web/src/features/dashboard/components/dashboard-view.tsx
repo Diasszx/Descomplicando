@@ -21,6 +21,8 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { GameCard, type GameCategoryTheme } from '@/components/ui/game-card';
+import { AnimatedCounter } from '@/components/ui/animated-counter';
+import { AnimatedProgressBar } from '@/components/ui/animated-progress-bar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -316,13 +318,15 @@ export const DashboardView: React.FC = () => {
               <p className="text-[12px] leading-relaxed text-sidebar-muted">
                 Acompanhe o engajamento dos exercícios lúdicos em tempo real com relatórios detalhados.
               </p>
-              <button
+              <Button
                 type="button"
+                variant="gamified"
+                size="sm"
                 onClick={() => handleActionClick('Acessando configurações do plano clínico.')}
-                className="w-full py-2 px-3 rounded-lg bg-primary hover:bg-primary-hover text-primary-foreground font-medium text-xs transition-colors shadow-xs"
+                className="w-full rounded-xl"
               >
                 Ver Relatório Geral
-              </button>
+              </Button>
             </div>
           </div>
         ) : (
@@ -442,14 +446,16 @@ export const DashboardView: React.FC = () => {
             </div>
 
             <div className="flex items-center gap-2">
-              <button
+              <Button
                 type="button"
+                variant="gamified"
+                size="sm"
                 onClick={() => setActiveNav('lessons')}
-                className="px-3 py-1.5 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-bold transition-all shadow-xs flex items-center gap-1.5"
+                className="rounded-xl flex items-center gap-1.5"
               >
                 <PlayCircle className="w-4 h-4" />
                 <span>Jogar com Paciente</span>
-              </button>
+              </Button>
               <button
                 type="button"
                 onClick={() => handleSelectPatientContext(null)}
@@ -479,15 +485,22 @@ export const DashboardView: React.FC = () => {
         )}
 
         {activeNav === 'home' && (
-          <>
-            {/* 3.1 CARDS DE RESUMO CLÍNICO (Tokens Semânticos bg-card) */}
+          <div key="tab-home" className="space-y-8">
+            {/* 3.1 CARDS DE RESUMO CLÍNICO (Tokens Semânticos bg-card + Count-up + Stagger) */}
         <section aria-label="Resumo clínico rápido" className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="bg-card rounded-2xl p-5 border border-border shadow-xs flex items-center justify-between">
+          <div
+            style={{ animationDelay: '0ms' }}
+            className="animate-stagger-in bg-card rounded-2xl p-5 border border-border shadow-xs hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40 transition-all duration-200 flex items-center justify-between"
+          >
             <div>
               <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
                 Pacientes Ativos
               </span>
-              <span className="text-3xl font-black text-foreground mt-1 block">24</span>
+              <AnimatedCounter
+                value={24}
+                delayMs={50}
+                className="text-3xl font-black text-foreground mt-1 block"
+              />
               <span className="text-[11px] text-primary font-medium flex items-center gap-1 mt-1">
                 <CheckCircle2 className="w-3 h-3" /> 100% com plano atualizado
               </span>
@@ -497,12 +510,19 @@ export const DashboardView: React.FC = () => {
             </div>
           </div>
 
-          <div className="bg-card rounded-2xl p-5 border border-border shadow-xs flex items-center justify-between">
+          <div
+            style={{ animationDelay: '50ms' }}
+            className="animate-stagger-in bg-card rounded-2xl p-5 border border-border shadow-xs hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40 transition-all duration-200 flex items-center justify-between"
+          >
             <div>
               <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
                 Exercícios Realizados
               </span>
-              <span className="text-3xl font-black text-foreground mt-1 block">142</span>
+              <AnimatedCounter
+                value={142}
+                delayMs={100}
+                className="text-3xl font-black text-foreground mt-1 block"
+              />
               <span className="text-[11px] text-muted-foreground font-medium flex items-center gap-1 mt-1">
                 <Activity className="w-3 h-3" /> +18 nas últimas 24h
               </span>
@@ -512,12 +532,19 @@ export const DashboardView: React.FC = () => {
             </div>
           </div>
 
-          <div className="bg-card rounded-2xl p-5 border border-border shadow-xs flex items-center justify-between">
+          <div
+            style={{ animationDelay: '100ms' }}
+            className="animate-stagger-in bg-card rounded-2xl p-5 border border-border shadow-xs hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40 transition-all duration-200 flex items-center justify-between"
+          >
             <div>
               <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
                 Exercícios em Andamento
               </span>
-              <span className="text-3xl font-black text-foreground mt-1 block">8</span>
+              <AnimatedCounter
+                value={8}
+                delayMs={150}
+                className="text-3xl font-black text-foreground mt-1 block"
+              />
               <span className="text-[11px] text-primary-hover font-medium flex items-center gap-1 mt-1">
                 <PlayCircle className="w-3 h-3" /> 3 pacientes ativos agora
               </span>
@@ -541,7 +568,7 @@ export const DashboardView: React.FC = () => {
             </div>
             <button
               type="button"
-              onClick={() => handleActionClick('Abrindo lista completa de pacientes.')}
+              onClick={() => setActiveNav('patients')}
               className="text-xs font-bold text-primary hover:text-primary-hover flex items-center gap-1 transition-colors"
             >
               <span>Ver todos</span>
@@ -550,10 +577,11 @@ export const DashboardView: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {RECENT_PATIENTS.map((patient) => (
+            {RECENT_PATIENTS.map((patient, index) => (
               <div
                 key={patient.id}
-                className="bg-card-patient rounded-2xl p-4 border border-border shadow-xs hover:shadow-md hover:border-primary/50 transition-all flex flex-col justify-between"
+                style={{ animationDelay: `${(index + 3) * 50}ms` }}
+                className="animate-stagger-in bg-card-patient rounded-2xl p-4 border border-border shadow-xs hover:-translate-y-0.5 hover:shadow-md hover:border-primary/50 transition-all flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
@@ -573,16 +601,15 @@ export const DashboardView: React.FC = () => {
                 </div>
 
                 <div className="mt-4 pt-3 border-t border-border/40">
-                  <div className="flex items-center justify-between text-[11px] font-semibold text-foreground mb-1">
+                  <div className="flex items-center justify-between text-[11px] font-semibold text-foreground mb-1.5">
                     <span>Evolução terapêutica</span>
-                    <span className="text-primary">{patient.progressPercent}%</span>
+                    <span className="text-primary tabular-nums">{patient.progressPercent}%</span>
                   </div>
-                  <div className="w-full bg-background h-2 rounded-full overflow-hidden border border-border/40">
-                    <div
-                      className="bg-primary h-full rounded-full transition-all duration-500"
-                      style={{ width: `${patient.progressPercent}%` }}
-                    />
-                  </div>
+                  <AnimatedProgressBar
+                    value={patient.progressPercent}
+                    delayMs={(index + 3) * 50 + 120}
+                    label={`Evolução terapêutica de ${patient.name}`}
+                  />
                 </div>
               </div>
             ))}
@@ -602,7 +629,7 @@ export const DashboardView: React.FC = () => {
             </div>
             <button
               type="button"
-              onClick={() => handleActionClick('Catálogo de jogos expandido.')}
+              onClick={() => setActiveNav('lessons')}
               className="text-xs font-bold text-primary hover:text-primary-hover flex items-center gap-1 transition-colors"
             >
               <span>Explorar catálogo</span>
@@ -611,7 +638,7 @@ export const DashboardView: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {SAMPLE_GAMES.map((game) => (
+            {SAMPLE_GAMES.map((game, index) => (
               <GameCard
                 key={game.id}
                 title={game.title}
@@ -620,6 +647,8 @@ export const DashboardView: React.FC = () => {
                 category={game.category}
                 theme={game.theme}
                 difficultyBadge={game.difficultyBadge}
+                style={{ animationDelay: `${(index + 6) * 50}ms` }}
+                className="animate-stagger-in"
                 onPlay={() => {
                   if (selectedPatientContext) {
                     handleActionClick(
@@ -635,12 +664,12 @@ export const DashboardView: React.FC = () => {
             ))}
           </div>
         </section>
-          </>
+          </div>
         )}
 
         {/* 6. TELA DE EXERCÍCIOS & JOGOS (QUANDO CLICADA NA SIDEBAR) */}
         {activeNav === 'lessons' && (
-          <div className="space-y-6">
+          <div key="tab-lessons" className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h1 className="text-xl font-bold text-foreground">
@@ -670,7 +699,7 @@ export const DashboardView: React.FC = () => {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-              {SAMPLE_GAMES.map((game) => (
+              {SAMPLE_GAMES.map((game, index) => (
                 <GameCard
                   key={game.id}
                   title={game.title}
@@ -679,6 +708,8 @@ export const DashboardView: React.FC = () => {
                   category={game.category}
                   theme={game.theme}
                   difficultyBadge={game.difficultyBadge}
+                  style={{ animationDelay: `${index * 50}ms` }}
+                  className="animate-stagger-in"
                   onPlay={() => {
                     if (selectedPatientContext) {
                       handleActionClick(
