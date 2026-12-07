@@ -1,6 +1,7 @@
 import { Suspense, useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { Volume2, VolumeX } from 'lucide-react';
 import type { GameDetailResponse, GameLevelDetail } from '@fono/shared';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -9,6 +10,8 @@ import { resolveGameMediaUrl } from '@/lib/media-url';
 import { ActivePatientBanner } from '@/features/patients/components/active-patient-banner';
 import { useClinicalContext } from '@/features/patients/context/clinical-context';
 import { useGameSession } from '../hooks/use-game-session';
+import { useGameFeedbackSounds } from '../hooks/use-game-feedback-sounds';
+import type { GameAttemptPayload } from '../types';
 import { GAME_ENGINE_REGISTRY } from './game-engine-registry';
 import { LevelSelector } from './level-selector';
 import { GameSummaryCard } from './game-summary-card';
@@ -21,6 +24,7 @@ export function GameRunner({ game }: GameRunnerProps) {
   const navigate = useNavigate();
   const { selectedPatient } = useClinicalContext();
   const session = useGameSession();
+  const feedbackSounds = useGameFeedbackSounds();
 
   const [selectedLevel, setSelectedLevel] = useState<GameLevelDetail | null>(null);
   const [showAbortConfirm, setShowAbortConfirm] = useState(false);
@@ -38,9 +42,22 @@ export function GameRunner({ game }: GameRunnerProps) {
     [game.id, selectedPatient?.id, session],
   );
 
+  const handleAttempt = useCallback(
+    (attempt: GameAttemptPayload) => {
+      if (attempt.isCorrect) {
+        feedbackSounds.playSuccess();
+      } else {
+        feedbackSounds.playError();
+      }
+      session.recordAttempt(attempt);
+    },
+    [feedbackSounds, session],
+  );
+
   const handleComplete = useCallback(() => {
+    feedbackSounds.playLevelComplete();
     void session.finishActiveSession('COMPLETED');
-  }, [session]);
+  }, [feedbackSounds, session]);
 
   const handleConfirmAbort = useCallback(async () => {
     setShowAbortConfirm(false);
@@ -74,7 +91,33 @@ export function GameRunner({ game }: GameRunnerProps) {
 
   return (
     <div className="space-y-6">
-      <ActivePatientBanner locked={isPlaying} />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex-1">
+          <ActivePatientBanner locked={isPlaying} />
+        </div>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={feedbackSounds.toggleMute}
+          aria-pressed={feedbackSounds.isMuted}
+          aria-label={
+            feedbackSounds.isMuted ? 'Ativar efeitos sonoros' : 'Silenciar efeitos sonoros'
+          }
+        >
+          {feedbackSounds.isMuted ? (
+            <>
+              <VolumeX className="mr-1.5 h-4 w-4" aria-hidden="true" />
+              Efeitos silenciados
+            </>
+          ) : (
+            <>
+              <Volume2 className="mr-1.5 h-4 w-4" aria-hidden="true" />
+              Efeitos sonoros ativos
+            </>
+          )}
+        </Button>
+      </div>
 
       {session.syncWarning && (
         <Alert className="border-border bg-card text-foreground">
@@ -184,7 +227,7 @@ export function GameRunner({ game }: GameRunnerProps) {
             <EngineComponent
               levelConfig={selectedLevel.config}
               resolveMediaUrl={resolveGameMediaUrl}
-              onAttempt={session.recordAttempt}
+              onAttempt={handleAttempt}
               onComplete={handleComplete}
               onAbortRequest={() => setShowAbortConfirm(true)}
             />
