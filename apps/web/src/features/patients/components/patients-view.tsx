@@ -1,10 +1,10 @@
 import * as React from 'react';
+import { toast } from 'sonner';
 import {
   UserPlus,
   Search,
   Filter,
   Gamepad2,
-  Sparkles,
   Play,
   UserCheck,
 } from 'lucide-react';
@@ -28,7 +28,6 @@ export const PatientsView: React.FC<PatientsViewProps> = ({
   const [searchQuery, setSearchQuery] = React.useState('');
   const [selectedAreaFilter, setSelectedAreaFilter] = React.useState<string>('TODAS');
   const [isModalOpen, setIsModalOpen] = React.useState(false);
-  const [feedbackMessage, setFeedbackMessage] = React.useState<string | null>(null);
 
   const filteredPatients = React.useMemo(() => {
     return patients.filter((p) => {
@@ -44,43 +43,24 @@ export const PatientsView: React.FC<PatientsViewProps> = ({
 
   const handleCreatePatient = (newPatient: Patient) => {
     setPatients((prev) => [newPatient, ...prev]);
-    setFeedbackMessage(`Paciente "${newPatient.nome}" cadastrado com sucesso!`);
-    setTimeout(() => setFeedbackMessage(null), 4000);
+    toast.success(`Paciente "${newPatient.nome}" cadastrado com sucesso!`);
   };
 
   const handleToggleSelectContext = (patient: Patient) => {
     if (!onSelectPatientContext) return;
     if (selectedPatientContextId === patient.id) {
       onSelectPatientContext(null);
-      setFeedbackMessage('Contexto alternado para: Seu Perfil Profissional (Testes Livres).');
+      toast.info('Contexto alternado para: Seu Perfil Profissional (Testes Livres).');
     } else {
       onSelectPatientContext(patient);
-      setFeedbackMessage(
-        `Contexto ativado: ${patient.nome}. Partidas jogadas agora serão gravadas no prontuário deste paciente.`
+      toast.success(
+        `Contexto ativado: ${patient.nome}. Partidas jogadas agora serão gravadas no prontuário deste paciente.`,
       );
     }
-    setTimeout(() => setFeedbackMessage(null), 5000);
   };
 
   return (
     <div className="space-y-6">
-      {/* Toast / Alerta de Feedback de Contexto ou Ação */}
-      {feedbackMessage && (
-        <div className="p-3.5 rounded-xl bg-card border border-primary/30 text-xs font-semibold text-foreground flex items-center justify-between shadow-xs animate-in fade-in slide-in-from-top-2 duration-300">
-          <div className="flex items-center gap-2.5">
-            <Sparkles className="w-4 h-4 text-primary" />
-            <span>{feedbackMessage}</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setFeedbackMessage(null)}
-            className="text-[11px] text-muted-foreground hover:text-foreground"
-          >
-            Fechar
-          </button>
-        </div>
-      )}
-
       {/* Header da Tela com Ações Principais */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>

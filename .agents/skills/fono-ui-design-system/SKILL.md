@@ -68,6 +68,9 @@ A interface da FonoGames combina **conforto visual clínico** com **resposta tá
     * Nos cards de seleção de nível (`LevelSelector`): o botão **"Iniciar Nível X"** expande suavemente (`group-hover:scale-[1.03]`, sombra e leve avanço no ícone de Play).
 * **Sincronização de Som de Conclusão:**
   * O som de fase concluída (`playLevelComplete`) deve tocar **somente quando a tela de resumo/vitória (`GameSummaryCard` / `completedSummary`) for carregada e exibida**, com controle de idempotência por `summary.id` para não tocar duas vezes.
+* **Toasts Ricos (`sonner`), Confete (`canvas-confetti`) & Modal de Vitória:**
+  * Feedbacks de ações e troca de contexto devem usar `toast.success` / `toast.info` / `toast.error` do `sonner` (com ícone, tokens semânticos e barra de tempo animada na base), evitando banners estáticos soltos no layout.
+  * Conclusões de fase/meta disparam `triggerCelebrationConfetti()` e exibem o **Modal de Vitória** (`role="dialog" aria-modal="true"`) com estrelas aparecendo uma por uma (`animate-star-pop`), pílula de `+XP` animado e botão 3D `"Continuar"` (`variant="gamified"`).
 * **Respeito Obrigatório a `prefers-reduced-motion`:**
   * Todas as micro-interações (stagger, count-up e shimmer) devem ser reduzidas ou desativadas automaticamente quando o usuário tiver `prefers-reduced-motion: reduce` ativo no sistema operacional.
 
