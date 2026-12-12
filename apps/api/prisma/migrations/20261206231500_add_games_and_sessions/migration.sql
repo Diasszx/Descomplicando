@@ -1,0 +1,238 @@
+-- CreateEnum
+CREATE TYPE "GameMechanicType" AS ENUM ('ASSOCIACAO', 'MEMORIA', 'SEQUENCIA');
+
+-- CreateEnum
+CREATE TYPE "GameRuntimeType" AS ENUM ('INTERNAL', 'EXTERNAL_IFRAME');
+
+-- CreateEnum
+CREATE TYPE "GameCategoryTheme" AS ENUM ('ROSE', 'EMERALD', 'PURPLE', 'BLUE', 'AMBER');
+
+-- CreateEnum
+CREATE TYPE "TherapeuticPlanStatus" AS ENUM ('ACTIVE', 'PAUSED', 'COMPLETED');
+
+-- CreateEnum
+CREATE TYPE "GameSessionOrigin" AS ENUM ('CLINICA_PRESENCIAL', 'CASA_REMOTO', 'TESTE_PROFISSIONAL_AUTONOMO');
+
+-- CreateEnum
+CREATE TYPE "GameSessionStatus" AS ENUM ('IN_PROGRESS', 'COMPLETED', 'ABANDONED');
+
+-- CreateTable
+CREATE TABLE "professionals" (
+    "id" TEXT NOT NULL,
+    "user_id" TEXT NOT NULL,
+    "professional_registration" TEXT NOT NULL,
+    "phone" TEXT,
+    "deleted_at" TIMESTAMP(3),
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "professionals_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "patients" (
+    "id" TEXT NOT NULL,
+    "user_id" TEXT NOT NULL,
+    "professional_id" TEXT NOT NULL,
+    "name" TEXT NOT NULL,
+    "birth_date" DATE NOT NULL,
+    "age_group" TEXT NOT NULL,
+    "deleted_at" TIMESTAMP(3),
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "patients_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "therapeutic_areas" (
+    "id" TEXT NOT NULL,
+    "name" TEXT NOT NULL,
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "therapeutic_areas_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "skills" (
+    "id" TEXT NOT NULL,
+    "area_id" TEXT NOT NULL,
+    "name" TEXT NOT NULL,
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "skills_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "therapeutic_objectives" (
+    "id" TEXT NOT NULL,
+    "skill_id" TEXT NOT NULL,
+    "description" TEXT NOT NULL,
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "therapeutic_objectives_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "exercises" (
+    "id" TEXT NOT NULL,
+    "objective_id" TEXT NOT NULL,
+    "name" TEXT NOT NULL,
+    "description" TEXT,
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "exercises_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "games" (
+    "id" TEXT NOT NULL,
+    "slug" TEXT NOT NULL,
+    "name" TEXT NOT NULL,
+    "description" TEXT,
+    "category_label" TEXT NOT NULL,
+    "theme" "GameCategoryTheme" NOT NULL DEFAULT 'EMERALD',
+    "cover_image_path" TEXT,
+    "mechanic_type" "GameMechanicType" NOT NULL,
+    "runtime_type" "GameRuntimeType" NOT NULL DEFAULT 'INTERNAL',
+    "external_url" TEXT,
+    "is_active" BOOLEAN NOT NULL DEFAULT true,
+    "deleted_at" TIMESTAMP(3),
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "games_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "game_exercises" (
+    "game_id" TEXT NOT NULL,
+    "exercise_id" TEXT NOT NULL,
+
+    CONSTRAINT "game_exercises_pkey" PRIMARY KEY ("game_id","exercise_id")
+);
+
+-- CreateTable
+CREATE TABLE "game_levels" (
+    "id" TEXT NOT NULL,
+    "game_id" TEXT NOT NULL,
+    "level_number" INTEGER NOT NULL,
+    "title" TEXT NOT NULL,
+    "difficulty_label" TEXT NOT NULL,
+    "config" JSONB NOT NULL,
+    "is_active" BOOLEAN NOT NULL DEFAULT true,
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "game_levels_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "therapeutic_plans" (
+    "id" TEXT NOT NULL,
+    "patient_id" TEXT NOT NULL,
+    "professional_id" TEXT NOT NULL,
+    "start_date" DATE NOT NULL,
+    "status" "TherapeuticPlanStatus" NOT NULL DEFAULT 'ACTIVE',
+    "deleted_at" TIMESTAMP(3),
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "therapeutic_plans_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "therapeutic_plan_games" (
+    "plan_id" TEXT NOT NULL,
+    "game_id" TEXT NOT NULL,
+    "released_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "therapeutic_plan_games_pkey" PRIMARY KEY ("plan_id","game_id")
+);
+
+-- CreateTable
+CREATE TABLE "game_sessions" (
+    "id" TEXT NOT NULL,
+    "patient_id" TEXT,
+    "executed_by_user_id" TEXT NOT NULL,
+    "game_id" TEXT NOT NULL,
+    "level_id" TEXT NOT NULL,
+    "origin" "GameSessionOrigin" NOT NULL,
+    "status" "GameSessionStatus" NOT NULL DEFAULT 'IN_PROGRESS',
+    "started_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "ended_at" TIMESTAMP(3),
+    "correct_count" INTEGER NOT NULL DEFAULT 0,
+    "error_count" INTEGER NOT NULL DEFAULT 0,
+    "total_attempts" INTEGER NOT NULL DEFAULT 0,
+    "duration_seconds" INTEGER NOT NULL DEFAULT 0,
+    "accuracy_percentage" DECIMAL(5,2) NOT NULL DEFAULT 0,
+    "deleted_at" TIMESTAMP(3),
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "game_sessions_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "game_session_attempts" (
+    "id" TEXT NOT NULL,
+    "session_id" TEXT NOT NULL,
+    "sequence_order" INTEGER NOT NULL,
+    "round_number" INTEGER NOT NULL,
+    "stimulus_id" TEXT NOT NULL,
+    "stimulus_label" TEXT NOT NULL,
+    "selected_option_id" TEXT NOT NULL,
+    "selected_option_label" TEXT NOT NULL,
+    "is_correct" BOOLEAN NOT NULL,
+    "reaction_time_ms" INTEGER NOT NULL,
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "game_session_attempts_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateIndex
+CREATE UNIQUE INDEX "professionals_user_id_key" ON "professionals"("user_id");
+CREATE INDEX "professionals_deleted_at_idx" ON "professionals"("deleted_at");
+
+CREATE UNIQUE INDEX "patients_user_id_key" ON "patients"("user_id");
+CREATE INDEX "patients_professional_id_deleted_at_idx" ON "patients"("professional_id", "deleted_at");
+
+CREATE UNIQUE INDEX "therapeutic_areas_name_key" ON "therapeutic_areas"("name");
+CREATE UNIQUE INDEX "skills_area_id_name_key" ON "skills"("area_id", "name");
+
+CREATE UNIQUE INDEX "games_slug_key" ON "games"("slug");
+CREATE INDEX "games_is_active_deleted_at_idx" ON "games"("is_active", "deleted_at");
+
+CREATE UNIQUE INDEX "game_levels_game_id_level_number_key" ON "game_levels"("game_id", "level_number");
+
+CREATE INDEX "therapeutic_plans_patient_id_status_deleted_at_idx" ON "therapeutic_plans"("patient_id", "status", "deleted_at");
+CREATE INDEX "therapeutic_plans_professional_id_deleted_at_idx" ON "therapeutic_plans"("professional_id", "deleted_at");
+
+CREATE INDEX "game_sessions_patient_id_game_id_level_id_status_deleted_at_idx" ON "game_sessions"("patient_id", "game_id", "level_id", "status", "deleted_at");
+CREATE INDEX "game_sessions_executed_by_user_id_started_at_idx" ON "game_sessions"("executed_by_user_id", "started_at");
+
+CREATE UNIQUE INDEX "game_session_attempts_session_id_sequence_order_key" ON "game_session_attempts"("session_id", "sequence_order");
+
+-- AddForeignKey
+ALTER TABLE "professionals" ADD CONSTRAINT "professionals_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "patients" ADD CONSTRAINT "patients_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "patients" ADD CONSTRAINT "patients_professional_id_fkey" FOREIGN KEY ("professional_id") REFERENCES "professionals"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "skills" ADD CONSTRAINT "skills_area_id_fkey" FOREIGN KEY ("area_id") REFERENCES "therapeutic_areas"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "therapeutic_objectives" ADD CONSTRAINT "therapeutic_objectives_skill_id_fkey" FOREIGN KEY ("skill_id") REFERENCES "skills"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "exercises" ADD CONSTRAINT "exercises_objective_id_fkey" FOREIGN KEY ("objective_id") REFERENCES "therapeutic_objectives"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "game_exercises" ADD CONSTRAINT "game_exercises_game_id_fkey" FOREIGN KEY ("game_id") REFERENCES "games"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "game_exercises" ADD CONSTRAINT "game_exercises_exercise_id_fkey" FOREIGN KEY ("exercise_id") REFERENCES "exercises"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "game_levels" ADD CONSTRAINT "game_levels_game_id_fkey" FOREIGN KEY ("game_id") REFERENCES "games"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "therapeutic_plans" ADD CONSTRAINT "therapeutic_plans_patient_id_fkey" FOREIGN KEY ("patient_id") REFERENCES "patients"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "therapeutic_plans" ADD CONSTRAINT "therapeutic_plans_professional_id_fkey" FOREIGN KEY ("professional_id") REFERENCES "professionals"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "therapeutic_plan_games" ADD CONSTRAINT "therapeutic_plan_games_plan_id_fkey" FOREIGN KEY ("plan_id") REFERENCES "therapeutic_plans"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "therapeutic_plan_games" ADD CONSTRAINT "therapeutic_plan_games_game_id_fkey" FOREIGN KEY ("game_id") REFERENCES "games"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "game_sessions" ADD CONSTRAINT "game_sessions_patient_id_fkey" FOREIGN KEY ("patient_id") REFERENCES "patients"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "game_sessions" ADD CONSTRAINT "game_sessions_executed_by_user_id_fkey" FOREIGN KEY ("executed_by_user_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "game_sessions" ADD CONSTRAINT "game_sessions_game_id_fkey" FOREIGN KEY ("game_id") REFERENCES "games"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "game_sessions" ADD CONSTRAINT "game_sessions_level_id_fkey" FOREIGN KEY ("level_id") REFERENCES "game_levels"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "game_session_attempts" ADD CONSTRAINT "game_session_attempts_session_id_fkey" FOREIGN KEY ("session_id") REFERENCES "game_sessions"("id") ON DELETE CASCADE ON UPDATE CASCADE;

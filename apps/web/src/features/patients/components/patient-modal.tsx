@@ -85,9 +85,7 @@ export const PatientModal: React.FC<PatientModalProps> = ({
         .replace(/[\u0300-\u036f]/g, '')
         .replace(/[^a-z0-9]/g, '.');
       setEmail(`${cleanName}@paciente.fonogames.com`);
-      if (!senhaAcesso) {
-        setSenhaAcesso(`Fono@${Math.floor(1000 + Math.random() * 9000)}`);
-      }
+      setSenhaAcesso((prev) => prev || `Fono@${Math.floor(1000 + Math.random() * 9000)}`);
     }
   }, [nome, isEditing]);
 
@@ -149,7 +147,7 @@ export const PatientModal: React.FC<PatientModalProps> = ({
 
     const birth = new Date(dataNascimento);
     const now = new Date();
-    let calculatedAge = now.getFullYear() - birth.getFullYear();
+    const calculatedAge = now.getFullYear() - birth.getFullYear();
 
     const patientData: Patient = {
       id: initialPatient ? initialPatient.id : `p-${Date.now()}`,

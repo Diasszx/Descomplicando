@@ -1,7 +1,10 @@
 import * as React from 'react';
+import { Link } from 'react-router-dom';
+import { toast } from 'sonner';
 import {
   Home,
   BookOpen,
+  Gamepad2,
   Users,
   Activity,
   Bell,
@@ -10,6 +13,8 @@ import {
   PlayCircle,
   ArrowUpRight,
   Sparkles,
+  ShieldCheck,
+  LogOut,
   UserCheck,
   UserX,
   ChevronLeft,
@@ -17,6 +22,13 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { GameCard, type GameCategoryTheme } from '@/components/ui/game-card';
+import { AnimatedCounter } from '@/components/ui/animated-counter';
+import { AnimatedProgressBar } from '@/components/ui/animated-progress-bar';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { useAuth } from '@/features/auth/hooks/use-auth';
 import { cn } from '@/lib/utils';
 import { PatientsView } from '@/features/patients/components/patients-view';
 import { type Patient } from '@/features/patients/types';
@@ -25,12 +37,15 @@ interface NavItem {
   id: string;
   label: string;
   icon: LucideIcon;
+  to?: string;
 }
 
 const NAV_ITEMS: NavItem[] = [
   { id: 'home', label: 'Início', icon: Home },
+  { id: 'games', label: 'Jogos', icon: Gamepad2, to: '/jogos' },
   { id: 'patients', label: 'Pacientes', icon: Users },
   { id: 'lessons', label: 'Exercícios & Jogos', icon: BookOpen },
+  { id: 'logout', label: 'Sair', icon: LogOut },
 ];
 
 interface RecentPatient {
@@ -119,24 +134,58 @@ const SAMPLE_GAMES: GameItem[] = [
 ];
 
 export const DashboardView: React.FC = () => {
+  const { session, isBootstrapping, sessionError, retrySessionSync, logout } = useAuth();
   const [activeNav, setActiveNav] = React.useState('home');
   const [isSidebarCollapsed, setIsSidebarCollapsed] = React.useState(false);
-  const [feedback, setFeedback] = React.useState<string | null>(null);
   const [selectedPatientContext, setSelectedPatientContext] = React.useState<Patient | null>(null);
+  const [isLoggingOut, setIsLoggingOut] = React.useState(false);
 
-  const handleActionClick = (msg: string) => {
-    setFeedback(msg);
-    setTimeout(() => setFeedback(null), 3000);
+  const user = session?.user;
+
+  const showFeedback = (
+    msg: string,
+    variant: 'success' | 'info' = 'info',
+    durationMs = 3500,
+  ) => {
+    if (variant === 'success') {
+      toast.success(msg, { duration: durationMs });
+      return;
+    }
+    toast.info(msg, { duration: durationMs });
+  };
+
+  const handleLogout = async () => {
+    setIsLoggingOut(true);
+    try {
+      await logout('manual');
+    } finally {
+      setIsLoggingOut(false);
+    }
+  };
+
+  const handleNavClick = (itemId: string) => {
+    if (itemId === 'logout') {
+      void handleLogout();
+      return;
+    }
+    setActiveNav(itemId);
+  };
+
+  const handleActionClick = (msg: string, variant: 'success' | 'info' = 'info') => {
+    showFeedback(msg, variant, 3500);
   };
 
   const handleSelectPatientContext = (patient: Patient | null) => {
     setSelectedPatientContext(patient);
     if (patient) {
-      setFeedback(`Contexto ativo: ${patient.nome}. Partidas gravadas no prontuário.`);
+      showFeedback(
+        `Contexto ativo: ${patient.nome}. Partidas gravadas no prontuário.`,
+        'success',
+        4000,
+      );
     } else {
-      setFeedback('Contexto livre: Seu Perfil Profissional (modo testes).');
+      showFeedback('Contexto livre: Seu Perfil Profissional (modo testes).', 'info', 3500);
     }
-    setTimeout(() => setFeedback(null), 4000);
   };
 
   return (
@@ -193,10 +242,37 @@ export const DashboardView: React.FC = () => {
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const isSelected = activeNav === item.id;
+              const itemClasses = cn(
+                'w-full flex items-center rounded-xl text-sm font-medium transition-all duration-200',
+                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                isSidebarCollapsed ? 'justify-center p-3' : 'gap-3 px-3.5 py-2.5',
+                isSelected
+                  ? 'bg-sidebar-active text-sidebar-active-foreground shadow-xs font-semibold'
+                  : 'text-sidebar-foreground/80 hover:bg-sidebar-card/80 hover:text-sidebar-foreground transition-colors',
+              );
+
+              if (item.to) {
+                return (
+                  <Link
+                    key={item.id}
+                    to={item.to}
+                    title={isSidebarCollapsed ? item.label : undefined}
+                    className={itemClasses}
+                  >
+                    <Icon className="w-5 h-5 shrink-0" aria-hidden="true" />
+                    {!isSidebarCollapsed && (
+                      <span className="truncate animate-in fade-in duration-200">{item.label}</span>
+                    )}
+                  </Link>
+                );
+              }
+
               return (
                 <button
                   key={item.id}
-                  onClick={() => setActiveNav(item.id)}
+                  type="button"
+                  disabled={item.id === 'logout' && isLoggingOut}
+                  onClick={() => handleNavClick(item.id)}
                   title={isSidebarCollapsed ? item.label : undefined}
                   className={cn(
                     'w-full flex items-center rounded-xl text-sm font-medium transition-all duration-200 cursor-pointer',
@@ -208,10 +284,10 @@ export const DashboardView: React.FC = () => {
                       : 'text-sidebar-foreground/80 hover:bg-sidebar-card/80 hover:text-sidebar-foreground transition-colors',
                   )}
                 >
-                  <Icon className="w-5 h-5 shrink-0" />
+                  <Icon className="w-5 h-5 shrink-0" aria-hidden="true" />
                   {!isSidebarCollapsed && (
                     <span className="truncate animate-in fade-in duration-200">
-                      {item.label}
+                      {item.id === 'logout' ? (isLoggingOut ? 'Saindo...' : 'Sair') : item.label}
                     </span>
                   )}
                 </button>
@@ -220,23 +296,43 @@ export const DashboardView: React.FC = () => {
           </nav>
         </div>
 
-        {/* Card Clínico de Apoio na Sidebar (Visível quando expandido; ícone simples quando recolhido) */}
+        {/* Card Clínico de Apoio + Proteção extra MFA na Sidebar */}
         {!isSidebarCollapsed ? (
-          <div className="rounded-2xl bg-sidebar-card border border-sidebar-card-border p-4 space-y-2.5 shadow-sm animate-in fade-in duration-200">
-            <div className="flex items-center gap-2 text-white">
-              <Sparkles className="w-4 h-4 text-emerald-300" />
-              <h4 className="font-bold text-xs text-sidebar-foreground">Ambiente Clínico</h4>
+          <div className="space-y-3 animate-in fade-in duration-200">
+            {user && !user.mfaEnabled && (
+              <div className="rounded-2xl bg-card border border-border p-4 space-y-2.5 shadow-xs">
+                <div className="flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 text-primary" aria-hidden="true" />
+                  <h4 className="font-bold text-xs text-foreground">Proteção extra</h4>
+                </div>
+                <p className="text-[11px] leading-relaxed text-muted-foreground">
+                  Ative a verificação em duas etapas (TOTP) no aplicativo autenticador.
+                </p>
+                <Link
+                  to="/mfa/configurar"
+                  className="inline-flex w-full items-center justify-center py-2 px-3 rounded-xl bg-brand-teal hover:bg-brand-teal-hover text-brand-teal-foreground font-bold text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  Configurar autenticação em 2 etapas (MFA)
+                </Link>
+              </div>
+            )}
+
+            <div className="rounded-2xl bg-sidebar-card border border-sidebar-card-border p-4 space-y-2.5 shadow-sm">
+              <div className="flex items-center gap-2 text-white">
+                <Sparkles className="w-4 h-4 text-emerald-300" />
+                <h4 className="font-bold text-xs text-sidebar-foreground">Ambiente Clínico</h4>
+              </div>
+              <p className="text-[12px] leading-relaxed text-sidebar-muted">
+                Acompanhe o engajamento dos exercícios lúdicos em tempo real com relatórios detalhados.
+              </p>
+              <button
+                type="button"
+                onClick={() => handleActionClick('Acessando configurações do plano clínico.')}
+                className="w-full py-2 px-3 rounded-lg bg-white hover:bg-white/90 text-primary font-bold text-xs transition-all shadow-xs cursor-pointer"
+              >
+                Ver Relatório Geral
+              </button>
             </div>
-            <p className="text-[12px] leading-relaxed text-sidebar-muted">
-              Acompanhe o engajamento dos exercícios lúdicos em tempo real com relatórios detalhados.
-            </p>
-            <button
-              type="button"
-              onClick={() => handleActionClick('Acessando configurações do plano clínico.')}
-              className="w-full py-2 px-3 rounded-lg bg-white hover:bg-white/90 text-primary font-bold text-xs transition-all shadow-xs cursor-pointer"
-            >
-              Ver Relatório Geral
-            </button>
           </div>
         ) : (
           <div className="flex justify-center pb-2 animate-in fade-in duration-200">
@@ -260,9 +356,25 @@ export const DashboardView: React.FC = () => {
             <h1 className="text-2xl lg:text-3xl font-extrabold text-foreground tracking-tight">
               Painel Fonoaudiológico
             </h1>
+            {user && (
+              <p className="text-sm text-muted-foreground mt-0.5">
+                Olá, {user.name}.
+              </p>
+            )}
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            {isBootstrapping ? (
+              <Skeleton className="h-9 w-36 rounded-2xl" />
+            ) : (
+              user && (
+                <div className="hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-xl bg-card border border-border text-xs">
+                  <span className="font-semibold text-card-foreground">{user.name}</span>
+                  <Badge variant="secondary">Autônomo</Badge>
+                  {user.mfaEnabled && <Badge variant="success">MFA Ativo</Badge>}
+                </div>
+              )
+            )}
             <div className="relative">
               <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
               <input
@@ -279,10 +391,41 @@ export const DashboardView: React.FC = () => {
             >
               <Bell className="w-4 h-4" />
             </button>
+            {user && !user.mfaEnabled && (
+              <Link
+                to="/mfa/configurar"
+                className="md:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-brand-teal hover:bg-brand-teal-hover text-brand-teal-foreground text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <ShieldCheck className="w-4 h-4" aria-hidden="true" />
+                Ativar MFA
+              </Link>
+            )}
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => void handleLogout()}
+              disabled={isLoggingOut}
+              className="md:hidden rounded-2xl"
+              aria-label="Sair da conta"
+            >
+              <LogOut className="w-4 h-4 mr-2" aria-hidden="true" />
+              Sair
+            </Button>
           </div>
         </header>
 
-        {/* Feedback visual dinâmico e Banner do Context Switcher */}
+        {sessionError && (
+          <Alert variant="destructive">
+            <AlertDescription className="flex items-center justify-between gap-4 w-full">
+              <span>{sessionError}</span>
+              <Button type="button" size="sm" variant="outline" onClick={() => void retrySessionSync()}>
+                Tentar novamente
+              </Button>
+            </AlertDescription>
+          </Alert>
+        )}
+
+        {/* Banner do Context Switcher */}
         {selectedPatientContext && (
           <div className="p-4 rounded-2xl bg-primary/10 border border-primary/30 flex items-center justify-between gap-4 animate-in fade-in">
             <div className="flex items-center gap-3">
@@ -308,14 +451,16 @@ export const DashboardView: React.FC = () => {
             </div>
 
             <div className="flex items-center gap-2">
-              <button
+              <Button
                 type="button"
+                variant="gamified"
+                size="sm"
                 onClick={() => setActiveNav('lessons')}
-                className="px-3 py-1.5 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-bold transition-all shadow-xs flex items-center gap-1.5"
+                className="rounded-xl flex items-center gap-1.5"
               >
                 <PlayCircle className="w-4 h-4" />
                 <span>Jogar com Paciente</span>
-              </button>
+              </Button>
               <button
                 type="button"
                 onClick={() => handleSelectPatientContext(null)}
@@ -329,12 +474,6 @@ export const DashboardView: React.FC = () => {
           </div>
         )}
 
-        {feedback && (
-          <div className="p-3.5 rounded-xl bg-card border border-primary/30 text-primary font-semibold text-xs animate-in fade-in">
-            {feedback}
-          </div>
-        )}
-
         {/* 3. CONTEÚDO CONDICIONAL DE ACORDO COM A ABA SELECIONADA */}
         {activeNav === 'patients' && (
           <PatientsView
@@ -345,15 +484,22 @@ export const DashboardView: React.FC = () => {
         )}
 
         {activeNav === 'home' && (
-          <>
-            {/* 3.1 CARDS DE RESUMO CLÍNICO (Tokens Semânticos bg-card com alto contraste e elevação) */}
+          <div key="tab-home" className="space-y-8">
+            {/* 3.1 CARDS DE RESUMO CLÍNICO (Tokens Semânticos bg-card + Count-up + Stagger) */}
         <section aria-label="Resumo clínico rápido" className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="bg-card rounded-2xl p-5 border border-border shadow-sm hover:shadow-md transition-shadow flex items-center justify-between">
+          <div
+            style={{ animationDelay: '0ms' }}
+            className="animate-stagger-in bg-card rounded-2xl p-5 border border-border shadow-sm hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40 transition-all duration-200 flex items-center justify-between"
+          >
             <div>
               <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider block">
                 Pacientes Ativos
               </span>
-              <span className="text-3xl font-black text-foreground mt-1 block tracking-tight">24</span>
+              <AnimatedCounter
+                value={24}
+                delayMs={50}
+                className="text-3xl font-black text-foreground mt-1 block tracking-tight"
+              />
               <span className="text-xs text-primary font-bold flex items-center gap-1.5 mt-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5" /> 100% com plano atualizado
               </span>
@@ -363,12 +509,19 @@ export const DashboardView: React.FC = () => {
             </div>
           </div>
 
-          <div className="bg-card rounded-2xl p-5 border border-border shadow-sm hover:shadow-md transition-shadow flex items-center justify-between">
+          <div
+            style={{ animationDelay: '50ms' }}
+            className="animate-stagger-in bg-card rounded-2xl p-5 border border-border shadow-sm hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40 transition-all duration-200 flex items-center justify-between"
+          >
             <div>
               <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider block">
                 Exercícios Realizados
               </span>
-              <span className="text-3xl font-black text-foreground mt-1 block tracking-tight">142</span>
+              <AnimatedCounter
+                value={142}
+                delayMs={100}
+                className="text-3xl font-black text-foreground mt-1 block tracking-tight"
+              />
               <span className="text-xs text-muted-foreground font-semibold flex items-center gap-1.5 mt-1.5">
                 <Activity className="w-3.5 h-3.5 text-primary" /> +18 nas últimas 24h
               </span>
@@ -378,12 +531,19 @@ export const DashboardView: React.FC = () => {
             </div>
           </div>
 
-          <div className="bg-card rounded-2xl p-5 border border-border shadow-sm hover:shadow-md transition-shadow flex items-center justify-between">
+          <div
+            style={{ animationDelay: '100ms' }}
+            className="animate-stagger-in bg-card rounded-2xl p-5 border border-border shadow-sm hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40 transition-all duration-200 flex items-center justify-between"
+          >
             <div>
               <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider block">
                 Exercícios em Andamento
               </span>
-              <span className="text-3xl font-black text-foreground mt-1 block tracking-tight">8</span>
+              <AnimatedCounter
+                value={8}
+                delayMs={150}
+                className="text-3xl font-black text-foreground mt-1 block tracking-tight"
+              />
               <span className="text-xs text-primary font-bold flex items-center gap-1.5 mt-1.5">
                 <PlayCircle className="w-3.5 h-3.5" /> 3 pacientes ativos agora
               </span>
@@ -407,7 +567,7 @@ export const DashboardView: React.FC = () => {
             </div>
             <button
               type="button"
-              onClick={() => handleActionClick('Abrindo lista completa de pacientes.')}
+              onClick={() => setActiveNav('patients')}
               className="text-xs font-bold text-primary hover:text-primary-hover flex items-center gap-1 transition-colors px-2.5 py-1.5 rounded-lg hover:bg-primary/10"
             >
               <span>Ver todos</span>
@@ -416,10 +576,11 @@ export const DashboardView: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {RECENT_PATIENTS.map((patient) => (
+            {RECENT_PATIENTS.map((patient, index) => (
               <div
                 key={patient.id}
-                className="bg-card-patient rounded-2xl p-5 border border-border shadow-sm hover:shadow-md hover:border-primary/60 transition-all flex flex-col justify-between"
+                style={{ animationDelay: `${(index + 3) * 50}ms` }}
+                className="animate-stagger-in bg-card-patient rounded-2xl p-5 border border-border shadow-sm hover:-translate-y-0.5 hover:shadow-md hover:border-primary/60 transition-all flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
@@ -441,14 +602,13 @@ export const DashboardView: React.FC = () => {
                 <div className="mt-5 pt-3.5 border-t border-border">
                   <div className="flex items-center justify-between text-xs font-bold text-foreground mb-1.5">
                     <span>Evolução terapêutica</span>
-                    <span className="text-primary text-sm font-black">{patient.progressPercent}%</span>
+                    <span className="text-primary text-sm font-black tabular-nums">{patient.progressPercent}%</span>
                   </div>
-                  <div className="w-full bg-secondary h-2.5 rounded-full overflow-hidden border border-border/50">
-                    <div
-                      className="bg-primary h-full rounded-full transition-all duration-500 shadow-2xs"
-                      style={{ width: `${patient.progressPercent}%` }}
-                    />
-                  </div>
+                  <AnimatedProgressBar
+                    value={patient.progressPercent}
+                    delayMs={(index + 3) * 50 + 120}
+                    label={`Evolução terapêutica de ${patient.name}`}
+                  />
                 </div>
               </div>
             ))}
@@ -468,7 +628,7 @@ export const DashboardView: React.FC = () => {
             </div>
             <button
               type="button"
-              onClick={() => handleActionClick('Catálogo de jogos expandido.')}
+              onClick={() => setActiveNav('lessons')}
               className="text-xs font-bold text-primary hover:text-primary-hover flex items-center gap-1 transition-colors"
             >
               <span>Explorar catálogo</span>
@@ -477,7 +637,7 @@ export const DashboardView: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {SAMPLE_GAMES.map((game) => (
+            {SAMPLE_GAMES.map((game, index) => (
               <GameCard
                 key={game.id}
                 title={game.title}
@@ -486,6 +646,8 @@ export const DashboardView: React.FC = () => {
                 category={game.category}
                 theme={game.theme}
                 difficultyBadge={game.difficultyBadge}
+                style={{ animationDelay: `${(index + 6) * 50}ms` }}
+                className="animate-stagger-in"
                 onPlay={() => {
                   if (selectedPatientContext) {
                     handleActionClick(
@@ -501,12 +663,12 @@ export const DashboardView: React.FC = () => {
             ))}
           </div>
         </section>
-          </>
+          </div>
         )}
 
         {/* 6. TELA DE EXERCÍCIOS & JOGOS (QUANDO CLICADA NA SIDEBAR) */}
         {activeNav === 'lessons' && (
-          <div className="space-y-6">
+          <div key="tab-lessons" className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h1 className="text-xl font-bold text-foreground">
@@ -536,7 +698,7 @@ export const DashboardView: React.FC = () => {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-              {SAMPLE_GAMES.map((game) => (
+              {SAMPLE_GAMES.map((game, index) => (
                 <GameCard
                   key={game.id}
                   title={game.title}
@@ -545,6 +707,8 @@ export const DashboardView: React.FC = () => {
                   category={game.category}
                   theme={game.theme}
                   difficultyBadge={game.difficultyBadge}
+                  style={{ animationDelay: `${index * 50}ms` }}
+                  className="animate-stagger-in"
                   onPlay={() => {
                     if (selectedPatientContext) {
                       handleActionClick(

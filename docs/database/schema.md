@@ -1,5 +1,7 @@
 # Modelagem de Banco de Dados — FonoGames
 
+> **Nota de atualização (Spec 003 — `003-pilot-game-engine`):** A implementação canônica no Prisma ([`apps/api/prisma/schema.prisma`](../../apps/api/prisma/schema.prisma)) utiliza identificadores **UUID** (`String @id @default(uuid())`), nomes em `snake_case`, exclusão lógica (`deleted_at`) em entidades clínicas, liberação por jogo inteiro em `therapeutic_plan_games`, e relação **1:N** entre `game_sessions` (com `status`: `IN_PROGRESS | COMPLETED | ABANDONED`) e `game_session_attempts` (salvando cada tentativa/estímulo individualmente). Consulte [data-model.md](../../specs/003-pilot-game-engine/data-model.md) para o dicionário atualizado.
+
 Este documento descreve a modelagem relacional de dados da plataforma FonoGames, contendo as 14 tabelas principais, suas finalidades, estruturas de colunas, tipos de dados, chaves primárias, estrangeiras e regras de integridade referencial.
 
 ---

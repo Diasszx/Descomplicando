@@ -7,7 +7,55 @@ generator client {
   provider = "prisma-client-js"
 }
 
-// Health check para validação de conexões no CI/Deploy
+// Modelagem inicial para validação de conexões e migrations no CI
+enum UserRole {
+  ADMIN
+  PROFISSIONAL
+  PACIENTE
+  AUTONOMO
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum GameMechanicType {
+  ASSOCIACAO
+  MEMORIA
+  SEQUENCIA
+}
+
+enum GameRuntimeType {
+  INTERNAL
+  EXTERNAL_IFRAME
+}
+
+enum GameCategoryTheme {
+  ROSE
+  EMERALD
+  PURPLE
+  BLUE
+  AMBER
+}
+
+enum TherapeuticPlanStatus {
+  ACTIVE
+  PAUSED
+  COMPLETED
+}
+
+enum GameSessionOrigin {
+  CLINICA_PRESENCIAL
+  CASA_REMOTO
+  TESTE_PROFISSIONAL_AUTONOMO
+}
+
+enum GameSessionStatus {
+  IN_PROGRESS
+  COMPLETED
+  ABANDONED
+}
 model SystemHealthCheck {
   id        String   @id @default(uuid())
   checkedAt DateTime @default(now()) @map("checked_at")
@@ -16,246 +64,254 @@ model SystemHealthCheck {
   @@map("system_health_checks")
 }
 
-// -------------------------------------------------------------
-// ENUMS DO SISTEMA (Modelagem FonoGames)
-// -------------------------------------------------------------
+model User {
+  id                        String           @id @default(uuid())
+  firebaseUid               String?          @unique @map("firebase_uid")
+  name                      String
+  email                     String           @unique
+  emailVerified             Boolean          @default(false) @map("email_verified")
+  role                      UserRole         @default(AUTONOMO)
+  status                    UserStatus       @default(ACTIVE)
+  mustChangePassword        Boolean          @default(false) @map("must_change_password")
+  passwordChangedAt         DateTime?        @map("password_changed_at")
+  mfaEnabled                Boolean          @default(false) @map("mfa_enabled")
+  mfaSecretEncrypted        String?          @map("mfa_secret_encrypted")
+  mfaPendingSecretEncrypted String?          @map("mfa_pending_secret_encrypted")
+  mfaEnrolledAt             DateTime?        @map("mfa_enrolled_at")
+  mfaLastUsedStep           Int?             @map("mfa_last_used_step")
+  lastLoginAt               DateTime?        @map("last_login_at")
+  deletedAt                 DateTime?        @map("deleted_at")
+  createdAt                 DateTime         @default(now()) @map("created_at")
+  updatedAt                 DateTime         @updatedAt @map("updated_at")
+  mfaSessions               UserMfaSession[]
+  professionalProfile       Professional?
+  patientProfile            Patient?
+  executedGameSessions      GameSession[]    @relation("ExecutedGameSessions")
 
-enum PerfilUsuario {
-  ADMIN
-  FONOAUDIOLOGO
-  PACIENTE
-  AUTONOMO
-
-  @@map("perfil_usuario")
+  @@index([role, status])
+  @@index([deletedAt])
+  @@map("users")
 }
 
-enum StatusPlano {
-  ATIVO
-  CONCLUIDO
-  PAUSADO
+model UserMfaSession {
+  id               String    @id @default(uuid())
+  userId           String    @map("user_id")
+  firebaseAuthTime Int       @map("firebase_auth_time")
+  verifiedAt       DateTime  @default(now()) @map("verified_at")
+  revokedAt        DateTime? @map("revoked_at")
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@map("status_plano")
+  @@unique([userId, firebaseAuthTime])
+  @@index([userId, revokedAt])
+  @@map("user_mfa_sessions")
 }
 
-enum OrigemSessao {
-  CLINICA_PRESENCIAL
-  CASA_REMOTO
-  TESTE_PROFISSIONAL_AUTONOMO
+model Professional {
+  id                       String            @id @default(uuid())
+  userId                   String            @unique @map("user_id")
+  professionalRegistration String            @map("professional_registration")
+  phone                    String?
+  deletedAt                DateTime?         @map("deleted_at")
+  createdAt                DateTime          @default(now()) @map("created_at")
+  updatedAt                DateTime          @updatedAt @map("updated_at")
+  user                     User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  patients                 Patient[]
+  therapeuticPlans         TherapeuticPlan[]
 
-  @@map("origem_sessao")
+  @@index([deletedAt])
+  @@map("professionals")
 }
 
-// -------------------------------------------------------------
-// MODELAGEM RELACIONAL DE DADOS (PostgreSQL / Neon)
-// -------------------------------------------------------------
+model Patient {
+  id               String            @id @default(uuid())
+  userId           String            @unique @map("user_id")
+  professionalId   String            @map("professional_id")
+  name             String
+  birthDate        DateTime          @db.Date @map("birth_date")
+  ageGroup         String            @map("age_group")
+  deletedAt        DateTime?         @map("deleted_at")
+  createdAt        DateTime          @default(now()) @map("created_at")
+  updatedAt        DateTime          @updatedAt @map("updated_at")
+  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  professional     Professional      @relation(fields: [professionalId], references: [id], onDelete: Restrict)
+  therapeuticPlans TherapeuticPlan[]
+  gameSessions     GameSession[]
 
-// 1. Tabela: USUARIOS
-model Usuario {
-  id        BigInt        @id @default(autoincrement())
-  nome      String        @db.VarChar(150)
-  email     String        @unique @db.VarChar(150)
-  senhaHash String        @map("senha_hash") @db.VarChar(255)
-  perfil    PerfilUsuario @default(PACIENTE)
-  criadoEm  DateTime      @default(now()) @map("criado_em")
-
-  // Relacionamentos
-  profissional PerfilProfissional?
-  paciente     Paciente?
-  sessoes      Sessao[]
-
-  @@map("usuarios")
+  @@index([professionalId, deletedAt])
+  @@map("patients")
 }
 
-// 2. Tabela: PROFISSIONAIS
-model PerfilProfissional {
-  id                  BigInt   @id @default(autoincrement())
-  usuarioId           BigInt   @unique @map("usuario_id")
-  registroProfissional String   @map("registro_profissional") @db.VarChar(30)
-  telefone            String?  @db.VarChar(20)
+model TherapeuticArea {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  skills    Skill[]
 
-  // Relacionamentos
-  usuario            Usuario             @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
-  pacientes          Paciente[]
-  planosTerapeuticos PlanoTerapeutico[]
-
-  @@map("profissionais")
+  @@map("therapeutic_areas")
 }
 
-// 3. Tabela: PACIENTES
-model Paciente {
-  id                  BigInt   @id @default(autoincrement())
-  usuarioId           BigInt   @unique @map("usuario_id")
-  fonoaudiologoId     BigInt   @map("fonoaudiologo_id")
-  nome                String   @db.VarChar(150)
-  dataNascimento      DateTime @map("data_nascimento") @db.Date
-  faixaEtaria         String   @map("faixa_etaria") @db.VarChar(30)
-  criadoEm            DateTime @default(now()) @map("criado_em")
+model Skill {
+  id         String                 @id @default(uuid())
+  areaId     String                 @map("area_id")
+  name       String
+  createdAt  DateTime               @default(now()) @map("created_at")
+  updatedAt  DateTime               @updatedAt @map("updated_at")
+  area       TherapeuticArea        @relation(fields: [areaId], references: [id], onDelete: Cascade)
+  objectives TherapeuticObjective[]
 
-  // Relacionamentos
-  usuario            Usuario             @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
-  fonoaudiologo      PerfilProfissional  @relation(fields: [fonoaudiologoId], references: [id], onDelete: Restrict)
-  planosTerapeuticos PlanoTerapeutico[]
-  sessoes            Sessao[]
-
-  @@map("pacientes")
+  @@unique([areaId, name])
+  @@map("skills")
 }
 
-// 4. Tabela: AREAS_TERAPEUTICAS
-model AreaTerapeutica {
-  id          BigInt       @id @default(autoincrement())
-  nome        String       @db.VarChar(100)
-  habilidades Habilidade[]
+model TherapeuticObjective {
+  id          String     @id @default(uuid())
+  skillId     String     @map("skill_id")
+  description String
+  createdAt   DateTime   @default(now()) @map("created_at")
+  updatedAt   DateTime   @updatedAt @map("updated_at")
+  skill       Skill      @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  exercises   Exercise[]
 
-  @@map("areas_terapeuticas")
+  @@map("therapeutic_objectives")
 }
 
-// 5. Tabela: HABILIDADES
-model Habilidade {
-  id        BigInt          @id @default(autoincrement())
-  areaId    BigInt          @map("area_id")
-  nome      String          @db.VarChar(150)
+model Exercise {
+  id          String               @id @default(uuid())
+  objectiveId String               @map("objective_id")
+  name        String
+  description String?
+  createdAt   DateTime             @default(now()) @map("created_at")
+  updatedAt   DateTime             @updatedAt @map("updated_at")
+  objective   TherapeuticObjective @relation(fields: [objectiveId], references: [id], onDelete: Cascade)
+  games       GameExercise[]
 
-  // Relacionamentos
-  area      AreaTerapeutica @relation(fields: [areaId], references: [id], onDelete: Cascade)
-  objetivos Objetivo[]
-
-  @@map("habilidades")
+  @@map("exercises")
 }
 
-// 6. Tabela: OBJETIVOS
-model Objetivo {
-  id             BigInt           @id @default(autoincrement())
-  habilidadeId   BigInt           @map("habilidade_id")
-  descricao      String           @db.Text
+model Game {
+  id             String                @id @default(uuid())
+  slug           String                @unique
+  name           String
+  description    String?
+  categoryLabel  String                @map("category_label")
+  theme          GameCategoryTheme     @default(EMERALD)
+  coverImagePath String?               @map("cover_image_path")
+  mechanicType   GameMechanicType      @map("mechanic_type")
+  runtimeType    GameRuntimeType       @default(INTERNAL) @map("runtime_type")
+  externalUrl    String?               @map("external_url")
+  isActive       Boolean               @default(true) @map("is_active")
+  deletedAt      DateTime?             @map("deleted_at")
+  createdAt      DateTime              @default(now()) @map("created_at")
+  updatedAt      DateTime              @updatedAt @map("updated_at")
+  exercises      GameExercise[]
+  levels         GameLevel[]
+  planReleases   TherapeuticPlanGame[]
+  sessions       GameSession[]
 
-  // Relacionamentos
-  habilidade     Habilidade       @relation(fields: [habilidadeId], references: [id], onDelete: Cascade)
-  exercicios     Exercicio[]
-  planoObjetivos PlanoObjetivo[]
-
-  @@map("objetivos")
+  @@index([isActive, deletedAt])
+  @@map("games")
 }
 
-// 7. Tabela: EXERCICIOS
-model Exercicio {
-  id          BigInt           @id @default(autoincrement())
-  objetivoId  BigInt           @map("objetivo_id")
-  nome        String           @db.VarChar(150)
-  descricao   String?          @db.Text
+model GameExercise {
+  gameId     String   @map("game_id")
+  exerciseId String   @map("exercise_id")
+  game       Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  exercise   Exercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
 
-  // Relacionamentos
-  objetivo    Objetivo         @relation(fields: [objetivoId], references: [id], onDelete: Cascade)
-  jogos       JogoExercicio[]
-
-  @@map("exercicios")
+  @@id([gameId, exerciseId])
+  @@map("game_exercises")
 }
 
-// 8. Tabela: JOGOS
-model Jogo {
-  id           BigInt          @id @default(autoincrement())
-  nome         String          @db.VarChar(150)
-  tipoMecanica String          @map("tipo_mecanica") @db.VarChar(50)
-  descricao    String?         @db.Text
+model GameLevel {
+  id              String        @id @default(uuid())
+  gameId          String        @map("game_id")
+  levelNumber     Int           @map("level_number")
+  title           String
+  difficultyLabel String        @map("difficulty_label")
+  config          Json
+  isActive        Boolean       @default(true) @map("is_active")
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+  game            Game          @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  sessions        GameSession[]
 
-  // Relacionamentos
-  exercicios     JogoExercicio[]
-  niveis         Nivel[]
-  sessoes        Sessao[]
-  planoObjetivos PlanoObjetivo[]
-
-  @@map("jogos")
+  @@unique([gameId, levelNumber])
+  @@map("game_levels")
 }
 
-// 9. Tabela: JOGO_EXERCICIO (N:N)
-model JogoExercicio {
-  jogoId      BigInt    @map("jogo_id")
-  exercicioId BigInt    @map("exercicio_id")
+model TherapeuticPlan {
+  id             String                @id @default(uuid())
+  patientId      String                @map("patient_id")
+  professionalId String                @map("professional_id")
+  startDate      DateTime              @db.Date @map("start_date")
+  status         TherapeuticPlanStatus @default(ACTIVE)
+  deletedAt      DateTime?             @map("deleted_at")
+  createdAt      DateTime              @default(now()) @map("created_at")
+  updatedAt      DateTime              @updatedAt @map("updated_at")
+  patient        Patient               @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  professional   Professional          @relation(fields: [professionalId], references: [id], onDelete: Restrict)
+  releasedGames  TherapeuticPlanGame[]
 
-  // Relacionamentos
-  jogo        Jogo      @relation(fields: [jogoId], references: [id], onDelete: Cascade)
-  exercicio   Exercicio @relation(fields: [exercicioId], references: [id], onDelete: Cascade)
-
-  @@id([jogoId, exercicioId])
-  @@map("jogo_exercicio")
+  @@index([patientId, status, deletedAt])
+  @@index([professionalId, deletedAt])
+  @@map("therapeutic_plans")
 }
 
-// 10. Tabela: NIVEIS
-model Nivel {
-  id           BigInt   @id @default(autoincrement())
-  jogoId       BigInt   @map("jogo_id")
-  nivel        Int
-  configuracao Json     @db.JsonB
+model TherapeuticPlanGame {
+  planId     String          @map("plan_id")
+  gameId     String          @map("game_id")
+  releasedAt DateTime        @default(now()) @map("released_at")
+  plan       TherapeuticPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  game       Game            @relation(fields: [gameId], references: [id], onDelete: Cascade)
 
-  // Relacionamentos
-  jogo    Jogo     @relation(fields: [jogoId], references: [id], onDelete: Cascade)
-  sessoes Sessao[]
-
-  @@map("niveis")
+  @@id([planId, gameId])
+  @@map("therapeutic_plan_games")
 }
 
-// 11. Tabela: PLANOS_TERAPEUTICOS
-model PlanoTerapeutico {
-  id             BigInt          @id @default(autoincrement())
-  pacienteId     BigInt          @map("paciente_id")
-  profissionalId BigInt          @map("profissional_id")
-  dataInicio     DateTime        @map("data_inicio") @db.Date
-  status         StatusPlano     @default(ATIVO)
+model GameSession {
+  id                 String               @id @default(uuid())
+  patientId          String?              @map("patient_id")
+  executedByUserId   String               @map("executed_by_user_id")
+  gameId             String               @map("game_id")
+  levelId            String               @map("level_id")
+  origin             GameSessionOrigin
+  status             GameSessionStatus    @default(IN_PROGRESS)
+  startedAt          DateTime             @default(now()) @map("started_at")
+  endedAt            DateTime?            @map("ended_at")
+  correctCount       Int                  @default(0) @map("correct_count")
+  errorCount         Int                  @default(0) @map("error_count")
+  totalAttempts      Int                  @default(0) @map("total_attempts")
+  durationSeconds    Int                  @default(0) @map("duration_seconds")
+  accuracyPercentage Decimal              @default(0) @db.Decimal(5, 2) @map("accuracy_percentage")
+  deletedAt          DateTime?            @map("deleted_at")
+  createdAt          DateTime             @default(now()) @map("created_at")
+  updatedAt          DateTime             @updatedAt @map("updated_at")
+  patient            Patient?             @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  executedByUser     User                 @relation("ExecutedGameSessions", fields: [executedByUserId], references: [id], onDelete: Restrict)
+  game               Game                 @relation(fields: [gameId], references: [id], onDelete: Restrict)
+  level              GameLevel            @relation(fields: [levelId], references: [id], onDelete: Restrict)
+  attempts           GameSessionAttempt[]
 
-  // Relacionamentos
-  paciente       Paciente           @relation(fields: [pacienteId], references: [id], onDelete: Cascade)
-  profissional   PerfilProfissional @relation(fields: [profissionalId], references: [id], onDelete: Restrict)
-  planoObjetivos PlanoObjetivo[]
-
-  @@map("planos_terapeuticas")
+  @@index([patientId, gameId, levelId, status, deletedAt])
+  @@index([executedByUserId, startedAt])
+  @@map("game_sessions")
 }
 
-// 12. Tabela: PLANO_OBJETIVOS (N:N)
-model PlanoObjetivo {
-  planoId    BigInt   @map("plano_id")
-  objetivoId BigInt   @map("objetivo_id")
-  jogoId     BigInt?  @map("jogo_id")
+model GameSessionAttempt {
+  id                  String      @id @default(uuid())
+  sessionId           String      @map("session_id")
+  sequenceOrder       Int         @map("sequence_order")
+  roundNumber         Int         @map("round_number")
+  stimulusId          String      @map("stimulus_id")
+  stimulusLabel       String      @map("stimulus_label")
+  selectedOptionId    String      @map("selected_option_id")
+  selectedOptionLabel String      @map("selected_option_label")
+  isCorrect           Boolean     @map("is_correct")
+  reactionTimeMs      Int         @map("reaction_time_ms")
+  createdAt           DateTime    @default(now()) @map("created_at")
+  session             GameSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
 
-  // Relacionamentos
-  plano    PlanoTerapeutico @relation(fields: [planoId], references: [id], onDelete: Cascade)
-  objetivo Objetivo         @relation(fields: [objetivoId], references: [id], onDelete: Cascade)
-  jogo     Jogo?            @relation(fields: [jogoId], references: [id], onDelete: SetNull)
-
-  @@id([planoId, objetivoId])
-  @@map("plano_objetivos")
-}
-
-// 13. Tabela: SESSOES
-model Sessao {
-  id         BigInt       @id @default(autoincrement())
-  pacienteId BigInt?      @map("paciente_id")
-  usuarioId  BigInt?      @map("usuario_id")
-  jogoId     BigInt       @map("jogo_id")
-  nivelId    BigInt       @map("nivel_id")
-  dataHora   DateTime     @default(now()) @map("data_hora")
-  origem     OrigemSessao
-
-  // Relacionamentos
-  paciente  Paciente?            @relation(fields: [pacienteId], references: [id], onDelete: Cascade)
-  usuario   Usuario?             @relation(fields: [usuarioId], references: [id], onDelete: SetNull)
-  jogo      Jogo                 @relation(fields: [jogoId], references: [id], onDelete: Restrict)
-  nivel     Nivel                @relation(fields: [nivelId], references: [id], onDelete: Restrict)
-  resultado TentativaResultado?
-
-  @@map("sessoes")
-}
-
-// 14. Tabela: TENTATIVAS_RESULTADOS (1:1 com Sessao)
-model TentativaResultado {
-  id                   BigInt   @id @default(autoincrement())
-  sessaoId             BigInt   @unique @map("sessao_id")
-  acertos              Int
-  erros                Int
-  tempoSegundos        Int      @map("tempo_segundos")
-  totalTentativas      Int      @map("total_tentativas")
-  taxaAcertoPercentual Decimal  @map("taxa_acerto_percentual") @db.Decimal(5, 2)
-
-  // Relacionamentos
-  sessao Sessao @relation(fields: [sessaoId], references: [id], onDelete: Cascade)
-
-  @@map("tentativas_resultados")
+  @@unique([sessionId, sequenceOrder])
+  @@map("game_session_attempts")
 }

@@ -1,25 +1,20 @@
 import * as React from 'react';
+import { toast } from 'sonner';
 import {
-  Users,
   UserPlus,
   Search,
   Filter,
-  CheckCircle2,
   Gamepad2,
-  Calendar,
-  Sparkles,
   Play,
-  ArrowRight,
-  TrendingUp,
-  FileSpreadsheet,
-  Lock,
-  ChevronRight,
   UserCheck,
   Pencil,
   Trash2,
   KeyRound,
   AlertTriangle,
+  Sparkles,
 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { AnimatedProgressBar } from '@/components/ui/animated-progress-bar';
 import { INITIAL_PATIENTS, type Patient } from '../types';
 import { PatientModal } from './patient-modal';
 import { PatientCredentialsModal } from './patient-credentials-modal';
@@ -114,14 +109,13 @@ export const PatientsView: React.FC<PatientsViewProps> = ({
     if (!onSelectPatientContext) return;
     if (selectedPatientContextId === patient.id) {
       onSelectPatientContext(null);
-      setFeedbackMessage('Contexto alternado para: Seu Perfil Profissional (Testes Livres).');
+      toast.info('Contexto alternado para: Seu Perfil Profissional (Testes Livres).');
     } else {
       onSelectPatientContext(patient);
-      setFeedbackMessage(
-        `Contexto ativado: ${patient.nome}. Partidas jogadas agora serão gravadas no prontuário deste paciente.`
+      toast.success(
+        `Contexto ativado: ${patient.nome}. Partidas jogadas agora serão gravadas no prontuário deste paciente.`,
       );
     }
-    setTimeout(() => setFeedbackMessage(null), 5000);
   };
 
   return (
@@ -142,7 +136,6 @@ export const PatientsView: React.FC<PatientsViewProps> = ({
           </button>
         </div>
       )}
-
       {/* Header da Tela com Ações Principais */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -151,17 +144,18 @@ export const PatientsView: React.FC<PatientsViewProps> = ({
           </h1>
         </div>
 
-        <button
+        <Button
           type="button"
+          variant="gamified"
           onClick={() => {
             setEditingPatient(null);
             setIsModalOpen(true);
           }}
-          className="h-11 px-5 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-bold transition-all shadow-md hover:shadow-lg flex items-center gap-2 self-start sm:self-auto cursor-pointer"
+          className="h-10 px-4 rounded-xl text-xs flex items-center gap-2 self-start sm:self-auto"
         >
           <UserPlus className="w-4 h-4" />
           <span>Cadastrar</span>
-        </button>
+        </Button>
       </div>
 
       {/* Barra de Filtros e Busca */}
@@ -194,13 +188,14 @@ export const PatientsView: React.FC<PatientsViewProps> = ({
 
       {/* Grid de Cards de Pacientes */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {filteredPatients.map((patient) => {
+        {filteredPatients.map((patient, index) => {
           const isSelected = selectedPatientContextId === patient.id;
 
           return (
             <div
               key={patient.id}
-              className={`bg-card rounded-2xl border p-5 flex flex-col justify-between transition-all duration-200 shadow-sm hover:shadow-md ${
+              style={{ animationDelay: `${index * 50}ms` }}
+              className={`animate-stagger-in bg-card-patient rounded-2xl border p-5 flex flex-col justify-between transition-all duration-200 shadow-xs hover:-translate-y-0.5 hover:shadow-md ${
                 isSelected
                   ? 'border-primary ring-2 ring-primary/30 shadow-md'
                   : 'border-border hover:border-primary/50'
@@ -325,37 +320,45 @@ export const PatientsView: React.FC<PatientsViewProps> = ({
                 </div>
 
                 {/* Progresso Terapêutico */}
-                <div className="mt-4 pt-3.5 border-t border-border">
-                  <div className="flex items-center justify-between text-xs font-bold text-foreground mb-1.5">
+                <div className="mt-4 pt-3 border-t border-border/50">
+                  <div className="flex items-center justify-between text-[11px] font-semibold text-foreground mb-1.5">
                     <span>Evolução terapêutica</span>
-                    <span className="text-primary text-sm font-black">{patient.progressoPercent}%</span>
+                    <span className="text-primary font-bold tabular-nums">{patient.progressoPercent}%</span>
                   </div>
-                  <div className="w-full bg-secondary h-2.5 rounded-full overflow-hidden border border-border/50">
-                    <div
-                      className="bg-primary h-full rounded-full transition-all duration-500"
-                      style={{ width: `${patient.progressoPercent}%` }}
-                    />
-                  </div>
-                  <p className="text-xs text-muted-foreground mt-1.5 font-medium">
-                    Último atendimento: <strong className="text-foreground font-semibold">{patient.ultimoAtendimento}</strong>
+                  <AnimatedProgressBar
+                    value={patient.progressoPercent}
+                    delayMs={index * 50 + 120}
+                    label={`Evolução terapêutica de ${patient.nome}`}
+                  />
+                  <p className="text-[10px] text-muted-foreground mt-1">
+                    Último atendimento: {patient.ultimoAtendimento}
                   </p>
                 </div>
               </div>
 
               {/* Botões de Ação do Card */}
-              <div className="mt-5 pt-3.5 border-t border-border flex items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => handleToggleSelectContext(patient)}
-                  className={`flex-1 h-10 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                    isSelected
-                      ? 'bg-foreground text-background hover:bg-foreground/90 shadow-xs'
-                      : 'bg-primary text-primary-foreground hover:bg-primary-hover shadow-sm hover:shadow-md'
-                  }`}
-                >
-                  <UserCheck className="w-4 h-4" />
-                  <span>{isSelected ? 'Desmarcar Paciente' : 'Selecionar Paciente'}</span>
-                </button>
+              <div className="mt-5 pt-3 border-t border-border flex items-center gap-2">
+                {isSelected ? (
+                  <button
+                    type="button"
+                    onClick={() => handleToggleSelectContext(patient)}
+                    className="flex-1 h-9 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 bg-foreground text-background hover:bg-foreground/90"
+                  >
+                    <UserCheck className="w-3.5 h-3.5" />
+                    <span>Desmarcar Paciente</span>
+                  </button>
+                ) : (
+                  <Button
+                    type="button"
+                    variant="gamified"
+                    size="sm"
+                    onClick={() => handleToggleSelectContext(patient)}
+                    className="flex-1 h-9 rounded-xl text-xs flex items-center justify-center gap-1.5"
+                  >
+                    <UserCheck className="w-3.5 h-3.5" />
+                    <span>Selecionar Paciente</span>
+                  </Button>
+                )}
 
                 {onNavigateToGames && (
                   <button

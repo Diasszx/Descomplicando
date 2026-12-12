@@ -66,7 +66,7 @@ export const GameCard = React.forwardRef<HTMLDivElement, GameCardProps>(
         }}
         className={cn(
           'group relative flex flex-col justify-between p-4 bg-card text-card-foreground rounded-2xl border border-border shadow-xs',
-          'hover:-translate-y-1.5 hover:shadow-md hover:border-primary/50',
+          'hover:-translate-y-1.5 hover:shadow-md',
           'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
           'cursor-pointer transition-all duration-300 ease-out select-none',
           className,
@@ -76,12 +76,13 @@ export const GameCard = React.forwardRef<HTMLDivElement, GameCardProps>(
         {/* Banner Ilustrado Superior */}
         <div
           className={cn(
-            'relative w-full h-36 rounded-xl overflow-hidden flex items-center justify-center p-4 bg-gradient-to-br border border-border/50 shadow-xs',
+            'relative w-full h-44 rounded-xl overflow-hidden flex items-center justify-center bg-gradient-to-br border border-border/50 shadow-xs',
+            !imageUrl && 'p-4',
             THEME_GRADIENTS[theme],
           )}
         >
           {difficultyBadge && (
-            <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-card/90 text-card-foreground border border-border/60 shadow-xs backdrop-blur-xs">
+            <span className="absolute top-2.5 left-2.5 z-10 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-card/90 text-card-foreground border border-border/60 shadow-xs backdrop-blur-xs">
               {difficultyBadge}
             </span>
           )}
@@ -90,7 +91,7 @@ export const GameCard = React.forwardRef<HTMLDivElement, GameCardProps>(
             <img
               src={imageUrl}
               alt={imageAlt || title}
-              className="w-full h-full object-contain drop-shadow-sm group-hover:scale-108 transition-transform duration-300 ease-out pointer-events-none"
+              className="w-full h-full object-cover object-center group-hover:scale-108 transition-transform duration-300 ease-out pointer-events-none"
               loading="lazy"
             />
           ) : (
@@ -119,11 +120,14 @@ export const GameCard = React.forwardRef<HTMLDivElement, GameCardProps>(
               tabIndex={-1}
               aria-hidden="true"
               className={cn(
-                'w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-xs',
-                'group-hover:bg-primary-hover group-hover:scale-105 active:scale-95 transition-all duration-200',
+                'h-9 w-9 group-hover:w-24 rounded-full bg-primary text-primary-foreground border-b-4 border-primary-hover flex items-center justify-center overflow-hidden shadow-xs',
+                'group-hover:bg-primary/95 group-hover:shadow-sm group-active:translate-y-[2px] group-active:border-b-2 transition-all duration-300 ease-out',
               )}
             >
-              <Play className="w-4 h-4 fill-current translate-x-0.5" />
+              <Play className="w-4 h-4 shrink-0 fill-current translate-x-0.5 group-hover:translate-x-0 transition-transform duration-300" />
+              <span className="max-w-0 opacity-0 overflow-hidden whitespace-nowrap text-xs font-bold group-hover:max-w-[56px] group-hover:opacity-100 group-hover:ml-1.5 transition-all duration-300 ease-out">
+                Jogar
+              </span>
             </button>
           </div>
         </div>

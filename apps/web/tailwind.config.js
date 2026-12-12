@@ -16,6 +16,17 @@ export default {
           hover: 'hsl(var(--primary-hover))',
           foreground: 'hsl(var(--primary-foreground))',
         },
+        brand: {
+          teal: {
+            DEFAULT: 'hsl(var(--brand-teal))',
+            hover: 'hsl(var(--brand-teal-hover))',
+            foreground: 'hsl(var(--brand-teal-foreground))',
+          },
+          amber: {
+            DEFAULT: 'hsl(var(--brand-amber))',
+            foreground: 'hsl(var(--brand-amber-foreground))',
+          },
+        },
         secondary: {
           DEFAULT: 'hsl(var(--secondary))',
           foreground: 'hsl(var(--secondary-foreground))',

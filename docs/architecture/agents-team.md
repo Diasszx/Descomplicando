@@ -29,8 +29,19 @@ Este documento consolida a estrutura, responsabilidades e os **guardrails de seg
   * **Cards de Exercícios/Jogos (Padrão Banner Ilustrado + Hover Dinâmico):**
     * Substituição obrigatória dos antigos cards brancos planos pelos cards com **banner superior ilustrado e temático** (gradientes vibrantes: rosa/coral, verde menta, roxo, azul royal e âmbar).
     * Borda externa `rounded-3xl` (24px) com contêiner interno do banner em `rounded-2xl` (16px).
-    * Rodapé do card contendo título em negrito, contagem de atividades/exercícios e botão circular de ação em Teal com ícone de Play.
-    * **Efeito Hover Obrigatório:** Elevação suave do card (`-translate-y-2`), expansão de sombra tridimensional (`shadow-xl`), leve zoom na ilustração interna (`scale-108`) e destaque escalonado no botão de Play.
+    * Rodapé do card contendo título em negrito, contagem de atividades/exercícios e botão circular de ação tátil 3D em Teal com ícone de Play.
+    * **Efeito Hover Obrigatório (Foco na Ação, sem Borda Colorida):** Elevação suave do card (`-translate-y-1.5` / `-translate-y-1`) com sombra suave (`shadow-md`), **sem** destacar a borda externa do card com cor primária no hover. Em vez disso, o **botão de ação expande ao passar o mouse no card (`group-hover`)**: no `GameCard`, o botão circular de Play (`w-9`) expande para a pílula **"Jogar"** (`group-hover:w-24`); nos cards de nível (`LevelSelector`), o botão **"Iniciar Nível"** expande suavemente (`group-hover:scale-[1.03]`) com destaque no ícone de Play.
+  * **Sensação Tátil ("Juice" de UI) & Micro-interações Gamificadas (Estilo Duolingo / Afinando o Cérebro):**
+    * **Botões 3D Táteis (`variant="gamified"`):** CTAs principais e ações de jogo devem utilizar a variante `gamified` do componente `Button` (`border-b-4 border-primary-hover` com afundamento físico `active:translate-y-[2px] active:border-b-2`).
+    * **Entrada em Cascata (Stagger):** Cards de métricas, pacientes, jogos e níveis devem entrar em cascata suave (`opacity: 0 → 1` + `translateY: 12px → 0`, atraso de `50ms` entre itens) ao carregar o painel ou alternar abas.
+    * **Contadores Animados (Count-up):** Métricas numéricas de destaque (KPIs e resumo de partida concluída) devem usar o componente `AnimatedCounter`, animando de `0` até o valor real na montagem.
+    * **Barras de Progresso com Vida:** Barras de evolução terapêutica e progresso de rodada devem apresentar preenchimento animado na montagem + brilho sutil (`shimmer`) contínuo.
+    * **Sincronização de Áudio de Vitória:** O efeito sonoro de fase concluída (`playLevelComplete`) deve ser disparado **exatamente quando a tela de conclusão (`GameSummaryCard` / `completedSummary`) for carregada**, nunca antes da resposta da API, com controle por `summary.id` para evitar disparos duplicados.
+    * **Feedback Sensorial (Toasts, Confete & Modal de Vitória):**
+      * Utilizar **Toasts deslizantes (`sonner`)** estilizados com tokens semânticos e barra de tempo animada no lugar de banners estáticos de texto para feedbacks de ações e troca de contexto.
+      * Disparar **confete leve (`triggerCelebrationConfetti` via `canvas-confetti`)** ao concluir uma fase, subir de nível ou atingir uma meta.
+      * Apresentar o encerramento da fase em **Modal de Vitória (`GameSummaryCard`)** exibindo estrelas ganhas uma por uma (`⭐ → ⭐⭐ → ⭐⭐⭐`), XP somado animado (`AnimatedCounter`) e CTA principal 3D `"Continuar"` (`variant="gamified"`).
+    * **Acessibilidade de Movimento:** Toda animação DEVE respeitar `prefers-reduced-motion: reduce`, desativando deslocamentos, confetes e brilhos para usuários com sensibilidade a movimento.
 * **Padrões de Interface:**
   * Paleta clínica e amigável em tons **Azul/Teal e acentos temáticos** via variáveis CSS e classes Tailwind.
   * Tipografia oficial: `Inter`.

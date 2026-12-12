@@ -49,7 +49,35 @@ Todos os valores são declarados como HSL em `apps/web/src/index.css` e expostos
 
 ---
 
-## 3. Checklist de Validação do Design System
+## 3. Sensação Tátil ("Juice" de UI) & Micro-interações Gamificadas
+
+A interface da FonoGames combina **conforto visual clínico** com **resposta tátil gamificada** (inspirada em experiências como Duolingo e Afinando o Cérebro), garantindo que cada ação transmita feedback imediato sem poluição visual:
+
+* **Botões 3D Táteis (`Button variant="gamified"`):**
+  * Utilizar em CTAs primários, ações de início de jogo/sessão e botões de destaque.
+  * Estilo canônico: `bg-primary text-primary-foreground border-b-4 border-primary-hover` com resposta física ao clique `active:translate-y-[2px] active:border-b-2`.
+* **Entrada em Cascata (Stagger):**
+  * Ao montar o painel ou alternar abas, listas de cards (KPIs, pacientes e `GameCard`) entram em cascata suave com classe `animate-stagger-in` (`opacity: 0 → 1`, `translateY: 12px → 0`) e atraso incremental de `50ms` por item (`animationDelay: ${index * 50}ms`).
+* **Contadores Animados (`AnimatedCounter`):**
+  * Métricas numéricas de resumo (KPIs) devem animar suavemente de `0` até o valor final na montagem (`easeOutCubic`), reforçando dinamismo.
+* **Barras de Progresso com Vida (`AnimatedProgressBar`):**
+  * Barras de evolução terapêutica devem preencher suavemente a partir de `0%` na montagem e exibir um brilho sutil (`animate-progress-shimmer`) correndo sobre a barra preenchida, utilizando exclusivamente tokens semânticos.
+* **Hover em Cards de Jogos e Níveis (Foco no Botão de Ação):**
+  * **Evitar** borda colorida ao redor do card no hover (`hover:border-primary/...`); manter a borda neutra `border-border` com elevação e sombra suaves (`hover:-translate-y-1.5 hover:shadow-md`).
+  * Usar `group` no card para **expandir o botão de ação no hover**:
+    * No `GameCard`: o botão circular de Play (`w-9`) expande fluidamente para pílula com o rótulo **"Jogar"** (`group-hover:w-24`).
+    * Nos cards de seleção de nível (`LevelSelector`): o botão **"Iniciar Nível X"** expande suavemente (`group-hover:scale-[1.03]`, sombra e leve avanço no ícone de Play).
+* **Sincronização de Som de Conclusão:**
+  * O som de fase concluída (`playLevelComplete`) deve tocar **somente quando a tela de resumo/vitória (`GameSummaryCard` / `completedSummary`) for carregada e exibida**, com controle de idempotência por `summary.id` para não tocar duas vezes.
+* **Toasts Ricos (`sonner`), Confete (`canvas-confetti`) & Modal de Vitória:**
+  * Feedbacks de ações e troca de contexto devem usar `toast.success` / `toast.info` / `toast.error` do `sonner` (com ícone, tokens semânticos e barra de tempo animada na base), evitando banners estáticos soltos no layout.
+  * Conclusões de fase/meta disparam `triggerCelebrationConfetti()` e exibem o **Modal de Vitória** (`role="dialog" aria-modal="true"`) com estrelas aparecendo uma por uma (`animate-star-pop`), pílula de `+XP` animado e botão 3D `"Continuar"` (`variant="gamified"`).
+* **Respeito Obrigatório a `prefers-reduced-motion`:**
+  * Todas as micro-interações (stagger, count-up e shimmer) devem ser reduzidas ou desativadas automaticamente quando o usuário tiver `prefers-reduced-motion: reduce` ativo no sistema operacional.
+
+---
+
+## 4. Checklist de Validação do Design System
 
 - [ ] **ZERO HARDCODED COLORS NO JSX:** Nenhuma classe `bg-[#...]` ou hexadecimais no TSX. Somente tokens como `bg-background`, `bg-card`, `bg-card-patient`, `bg-primary`, `text-foreground`, `border-border`.
 - [ ] **HIERARQUIA DE SUPERFÍCIES:**
@@ -57,5 +85,6 @@ Todos os valores são declarados como HSL em `apps/web/src/index.css` e expostos
   - Painéis, sidebar e métricas: `bg-card` (Bege linho).
   - Prontuários e fichas clínicas: `bg-card-patient` (Branco puro) com `border-border`.
 - [ ] **TIPOGRAFIA:** Textos principais com `text-foreground` (Musgo suave), sem preto puro.
-- [ ] **INTERAÇÕES & HOVER:** Botões primários com `bg-primary` e `hover:bg-primary-hover`.
+- [ ] **INTERAÇÕES & HOVER:** Botões primários com `bg-primary` e `hover:bg-primary-hover`; CTAs principais e ações de jogo com variante tátil 3D (`gamified`).
+- [ ] **MICRO-INTERAÇÕES & ACESSIBILIDADE:** Cards com entrada em cascata (`animate-stagger-in`), KPIs com `AnimatedCounter`, barras de evolução com `AnimatedProgressBar` e suporte a `prefers-reduced-motion`.
 - [ ] **SEM ANÚNCIOS:** Nenhum texto ou botão de "no ads" ou "sem anúncios".
