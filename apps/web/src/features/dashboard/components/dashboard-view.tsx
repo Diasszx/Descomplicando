@@ -157,7 +157,7 @@ export const DashboardView: React.FC = () => {
             )}
           >
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-primary text-primary-foreground flex items-center justify-center font-bold text-lg shadow-xs shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-white text-primary flex items-center justify-center font-bold text-lg shadow-md shrink-0">
                 FG
               </div>
               {!isSidebarCollapsed && (
@@ -178,7 +178,7 @@ export const DashboardView: React.FC = () => {
               onClick={() => setIsSidebarCollapsed((prev) => !prev)}
               aria-label={isSidebarCollapsed ? 'Expandir barra lateral' : 'Recolher barra lateral'}
               title={isSidebarCollapsed ? 'Expandir barra lateral' : 'Recolher barra lateral'}
-              className="p-1.5 rounded-lg border border-sidebar-card-border bg-sidebar-card text-sidebar-foreground/80 hover:text-sidebar-foreground hover:bg-sidebar-card/80 transition-colors shrink-0 shadow-2xs"
+              className="p-1.5 rounded-lg border border-sidebar-card-border bg-sidebar-card text-sidebar-foreground hover:bg-sidebar-active/60 transition-colors shrink-0 shadow-2xs cursor-pointer"
             >
               {isSidebarCollapsed ? (
                 <ChevronRight className="w-4 h-4" />
@@ -199,12 +199,12 @@ export const DashboardView: React.FC = () => {
                   onClick={() => setActiveNav(item.id)}
                   title={isSidebarCollapsed ? item.label : undefined}
                   className={cn(
-                    'w-full flex items-center rounded-xl text-sm font-medium transition-all duration-200',
+                    'w-full flex items-center rounded-xl text-sm font-medium transition-all duration-200 cursor-pointer',
                     isSidebarCollapsed
                       ? 'justify-center p-3'
                       : 'gap-3 px-3.5 py-2.5',
                     isSelected
-                      ? 'bg-sidebar-active text-sidebar-active-foreground shadow-xs font-semibold'
+                      ? 'bg-sidebar-active text-sidebar-active-foreground shadow-sm font-bold ring-1 ring-white/10'
                       : 'text-sidebar-foreground/80 hover:bg-sidebar-card/80 hover:text-sidebar-foreground transition-colors',
                   )}
                 >
@@ -222,9 +222,9 @@ export const DashboardView: React.FC = () => {
 
         {/* Card Clínico de Apoio na Sidebar (Visível quando expandido; ícone simples quando recolhido) */}
         {!isSidebarCollapsed ? (
-          <div className="rounded-2xl bg-sidebar-card border border-sidebar-card-border p-4 space-y-2.5 shadow-xs animate-in fade-in duration-200">
-            <div className="flex items-center gap-2 text-primary">
-              <Sparkles className="w-4 h-4" />
+          <div className="rounded-2xl bg-sidebar-card border border-sidebar-card-border p-4 space-y-2.5 shadow-sm animate-in fade-in duration-200">
+            <div className="flex items-center gap-2 text-white">
+              <Sparkles className="w-4 h-4 text-emerald-300" />
               <h4 className="font-bold text-xs text-sidebar-foreground">Ambiente Clínico</h4>
             </div>
             <p className="text-[12px] leading-relaxed text-sidebar-muted">
@@ -233,7 +233,7 @@ export const DashboardView: React.FC = () => {
             <button
               type="button"
               onClick={() => handleActionClick('Acessando configurações do plano clínico.')}
-              className="w-full py-2 px-3 rounded-lg bg-primary hover:bg-primary-hover text-primary-foreground font-medium text-xs transition-colors shadow-xs"
+              className="w-full py-2 px-3 rounded-lg bg-white hover:bg-white/90 text-primary font-bold text-xs transition-all shadow-xs cursor-pointer"
             >
               Ver Relatório Geral
             </button>
@@ -244,9 +244,9 @@ export const DashboardView: React.FC = () => {
               type="button"
               onClick={() => handleActionClick('Acessando configurações do plano clínico.')}
               title="Ambiente Clínico - Ver Relatório"
-              className="p-2.5 rounded-xl bg-sidebar-card border border-sidebar-card-border text-primary hover:bg-sidebar-card/80 transition-colors shadow-xs"
+              className="p-2.5 rounded-xl bg-sidebar-card border border-sidebar-card-border text-sidebar-foreground hover:bg-sidebar-active/60 transition-colors shadow-xs cursor-pointer"
             >
-              <Sparkles className="w-5 h-5" />
+              <Sparkles className="w-5 h-5 text-emerald-300" />
             </button>
           </div>
         )}
@@ -260,9 +260,6 @@ export const DashboardView: React.FC = () => {
             <h1 className="text-2xl lg:text-3xl font-extrabold text-foreground tracking-tight">
               Painel Fonoaudiológico
             </h1>
-            <p className="text-sm text-muted-foreground mt-0.5">
-              Gestão clínica humanizada e atividades lúdicas integradas.
-            </p>
           </div>
 
           <div className="flex items-center gap-3">
@@ -270,8 +267,8 @@ export const DashboardView: React.FC = () => {
               <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
               <input
                 type="text"
-                placeholder="Buscar paciente ou teste..."
-                className="pl-9 pr-4 py-2 text-xs rounded-xl bg-card border border-border text-foreground placeholder-muted-foreground focus:outline-hidden focus:border-primary focus:ring-1 focus:ring-primary w-52 sm:w-64 transition-all"
+                placeholder="Buscar"
+                className="pl-9 pr-4 py-2 text-xs rounded-xl bg-card border border-border text-foreground placeholder-muted-foreground focus:outline-hidden focus:border-primary focus:ring-1 focus:ring-primary w-52 sm:w-64 transition-all font-medium"
               />
             </div>
             <button
@@ -349,72 +346,72 @@ export const DashboardView: React.FC = () => {
 
         {activeNav === 'home' && (
           <>
-            {/* 3.1 CARDS DE RESUMO CLÍNICO (Tokens Semânticos bg-card) */}
+            {/* 3.1 CARDS DE RESUMO CLÍNICO (Tokens Semânticos bg-card com alto contraste e elevação) */}
         <section aria-label="Resumo clínico rápido" className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="bg-card rounded-2xl p-5 border border-border shadow-xs flex items-center justify-between">
+          <div className="bg-card rounded-2xl p-5 border border-border shadow-sm hover:shadow-md transition-shadow flex items-center justify-between">
             <div>
-              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
+              <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider block">
                 Pacientes Ativos
               </span>
-              <span className="text-3xl font-black text-foreground mt-1 block">24</span>
-              <span className="text-[11px] text-primary font-medium flex items-center gap-1 mt-1">
-                <CheckCircle2 className="w-3 h-3" /> 100% com plano atualizado
+              <span className="text-3xl font-black text-foreground mt-1 block tracking-tight">24</span>
+              <span className="text-xs text-primary font-bold flex items-center gap-1.5 mt-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5" /> 100% com plano atualizado
               </span>
             </div>
-            <div className="w-11 h-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+            <div className="w-12 h-12 rounded-xl bg-primary text-primary-foreground flex items-center justify-center shadow-xs">
               <Users className="w-6 h-6" />
             </div>
           </div>
 
-          <div className="bg-card rounded-2xl p-5 border border-border shadow-xs flex items-center justify-between">
+          <div className="bg-card rounded-2xl p-5 border border-border shadow-sm hover:shadow-md transition-shadow flex items-center justify-between">
             <div>
-              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
+              <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider block">
                 Exercícios Realizados
               </span>
-              <span className="text-3xl font-black text-foreground mt-1 block">142</span>
-              <span className="text-[11px] text-muted-foreground font-medium flex items-center gap-1 mt-1">
-                <Activity className="w-3 h-3" /> +18 nas últimas 24h
+              <span className="text-3xl font-black text-foreground mt-1 block tracking-tight">142</span>
+              <span className="text-xs text-muted-foreground font-semibold flex items-center gap-1.5 mt-1.5">
+                <Activity className="w-3.5 h-3.5 text-primary" /> +18 nas últimas 24h
               </span>
             </div>
-            <div className="w-11 h-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+            <div className="w-12 h-12 rounded-xl bg-primary text-primary-foreground flex items-center justify-center shadow-xs">
               <Activity className="w-6 h-6" />
             </div>
           </div>
 
-          <div className="bg-card rounded-2xl p-5 border border-border shadow-xs flex items-center justify-between">
+          <div className="bg-card rounded-2xl p-5 border border-border shadow-sm hover:shadow-md transition-shadow flex items-center justify-between">
             <div>
-              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
+              <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider block">
                 Exercícios em Andamento
               </span>
-              <span className="text-3xl font-black text-foreground mt-1 block">8</span>
-              <span className="text-[11px] text-primary-hover font-medium flex items-center gap-1 mt-1">
-                <PlayCircle className="w-3 h-3" /> 3 pacientes ativos agora
+              <span className="text-3xl font-black text-foreground mt-1 block tracking-tight">8</span>
+              <span className="text-xs text-primary font-bold flex items-center gap-1.5 mt-1.5">
+                <PlayCircle className="w-3.5 h-3.5" /> 3 pacientes ativos agora
               </span>
             </div>
-            <div className="w-11 h-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+            <div className="w-12 h-12 rounded-xl bg-primary text-primary-foreground flex items-center justify-center shadow-xs">
               <PlayCircle className="w-6 h-6" />
             </div>
           </div>
         </section>
 
-        {/* 4. PACIENTES RECENTES (Superfície bg-card-patient com border-border) */}
+        {/* 4. PACIENTES RECENTES (Superfície bg-card-patient com border-border e visual limpo) */}
         <section aria-label="Pacientes recentes" className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-lg font-bold text-foreground">
                 Pacientes Recentes
               </h2>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-muted-foreground font-medium">
                 Acompanhe o histórico clínico recente e evolução dos atendimentos.
               </p>
             </div>
             <button
               type="button"
               onClick={() => handleActionClick('Abrindo lista completa de pacientes.')}
-              className="text-xs font-bold text-primary hover:text-primary-hover flex items-center gap-1 transition-colors"
+              className="text-xs font-bold text-primary hover:text-primary-hover flex items-center gap-1 transition-colors px-2.5 py-1.5 rounded-lg hover:bg-primary/10"
             >
               <span>Ver todos</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
+              <ArrowUpRight className="w-4 h-4" />
             </button>
           </div>
 
@@ -422,33 +419,33 @@ export const DashboardView: React.FC = () => {
             {RECENT_PATIENTS.map((patient) => (
               <div
                 key={patient.id}
-                className="bg-card-patient rounded-2xl p-4 border border-border shadow-xs hover:shadow-md hover:border-primary/50 transition-all flex flex-col justify-between"
+                className="bg-card-patient rounded-2xl p-5 border border-border shadow-sm hover:shadow-md hover:border-primary/60 transition-all flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
-                    <h3 className="font-bold text-sm text-foreground leading-tight">
+                    <h3 className="font-bold text-base text-foreground leading-snug">
                       {patient.name}
                     </h3>
-                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-primary/10 text-primary-hover font-semibold shrink-0">
+                    <span className="text-xs px-2.5 py-0.5 rounded-full bg-primary/15 text-primary font-bold shrink-0">
                       {patient.age}
                     </span>
                   </div>
-                  <p className="text-xs text-muted-foreground mt-1.5 line-clamp-1">
+                  <p className="text-xs text-foreground/85 font-medium mt-2 line-clamp-1">
                     {patient.condition}
                   </p>
-                  <p className="text-[11px] text-foreground/70 mt-1">
-                    Último atendimento: {patient.lastSession}
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Último atendimento: <strong className="text-foreground/90 font-semibold">{patient.lastSession}</strong>
                   </p>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-border/40">
-                  <div className="flex items-center justify-between text-[11px] font-semibold text-foreground mb-1">
+                <div className="mt-5 pt-3.5 border-t border-border">
+                  <div className="flex items-center justify-between text-xs font-bold text-foreground mb-1.5">
                     <span>Evolução terapêutica</span>
-                    <span className="text-primary">{patient.progressPercent}%</span>
+                    <span className="text-primary text-sm font-black">{patient.progressPercent}%</span>
                   </div>
-                  <div className="w-full bg-background h-2 rounded-full overflow-hidden border border-border/40">
+                  <div className="w-full bg-secondary h-2.5 rounded-full overflow-hidden border border-border/50">
                     <div
-                      className="bg-primary h-full rounded-full transition-all duration-500"
+                      className="bg-primary h-full rounded-full transition-all duration-500 shadow-2xs"
                       style={{ width: `${patient.progressPercent}%` }}
                     />
                   </div>

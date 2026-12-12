@@ -42,9 +42,10 @@ Todos os valores são declarados como HSL em `apps/web/src/index.css` e expostos
 | **Textos & Títulos** | Preto Grafite (`#1d232a`) | `--foreground: 220 20% 14%` | `text-foreground` | Títulos e textos com alto contraste |
 | **Destaque Secundário** | Ardósia Suave (`#64748b`) | `--muted-foreground: 215 16% 47%` | `text-muted-foreground` | Subtítulos, metadados e tags |
 | **Bordas & Divisórias** | Mineral Neutro (`#e2e8f0`)| `--border: 220 13% 91%` | `border-border` | Bordas e divisores sutis |
-| **Sidebar Base** | Preto Suave Grafite (`#181d24`)| `--sidebar-bg: 220 20% 12%` | `bg-sidebar` | Menu lateral escuro e elegante |
+| **Sidebar Base** | Azul Petróleo Profundo (`#1a3d46`)| `--sidebar-bg: 193 48% 20%` | `bg-sidebar` | Menu lateral em Azul Petróleo |
 | **Sidebar Texto** | Branco / Gelo (`#f8fafc`) | `--sidebar-foreground: 210 20% 98%`| `text-sidebar-foreground` | Rótulos e itens do menu |
-| **Sidebar Ativa** | Azul Petróleo (`#335c67`) | `--sidebar-active-bg: 193 34% 30%` | `bg-sidebar-active` | Pílula do item ativo |
+| **Sidebar Subtítulo**| Azul Petróleo Claro (`#a3c2cb`) | `--sidebar-muted: 193 25% 72%` | `text-sidebar-muted` | Subtítulos e metadados na sidebar |
+| **Sidebar Ativa** | Azul Petróleo Brilhante (`#215764`)| `--sidebar-active-bg: 193 60% 32%` | `bg-sidebar-active` | Pílula do item ativo |
 
 ---
 

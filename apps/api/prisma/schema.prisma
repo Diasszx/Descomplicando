@@ -7,11 +7,255 @@ generator client {
   provider = "prisma-client-js"
 }
 
-// Modelagem inicial para validação de conexões e migrations no CI
+// Health check para validação de conexões no CI/Deploy
 model SystemHealthCheck {
   id        String   @id @default(uuid())
-  checkedAt DateTime @default(now())
+  checkedAt DateTime @default(now()) @map("checked_at")
   status    String   @default("ok")
 
   @@map("system_health_checks")
+}
+
+// -------------------------------------------------------------
+// ENUMS DO SISTEMA (Modelagem FonoGames)
+// -------------------------------------------------------------
+
+enum PerfilUsuario {
+  ADMIN
+  FONOAUDIOLOGO
+  PACIENTE
+  AUTONOMO
+
+  @@map("perfil_usuario")
+}
+
+enum StatusPlano {
+  ATIVO
+  CONCLUIDO
+  PAUSADO
+
+  @@map("status_plano")
+}
+
+enum OrigemSessao {
+  CLINICA_PRESENCIAL
+  CASA_REMOTO
+  TESTE_PROFISSIONAL_AUTONOMO
+
+  @@map("origem_sessao")
+}
+
+// -------------------------------------------------------------
+// MODELAGEM RELACIONAL DE DADOS (PostgreSQL / Neon)
+// -------------------------------------------------------------
+
+// 1. Tabela: USUARIOS
+model Usuario {
+  id        BigInt        @id @default(autoincrement())
+  nome      String        @db.VarChar(150)
+  email     String        @unique @db.VarChar(150)
+  senhaHash String        @map("senha_hash") @db.VarChar(255)
+  perfil    PerfilUsuario @default(PACIENTE)
+  criadoEm  DateTime      @default(now()) @map("criado_em")
+
+  // Relacionamentos
+  profissional PerfilProfissional?
+  paciente     Paciente?
+  sessoes      Sessao[]
+
+  @@map("usuarios")
+}
+
+// 2. Tabela: PROFISSIONAIS
+model PerfilProfissional {
+  id                  BigInt   @id @default(autoincrement())
+  usuarioId           BigInt   @unique @map("usuario_id")
+  registroProfissional String   @map("registro_profissional") @db.VarChar(30)
+  telefone            String?  @db.VarChar(20)
+
+  // Relacionamentos
+  usuario            Usuario             @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  pacientes          Paciente[]
+  planosTerapeuticos PlanoTerapeutico[]
+
+  @@map("profissionais")
+}
+
+// 3. Tabela: PACIENTES
+model Paciente {
+  id                  BigInt   @id @default(autoincrement())
+  usuarioId           BigInt   @unique @map("usuario_id")
+  fonoaudiologoId     BigInt   @map("fonoaudiologo_id")
+  nome                String   @db.VarChar(150)
+  dataNascimento      DateTime @map("data_nascimento") @db.Date
+  faixaEtaria         String   @map("faixa_etaria") @db.VarChar(30)
+  criadoEm            DateTime @default(now()) @map("criado_em")
+
+  // Relacionamentos
+  usuario            Usuario             @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  fonoaudiologo      PerfilProfissional  @relation(fields: [fonoaudiologoId], references: [id], onDelete: Restrict)
+  planosTerapeuticos PlanoTerapeutico[]
+  sessoes            Sessao[]
+
+  @@map("pacientes")
+}
+
+// 4. Tabela: AREAS_TERAPEUTICAS
+model AreaTerapeutica {
+  id          BigInt       @id @default(autoincrement())
+  nome        String       @db.VarChar(100)
+  habilidades Habilidade[]
+
+  @@map("areas_terapeuticas")
+}
+
+// 5. Tabela: HABILIDADES
+model Habilidade {
+  id        BigInt          @id @default(autoincrement())
+  areaId    BigInt          @map("area_id")
+  nome      String          @db.VarChar(150)
+
+  // Relacionamentos
+  area      AreaTerapeutica @relation(fields: [areaId], references: [id], onDelete: Cascade)
+  objetivos Objetivo[]
+
+  @@map("habilidades")
+}
+
+// 6. Tabela: OBJETIVOS
+model Objetivo {
+  id             BigInt           @id @default(autoincrement())
+  habilidadeId   BigInt           @map("habilidade_id")
+  descricao      String           @db.Text
+
+  // Relacionamentos
+  habilidade     Habilidade       @relation(fields: [habilidadeId], references: [id], onDelete: Cascade)
+  exercicios     Exercicio[]
+  planoObjetivos PlanoObjetivo[]
+
+  @@map("objetivos")
+}
+
+// 7. Tabela: EXERCICIOS
+model Exercicio {
+  id          BigInt           @id @default(autoincrement())
+  objetivoId  BigInt           @map("objetivo_id")
+  nome        String           @db.VarChar(150)
+  descricao   String?          @db.Text
+
+  // Relacionamentos
+  objetivo    Objetivo         @relation(fields: [objetivoId], references: [id], onDelete: Cascade)
+  jogos       JogoExercicio[]
+
+  @@map("exercicios")
+}
+
+// 8. Tabela: JOGOS
+model Jogo {
+  id           BigInt          @id @default(autoincrement())
+  nome         String          @db.VarChar(150)
+  tipoMecanica String          @map("tipo_mecanica") @db.VarChar(50)
+  descricao    String?         @db.Text
+
+  // Relacionamentos
+  exercicios     JogoExercicio[]
+  niveis         Nivel[]
+  sessoes        Sessao[]
+  planoObjetivos PlanoObjetivo[]
+
+  @@map("jogos")
+}
+
+// 9. Tabela: JOGO_EXERCICIO (N:N)
+model JogoExercicio {
+  jogoId      BigInt    @map("jogo_id")
+  exercicioId BigInt    @map("exercicio_id")
+
+  // Relacionamentos
+  jogo        Jogo      @relation(fields: [jogoId], references: [id], onDelete: Cascade)
+  exercicio   Exercicio @relation(fields: [exercicioId], references: [id], onDelete: Cascade)
+
+  @@id([jogoId, exercicioId])
+  @@map("jogo_exercicio")
+}
+
+// 10. Tabela: NIVEIS
+model Nivel {
+  id           BigInt   @id @default(autoincrement())
+  jogoId       BigInt   @map("jogo_id")
+  nivel        Int
+  configuracao Json     @db.JsonB
+
+  // Relacionamentos
+  jogo    Jogo     @relation(fields: [jogoId], references: [id], onDelete: Cascade)
+  sessoes Sessao[]
+
+  @@map("niveis")
+}
+
+// 11. Tabela: PLANOS_TERAPEUTICOS
+model PlanoTerapeutico {
+  id             BigInt          @id @default(autoincrement())
+  pacienteId     BigInt          @map("paciente_id")
+  profissionalId BigInt          @map("profissional_id")
+  dataInicio     DateTime        @map("data_inicio") @db.Date
+  status         StatusPlano     @default(ATIVO)
+
+  // Relacionamentos
+  paciente       Paciente           @relation(fields: [pacienteId], references: [id], onDelete: Cascade)
+  profissional   PerfilProfissional @relation(fields: [profissionalId], references: [id], onDelete: Restrict)
+  planoObjetivos PlanoObjetivo[]
+
+  @@map("planos_terapeuticas")
+}
+
+// 12. Tabela: PLANO_OBJETIVOS (N:N)
+model PlanoObjetivo {
+  planoId    BigInt   @map("plano_id")
+  objetivoId BigInt   @map("objetivo_id")
+  jogoId     BigInt?  @map("jogo_id")
+
+  // Relacionamentos
+  plano    PlanoTerapeutico @relation(fields: [planoId], references: [id], onDelete: Cascade)
+  objetivo Objetivo         @relation(fields: [objetivoId], references: [id], onDelete: Cascade)
+  jogo     Jogo?            @relation(fields: [jogoId], references: [id], onDelete: SetNull)
+
+  @@id([planoId, objetivoId])
+  @@map("plano_objetivos")
+}
+
+// 13. Tabela: SESSOES
+model Sessao {
+  id         BigInt       @id @default(autoincrement())
+  pacienteId BigInt?      @map("paciente_id")
+  usuarioId  BigInt?      @map("usuario_id")
+  jogoId     BigInt       @map("jogo_id")
+  nivelId    BigInt       @map("nivel_id")
+  dataHora   DateTime     @default(now()) @map("data_hora")
+  origem     OrigemSessao
+
+  // Relacionamentos
+  paciente  Paciente?            @relation(fields: [pacienteId], references: [id], onDelete: Cascade)
+  usuario   Usuario?             @relation(fields: [usuarioId], references: [id], onDelete: SetNull)
+  jogo      Jogo                 @relation(fields: [jogoId], references: [id], onDelete: Restrict)
+  nivel     Nivel                @relation(fields: [nivelId], references: [id], onDelete: Restrict)
+  resultado TentativaResultado?
+
+  @@map("sessoes")
+}
+
+// 14. Tabela: TENTATIVAS_RESULTADOS (1:1 com Sessao)
+model TentativaResultado {
+  id                   BigInt   @id @default(autoincrement())
+  sessaoId             BigInt   @unique @map("sessao_id")
+  acertos              Int
+  erros                Int
+  tempoSegundos        Int      @map("tempo_segundos")
+  totalTentativas      Int      @map("total_tentativas")
+  taxaAcertoPercentual Decimal  @map("taxa_acerto_percentual") @db.Decimal(5, 2)
+
+  // Relacionamentos
+  sessao Sessao @relation(fields: [sessaoId], references: [id], onDelete: Cascade)
+
+  @@map("tentativas_resultados")
 }

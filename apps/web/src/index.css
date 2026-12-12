@@ -4,60 +4,50 @@
 
 @layer base {
   :root {
-    /* Base Neutral Tokens (Branco Puro & Preto Grafite) */
-    --background: 0 0% 100%;
-    /* Branco puro (#ffffff) */
-    --foreground: 220 20% 14%;
-    /* Preto grafite elegante (#1d232a) */
+    /* Base Neutral Tokens (Branco Puro & Preto Grafite Intenso) */
+    --background: 210 20% 98%;           /* Fundo da tela em cinza-gelo suave (#f8fafc) para contrastar com cards brancos */
+    --foreground: 222 47% 11%;           /* Preto grafite profundo (#0f172a) para títulos e números com alto impacto */
 
-    /* Superfícies & Painéis (Branco Puro com borda e Cinza Claro Sutil) */
-    --card: 210 20% 98%;
-    /* Cinza-gelo sutil para containers secundários (#f8fafc) */
-    --card-foreground: 220 20% 14%;
-    --card-patient: 0 0% 100%;
-    /* Branco puro para prontuários clínicos (#ffffff) */
-    --card-patient-foreground: 220 20% 14%;
+    /* Superfícies & Painéis com Alto Contraste */
+    --card: 0 0% 100%;                   /* Cards e containers em branco puro (#ffffff) */
+    --card-foreground: 222 47% 11%;
+    --card-patient: 0 0% 100%;           /* Branco puro para prontuários clínicos (#ffffff) */
+    --card-patient-foreground: 222 47% 11%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 220 20% 14%;
+    --popover-foreground: 222 47% 11%;
 
     /* Bordas & Anéis de Foco Minerais */
-    --border: 220 13% 91%;
-    /* Borda suave mineral neutra (#e2e8f0) */
-    --input: 220 13% 91%;
-    --ring: 193 34% 30%;
-    /* Foco Azul Petróleo / Ardósia (#335c67) */
-    --radius: 1rem;
-    /* 16px */
+    --border: 214 32% 88%;               /* Bordas mais definidas e nítidas (#cbd5e1) */
+    --input: 214 32% 88%;
+    --ring: 193 42% 28%;                 /* Foco nítido */
+    --radius: 1rem;                      /* 16px */
 
-    /* Cor de Destaque Primária (Azul Petróleo / Ardósia Elegante) */
-    --primary: 193 34% 30%;
-    /* Azul Petróleo (#335c67) */
-    --primary-hover: 193 38% 22%;
-    /* Azul Petróleo Escuro (#223e46) */
+    /* Cor de Destaque Primária (Azul Petróleo / Ardósia Vibrante e Profundo) */
+    --primary: 193 45% 26%;              /* Azul Petróleo mais encorpado e contrastante (#244d58) */
+    --primary-hover: 193 52% 19%;        /* Azul Petróleo Profundo (#17353d) */
     --primary-foreground: 0 0% 100%;
 
     /* Tons Secundários & Muted */
-    --secondary: 210 20% 96%;
-    --secondary-foreground: 220 20% 14%;
-    --muted: 210 20% 96%;
-    --muted-foreground: 215 16% 47%;
-    /* Ardósia suave (#64748b) */
-    --accent: 193 34% 94%;
-    --accent-foreground: 193 38% 22%;
+    --secondary: 210 24% 94%;            /* Cinza suave para botões secundários */
+    --secondary-foreground: 222 47% 11%;
+    --muted: 210 24% 94%;
+    --muted-foreground: 215 22% 38%;     /* Texto secundário mais escuro e legível (#475569) */
+    --accent: 193 45% 92%;
+    --accent-foreground: 193 45% 26%;
 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 100%;
 
-    /* Sidebar Navigation (Cinza Claro Suave #eceff1) */
-    --sidebar-bg: 210 0% 93%;
-    --sidebar-foreground: 220 20% 14%;
-    --sidebar-muted: 215 16% 47%;
-    --sidebar-border: 220 13% 86%;
-    --sidebar-active-bg: 193 34% 30%;
+    /* Sidebar Navigation (Azul Petróleo Nobre & Elegante) */
+    --sidebar-bg: 193 48% 20%;           /* Azul Petróleo Profundo (#1a3d46) */
+    --sidebar-foreground: 210 20% 98%;   /* Texto claro e brilhante (#f8fafc) */
+    --sidebar-muted: 193 25% 72%;        /* Subtítulos em azul petróleo claro/acinzentado (#a3c2cb) */
+    --sidebar-border: 193 40% 16%;       /* Divisor suave e integrado (#143037) */
+    --sidebar-active-bg: 193 60% 32%;    /* Pílula ativa com destaque luminoso e vibrante (#215764) */
     --sidebar-active-foreground: 0 0% 100%;
-    --sidebar-card-bg: 0 0% 100%;
-    --sidebar-card-border: 220 13% 86%;
+    --sidebar-card-bg: 193 42% 16%;      /* Card de apoio interno em tom escurecido contrastante (#17363e) */
+    --sidebar-card-border: 193 35% 24%;  /* Borda sutil do card */
 
     /* Temas para Jogos & Banners (Composição Harmoniosa com Base Verde/Sálvia) */
     --game-rose-from: 350 50% 68%;

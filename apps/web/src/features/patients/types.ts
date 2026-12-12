@@ -12,6 +12,7 @@ export interface Patient {
   usuario_id: string;
   nome: string;
   email: string;
+  senhaAcesso?: string | undefined;
   telefoneResponsavel?: string | undefined;
   data_nascimento: string;
   idadeCalculada: string;
@@ -89,6 +90,7 @@ export const INITIAL_PATIENTS: Patient[] = [
     usuario_id: 'usr-101',
     nome: 'Lucas Gabriel Silveira',
     email: 'lucas.silveira@paciente.fonogames.com',
+    senhaAcesso: 'Fono@2026Lucas',
     telefoneResponsavel: '(11) 98765-4321',
     data_nascimento: '2019-04-12',
     idadeCalculada: '7 anos',
@@ -121,6 +123,7 @@ export const INITIAL_PATIENTS: Patient[] = [
     usuario_id: 'usr-102',
     nome: 'Helena Duarte Ramos',
     email: 'helena.ramos@paciente.fonogames.com',
+    senhaAcesso: 'Fono@5542Helena',
     telefoneResponsavel: '(11) 99123-8877',
     data_nascimento: '2021-08-25',
     idadeCalculada: '5 anos',
@@ -146,6 +149,7 @@ export const INITIAL_PATIENTS: Patient[] = [
     usuario_id: 'usr-103',
     nome: 'Theo Mendonça Costa',
     email: 'theo.costa@paciente.fonogames.com',
+    senhaAcesso: 'Fono@7821Theo',
     telefoneResponsavel: '(21) 97654-3210',
     data_nascimento: '2018-02-14',
     idadeCalculada: '8 anos',
