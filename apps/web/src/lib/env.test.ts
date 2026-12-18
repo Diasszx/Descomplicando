@@ -84,4 +84,28 @@ describe('WebEnvSchema (loadWebEnv)', () => {
       }),
     ).toThrow(/VITE_FIREBASE_AUTH_EMULATOR_URL/);
   });
+
+  it('deve validar VITE_APP_ENV com default development e aceitar staging/production', () => {
+    const defaultEnv = loadWebEnv({
+      VITE_API_URL: 'http://localhost:3000',
+      PROD: false,
+    });
+    expect(defaultEnv.VITE_APP_ENV).toBe('development');
+
+    const stagingEnv = loadWebEnv({
+      VITE_APP_ENV: 'staging',
+      VITE_API_URL: 'https://fono-api-staging.onrender.com',
+      ...VALID_PROD_FIREBASE_ENV,
+      PROD: true,
+    });
+    expect(stagingEnv.VITE_APP_ENV).toBe('staging');
+
+    expect(() =>
+      loadWebEnv({
+        VITE_APP_ENV: 'homolog-invalido',
+        VITE_API_URL: 'http://localhost:3000',
+        PROD: false,
+      }),
+    ).toThrow(/VITE_APP_ENV/);
+  });
 });

@@ -9,8 +9,12 @@ const DEV_MEDIA_BASE_URL = 'http://localhost:5173/mock-media';
 
 const emptyToUndefined = (value: unknown): unknown => (value === '' ? undefined : value);
 
+export const AppEnvSchema = z.enum(['development', 'staging', 'production']);
+export type AppEnv = z.infer<typeof AppEnvSchema>;
+
 export const WebEnvSchema = z
   .object({
+    VITE_APP_ENV: z.preprocess(emptyToUndefined, AppEnvSchema.default('development')),
     VITE_API_URL: z
       .string()
       .url('VITE_API_URL deve ser uma URL válida')
@@ -102,6 +106,7 @@ export type WebEnv = z.infer<typeof WebEnvSchema>;
 
 export function loadWebEnv(source?: Record<string, unknown>): WebEnv {
   const defaultSource: Record<string, unknown> = {
+    VITE_APP_ENV: import.meta.env.VITE_APP_ENV,
     VITE_API_URL: import.meta.env.VITE_API_URL || 'http://localhost:3000',
     VITE_MEDIA_BASE_URL: import.meta.env.VITE_MEDIA_BASE_URL,
     VITE_FIREBASE_API_KEY: import.meta.env.VITE_FIREBASE_API_KEY,

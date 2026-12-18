@@ -1,6 +1,7 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { Providers } from './providers';
 import { ErrorBoundary } from './error-boundary';
+import { StagingBanner } from '@/components/ui/staging-banner';
 import { DashboardView } from '@/features/dashboard/components/dashboard-view';
 import {
   PendingSessionRoute,
@@ -29,6 +30,7 @@ export function App() {
     <ErrorBoundary>
       <BrowserRouter>
         <Providers>
+          <StagingBanner />
           <Routes>
             <Route
               path="/login"
