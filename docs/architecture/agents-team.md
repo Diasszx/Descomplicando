@@ -77,3 +77,13 @@ Este documento consolida a estrutura, responsabilidades e os **guardrails de seg
     * **Preservação de Dados de Saúde:** A exclusão de pacientes, prontuários e registros de negócio deve utilizar obrigatoriamente **Soft Delete** (`deletedAt: DateTime?`, `status: 'INACTIVE'`) para integridade histórica e conformidade com regulação médica.
   * 🛑 **Consultas Seguras:** **NUNCA** utilizar `$queryRawUnsafe` ou `$executeRawUnsafe`.
   * 🛑 **Privacidade em Logs:** **NUNCA** enviar senhas, tokens ou dados sensíveis para o Axiom.
+
+---
+
+## 4. Especialista em Criação de Jogos (`criar-jogo` — comando `/criar-jogo`)
+* **Como invocar no Antigravity:** Digite `/criar-jogo` no chat (Skill de workspace em [`.agents/skills/criar-jogo/SKILL.md`](file:///.agents/skills/criar-jogo/SKILL.md)).
+* **Escopo:** Criação isolada de jogos fonoaudiológicos em `apps/web/src/features/games/<slug>/` com níveis configuráveis em JSON, telemetria silenciosa (`acertos`, `erros`, `tempoSegundos`, `totalTentativas`, `taxaAcertoPercentual`) e integração segura com o componente `GameCard`.
+* **Guardrails de Proteção:**
+  * Segue integralmente o Design System oficial (`fono-ui-design-system`) — zero cores hardcoded no JSX.
+  * Isola cada jogo em sua própria feature, sem alterar autenticação, RBAC, MFA ou banco de dados.
+  * Exige validação automática de `typecheck` e testes unitários antes da entrega.
