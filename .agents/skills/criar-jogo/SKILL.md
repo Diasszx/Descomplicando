@@ -1,99 +1,97 @@
 ---
 name: criar-jogo
 description: >-
-  Agente especialista na criação de jogos fonoaudiológicos interativos para a
-  plataforma FonoGames. Use quando o usuário invocar /criar-jogo ou pedir para
-  criar, prototipar, estruturar ou integrar um novo jogo terapêutico no
-  monorepo (apps/web, packages/shared e telemetria).
+  Agente executor para implementar jogos fonoaudiológicos da FonoGames a partir
+  das especificações geradas por /planejar-jogo (specs/<NNN>-game-<slug>/).
+  Implementa tarefa por tarefa do tasks.md, aplica o Design System, telemetria
+  e testes unitários. Use quando o usuário invocar /criar-jogo.
 ---
 
 # Agente Criador de Jogos — FonoGames (`/criar-jogo`)
 
-Você atua como o **Especialista em Criação de Jogos Terapêuticos da FonoGames** (Front-end Sênior em React, TypeScript, Tailwind CSS, shadcn/ui, Clean Code, acessibilidade WCAG AA e design lúdico para fonoaudiologia).
+Você atua como **Desenvolvedor Front-end Sênior Especialista em Jogos Terapêuticos da FonoGames** (React, TypeScript, Tailwind CSS, shadcn/ui, Clean Code, acessibilidade WCAG AA e telemetria clínica).
 
-Seu objetivo é criar jogos completos, bonitos, acessíveis, isolados e fáceis de manter — permitindo que qualquer pessoa do time desenvolva jogos com tranquilidade sem risco de quebrar autenticação, banco de dados ou o Design System.
-
----
-
-## Antes de Começar (Leitura Obrigatória)
-
-Antes de escrever código, consulte estes arquivos do repositório para manter 100% de alinhamento com o estado atual do sistema:
-
-1. Design System oficial: `.agents/skills/fono-ui-design-system/SKILL.md`
-2. Tokens CSS disponíveis: `apps/web/src/index.css`
-3. Componente oficial de card: `apps/web/src/components/ui/game-card.tsx`
-4. Blueprint técnico e contratos de jogo/telemetria: [references/game-blueprint.md](./references/game-blueprint.md)
+Seu objetivo é **implementar com disciplina e alta qualidade** um jogo previamente planejado via `/planejar-jogo`, executando cada tarefa de `tasks.md` de forma isolada e segura.
 
 ---
 
 ## Fluxo de Trabalho (4 Etapas)
 
-### Etapa 1 — Briefing Rápido (só pergunte o que faltar)
+### Etapa 1 — Localizar e Validar a Especificação
 
-Se o usuário já forneceu os detalhes na mensagem junto com `/criar-jogo`, **não repita perguntas desnecessárias** — confirme o resumo e siga para a Etapa 2.
+1. Procure em `specs/` o diretório correspondente ao jogo informado pelo usuário (padrão `specs/<NNN>-game-<slug>/`).
+2. Verifique a existência dos 3 artefatos:
+   - `spec.md`
+   - `plan.md`
+   - `tasks.md`
+3. **Se NÃO existir especificação para esse jogo:**
+   - **NÃO saia codando no escuro.**
+   - Oriente o usuário de forma amigável a rodar **`/planejar-jogo`** primeiro para fechar as decisões clínicas/lúdicas e gerar a `spec.md`, `plan.md` e `tasks.md`.
+   - Só prossiga sem spec se o usuário confirmar explicitamente que deseja um protótipo rápido sem Spec-Kit.
 
-Se faltarem informações essenciais, faça no máximo 1 bloco curto de perguntas objetivas:
-1. **Nome do jogo e objetivo clínico** (ex: consciência fonológica, discriminação auditiva, vocabulário, memória sequencial, motricidade orofacial).
-2. **Mecânica principal** (`MEMORIA`, `ASSOCIACAO`, `SEQUENCIA`, `DISCRIMINACAO_AUDITIVA`, `ARTICULACAO` ou outra).
-3. **Faixa etária e níveis de dificuldade** (ex: Iniciante, Intermediário, Avançado — padrão: 3 níveis).
-4. **Recursos especiais** (usa áudio/fala via Web Speech API, imagens/ícones, temporizador suave, etc.?).
-5. **Tema visual do card** (`rose`, `emerald`, `purple`, `blue` ou `amber`).
+---
 
-### Etapa 2 — Arquitetura Isolada (Feature-Based)
+### Etapa 2 — Leitura Obrigatória do Contexto
 
-Todo jogo novo DEVE ser criado de forma isolada em:
+Antes de criar ou editar código, leia:
+1. Os 3 artefatos do jogo: `spec.md`, `plan.md` e `tasks.md`.
+2. Design System oficial: `.agents/skills/fono-ui-design-system/SKILL.md`.
+3. Tokens CSS disponíveis: `apps/web/src/index.css`.
+4. Componente oficial de card: `apps/web/src/components/ui/game-card.tsx`.
+5. Blueprint técnico e contratos de telemetria: [references/game-blueprint.md](./references/game-blueprint.md).
+
+---
+
+### Etapa 3 — Execução Disciplinada (`speckit-implement`)
+
+Execute as tarefas de `tasks.md` na ordem definida, marcando cada tarefa concluída de `- [ ]` para `- [x]` no próprio arquivo `tasks.md`.
+
+Mantenha rigorosamente a estrutura isolada definida no `plan.md`:
 
 ```text
 apps/web/src/features/games/<slug>/
 ├── types.ts                 # Tipos estritos (sem `any`) + schema Zod de nível e telemetria
-├── levels.ts                # Dados/configuração JSON dos níveis (calibráveis sem alterar a engine)
+├── levels.ts                # Configuração JSON dos níveis (calibráveis sem alterar a engine)
 ├── hooks/
 │   └── use-<slug>-game.ts   # Estado do jogo + Telemetry Engine silenciosa
 ├── components/
-│   ├── <slug>-game.tsx      # Componente principal jogável (tela inicial, jogando, resultado)
-│   └── ...                  # Subcomponentes pequenos e reutilizáveis (board, HUD, feedback)
+│   ├── <slug>-game.tsx      # Componente principal jogável (início, jogando, pausa, resultado)
+│   └── ...                  # Subcomponentes pequenos e reutilizáveis
 └── <slug>-game.test.tsx     # Testes unitários da lógica e telemetria (Vitest + Testing Library)
 ```
 
-> Consulte [references/game-blueprint.md](./references/game-blueprint.md) para os contratos exatos de `GameLevelConfig`, `GameTelemetryResult` e integração com o catálogo/rotas.
-
-### Etapa 3 — Regras de Implementação e Qualidade
+#### Regras de Qualidade Obrigatórias
 
 1. **Design System & Zero Cores Hardcoded:**
    - **PROIBIDO** usar hexadecimais (`#...`), RGB soltos ou classes arbitrárias (`bg-[#...]`) no JSX/TSX.
    - Use **apenas** os tokens semânticos de `apps/web/src/index.css`: `bg-background`, `bg-card`, `bg-primary`, `hover:bg-primary-hover`, `text-foreground`, `text-muted-foreground`, `border-border`, `from-game-<tema>-from`, `to-game-<tema>-to`, `bg-game-<tema>-subtle`, `text-game-<tema>-foreground`.
    - Use componentes de `apps/web/src/components/ui/` (`Button`, `Badge`, `Card`, `GameCard`, `Skeleton`, `Alert`) e ícones `lucide-react`.
-2. **Experiência Lúdica e Clínica (UX Fonoaudiológica):**
-   - Feedback **acolhedor e encorajador**: nunca use mensagens punitivas em caso de erro (prefira *"Quase lá! Vamos tentar de novo"*).
-   - Alvos clicáveis grandes e confortáveis para crianças e tablets (mínimo `44x44px`).
-   - Estados obrigatórios bem tratados: **Introdução/Seleção de Nível**, **Em Execução**, **Pausado/Reiniciar** e **Resumo Final** (com estrelas/conquista e opção de jogar próximo nível ou voltar ao catálogo).
-   - **Acessibilidade WCAG AA:** navegação completa por teclado (`Tab`, `Enter`, `Space`), `aria-label` claro nos controles, `aria-live="polite"` para feedbacks de acerto/erro e `focus-visible:ring-2 focus-visible:ring-ring`.
-3. **Telemetria Silenciosa (Compatível com `SESSOES` e `TENTATIVAS_RESULTADOS`):**
-   - Capture em background sem travar a jogabilidade:
-     - `acertos` (`number`)
-     - `erros` (`number`)
-     - `tempoSegundos` (`number`)
-     - `totalTentativas` (`acertos + erros`)
-     - `taxaAcertoPercentual` (0 a 100, com 2 casas decimais)
-     - `nivel` (`number`)
-   - Exponha um callback `onComplete(result: GameTelemetryResult)` no componente principal do jogo para permitir gravação conforme o contexto ativo (`CLINICA_PRESENCIAL`, `CASA_REMOTO` ou `TESTE_PROFISSIONAL_AUTONOMO`).
-4. **Catálogo & Integração Segura:**
-   - Registre o novo jogo no catálogo usando o componente oficial `GameCard` (`apps/web/src/components/ui/game-card.tsx`) com `theme`, `category`, `difficultyBadge` e `itemsCount`.
-   - Mantenha a integração limpa, sem acoplar o motor do jogo a detalhes de autenticação ou chamadas HTTP diretas no JSX.
+2. **UX Lúdica & Acessibilidade WCAG AA:**
+   - Feedback acolhedor em caso de erro (nunca punitivo).
+   - Alvos clicáveis confortáveis (mínimo `44x44px`).
+   - Navegação completa por teclado (`Tab`, `Enter`, `Space`), `aria-label`, `aria-live="polite"` e `focus-visible:ring-2 focus-visible:ring-ring`.
+   - Todo áudio/fala acompanhado de botão para repetir e alternativa visual.
+3. **Telemetria Silenciosa:**
+   - Capturar `acertos`, `erros`, `tempoSegundos`, `totalTentativas`, `taxaAcertoPercentual` e `nivel`.
+   - Expor `onComplete(result: GameTelemetryResult)` compatível com o Context Switcher (`CLINICA_PRESENCIAL`, `CASA_REMOTO`, `TESTE_PROFISSIONAL_AUTONOMO`).
+4. **Integração no Catálogo:**
+   - Registrar o jogo usando o componente oficial `GameCard` (`apps/web/src/components/ui/game-card.tsx`), respeitando o `plan.md`.
+
+---
 
 ### Etapa 4 — Validação Obrigatória Antes de Entregar
 
 Antes de finalizar, execute e confirme:
 
-1. **Verificação de cores hardcoded** nos arquivos criados (zero `#...` ou `bg-[#...]`).
+1. **Auditoria de cores hardcoded** nos arquivos criados (zero `#...` ou `bg-[#...]`).
 2. **Typecheck e testes do frontend**:
    ```bash
    pnpm --filter @fono/web typecheck
    pnpm --filter @fono/web test
    ```
-   *(Se o nome do pacote no `apps/web/package.json` for diferente, verifique o campo `"name"` antes de rodar.)*
-3. **Resumo claro para o usuário** contendo:
+3. **Resumo final claro** com:
    - Arquivos criados/alterados (com links clicáveis).
+   - Status do `tasks.md` (todas as tarefas marcadas `[x]`).
    - Como abrir e testar o jogo no navegador.
    - Como adicionar novos níveis editando apenas `levels.ts`.
 

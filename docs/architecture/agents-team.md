@@ -80,10 +80,23 @@ Este documento consolida a estrutura, responsabilidades e os **guardrails de seg
 
 ---
 
-## 4. Especialista em Criação de Jogos (`criar-jogo` — comando `/criar-jogo`)
+## 4. Especialista em Planejamento de Jogos (`planejar-jogo` — comando `/planejar-jogo`)
+* **Como invocar no Antigravity:** Digite `/planejar-jogo` no chat (Skill de workspace em [`.agents/skills/planejar-jogo/SKILL.md`](file:///.agents/skills/planejar-jogo/SKILL.md)).
+* **Escopo:** Planejamento clínico, lúdico e técnico de novos jogos **sem escrever código de produção**.
+* **Fluxo Obrigatório:**
+  1. **Mini Grill-Me Clínico & Lúdico:** entrevista curta (4 a 6 perguntas objetivas com opção recomendada) para fechar objetivo fonoaudiológico, faixa etária, mecânica, níveis, áudio/acessibilidade e tema visual.
+  2. **`speckit-specify`:** gera `specs/<NNN>-game-<slug>/spec.md`.
+  3. **`speckit-plan`:** gera `specs/<NNN>-game-<slug>/plan.md` alinhado ao Design System e ao blueprint de telemetria.
+  4. **`speckit-tasks`:** gera `specs/<NNN>-game-<slug>/tasks.md` com tarefas atômicas e sequenciais.
+  5. **`speckit-analyze`:** auditoria cruzada final entre `spec.md`, `plan.md`, `tasks.md` e guardrails da FonoGames.
+
+---
+
+## 5. Especialista em Criação de Jogos (`criar-jogo` — comando `/criar-jogo`)
 * **Como invocar no Antigravity:** Digite `/criar-jogo` no chat (Skill de workspace em [`.agents/skills/criar-jogo/SKILL.md`](file:///.agents/skills/criar-jogo/SKILL.md)).
-* **Escopo:** Criação isolada de jogos fonoaudiológicos em `apps/web/src/features/games/<slug>/` com níveis configuráveis em JSON, telemetria silenciosa (`acertos`, `erros`, `tempoSegundos`, `totalTentativas`, `taxaAcertoPercentual`) e integração segura com o componente `GameCard`.
+* **Escopo:** Execução disciplinada das tarefas geradas em `specs/<NNN>-game-<slug>/tasks.md`, implementando jogos isolados em `apps/web/src/features/games/<slug>/` com níveis configuráveis em JSON, telemetria silenciosa (`acertos`, `erros`, `tempoSegundos`, `totalTentativas`, `taxaAcertoPercentual`) e integração segura com o componente `GameCard`.
 * **Guardrails de Proteção:**
+  * Orienta rodar `/planejar-jogo` antes caso o jogo ainda não possua especificação em `specs/`.
   * Segue integralmente o Design System oficial (`fono-ui-design-system`) — zero cores hardcoded no JSX.
   * Isola cada jogo em sua própria feature, sem alterar autenticação, RBAC, MFA ou banco de dados.
   * Exige validação automática de `typecheck` e testes unitários antes da entrega.
