@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import {
   Home,
@@ -19,8 +19,10 @@ import {
   UserX,
   ChevronLeft,
   ChevronRight,
+  RotateCcw,
   type LucideIcon,
 } from 'lucide-react';
+import type { GameThemeVariant } from '@fono/shared';
 import { GameCard, type GameCategoryTheme } from '@/components/ui/game-card';
 import { AnimatedCounter } from '@/components/ui/animated-counter';
 import { AnimatedProgressBar } from '@/components/ui/animated-progress-bar';
@@ -29,6 +31,8 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useAuth } from '@/features/auth/hooks/use-auth';
+import { useGamesCatalog } from '@/features/games/hooks/use-games-catalog';
+import { resolveGameMediaUrl } from '@/lib/media-url';
 import { cn } from '@/lib/utils';
 import { PatientsView } from '@/features/patients/components/patients-view';
 import { type Patient } from '@/features/patients/types';
@@ -84,57 +88,19 @@ const RECENT_PATIENTS: RecentPatient[] = [
   },
 ];
 
-interface GameItem {
-  id: string;
-  title: string;
-  itemsCount: number;
-  unitLabel: string;
-  category: string;
-  theme: GameCategoryTheme;
-  difficultyBadge: string;
-}
-
-const SAMPLE_GAMES: GameItem[] = [
-  {
-    id: '1',
-    title: 'A-E-I-O-U & Sons Vocálicos',
-    itemsCount: 10,
-    unitLabel: 'Exercícios',
-    category: 'Vogais & Articulação',
-    theme: 'rose',
-    difficultyBadge: 'Iniciante',
-  },
-  {
-    id: '2',
-    title: 'Identificação de Sons e Tonalidades',
-    itemsCount: 8,
-    unitLabel: 'Áudios',
-    category: 'Percepção Auditiva',
-    theme: 'amber',
-    difficultyBadge: 'Iniciante',
-  },
-  {
-    id: '3',
-    title: 'Raciocínio & Sequências Fonológicas',
-    itemsCount: 12,
-    unitLabel: 'Etapas',
-    category: 'Consciência Fonológica',
-    theme: 'blue',
-    difficultyBadge: 'Intermediário',
-  },
-  {
-    id: '4',
-    title: 'Motricidade Orofacial & Respiração',
-    itemsCount: 14,
-    unitLabel: 'Práticas',
-    category: 'Musculatura Oral',
-    theme: 'emerald',
-    difficultyBadge: 'Avançado',
-  },
-];
+const GAME_THEME_MAP: Record<GameThemeVariant, GameCategoryTheme> = {
+  ROSE: 'rose',
+  EMERALD: 'emerald',
+  PURPLE: 'purple',
+  BLUE: 'blue',
+  AMBER: 'amber',
+};
 
 export const DashboardView: React.FC = () => {
+  const navigate = useNavigate();
   const { session, isBootstrapping, sessionError, retrySessionSync, logout } = useAuth();
+  const catalogQuery = useGamesCatalog();
+  const catalogGames = catalogQuery.data?.items ?? [];
   const [activeNav, setActiveNav] = React.useState('home');
   const [isSidebarCollapsed, setIsSidebarCollapsed] = React.useState(false);
   const [selectedPatientContext, setSelectedPatientContext] = React.useState<Patient | null>(null);
@@ -630,32 +596,57 @@ export const DashboardView: React.FC = () => {
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {SAMPLE_GAMES.map((game, index) => (
-              <GameCard
-                key={game.id}
-                title={game.title}
-                itemsCount={game.itemsCount}
-                unitLabel={game.unitLabel}
-                category={game.category}
-                theme={game.theme}
-                difficultyBadge={game.difficultyBadge}
-                style={{ animationDelay: `${(index + 6) * 50}ms` }}
-                className="animate-stagger-in"
-                onPlay={() => {
-                  if (selectedPatientContext) {
-                    handleActionClick(
-                      `Partida iniciada no prontuário de ${selectedPatientContext.nome}: "${game.title}"`
-                    );
-                  } else {
-                    handleActionClick(
-                      `Partida iniciada em modo teste do fonoaudiólogo: "${game.title}"`
-                    );
-                  }
-                }}
-              />
-            ))}
-          </div>
+          {catalogQuery.isLoading ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5" aria-busy="true">
+              <Skeleton className="h-64 w-full rounded-2xl" />
+              <Skeleton className="h-64 w-full rounded-2xl" />
+              <Skeleton className="h-64 w-full rounded-2xl" />
+            </div>
+          ) : catalogQuery.isError ? (
+            <Alert variant="destructive">
+              <AlertDescription className="flex flex-wrap items-center justify-between gap-3 w-full">
+                <span>Não foi possível carregar os jogos neste momento.</span>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => void catalogQuery.refetch()}
+                >
+                  <RotateCcw className="w-3.5 h-3.5 mr-1.5" aria-hidden="true" />
+                  Tentar novamente
+                </Button>
+              </AlertDescription>
+            </Alert>
+          ) : catalogGames.length === 0 ? (
+            <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-border bg-card p-8 text-center">
+              <Gamepad2 className="w-8 h-8 text-muted-foreground" aria-hidden="true" />
+              <h3 className="text-sm font-bold text-foreground">Nenhum jogo disponível no momento</h3>
+              <p className="text-xs text-muted-foreground max-w-md">
+                Ainda não há jogos ativos cadastrados no catálogo da plataforma.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {catalogGames.map((game, index) => (
+                <GameCard
+                  key={game.id}
+                  id={game.id}
+                  title={game.name}
+                  itemsCount={game.levelsCount}
+                  unitLabel={game.levelsCount === 1 ? 'Nível' : 'Níveis'}
+                  category={game.categoryLabel}
+                  theme={GAME_THEME_MAP[game.theme]}
+                  {...(game.coverImagePath
+                    ? { imageUrl: resolveGameMediaUrl(game.coverImagePath) }
+                    : {})}
+                  imageAlt={`Capa do jogo ${game.name}`}
+                  style={{ animationDelay: `${(index + 6) * 50}ms` }}
+                  className="animate-stagger-in"
+                  onPlay={() => navigate(`/jogos/${game.slug}`)}
+                />
+              ))}
+            </div>
+          )}
         </section>
           </div>
         )}
@@ -691,32 +682,62 @@ export const DashboardView: React.FC = () => {
               )}
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-              {SAMPLE_GAMES.map((game, index) => (
-                <GameCard
-                  key={game.id}
-                  title={game.title}
-                  itemsCount={game.itemsCount}
-                  unitLabel={game.unitLabel}
-                  category={game.category}
-                  theme={game.theme}
-                  difficultyBadge={game.difficultyBadge}
-                  style={{ animationDelay: `${index * 50}ms` }}
-                  className="animate-stagger-in"
-                  onPlay={() => {
-                    if (selectedPatientContext) {
-                      handleActionClick(
-                        `Executando "${game.title}" com o paciente ${selectedPatientContext.nome}!`
-                      );
-                    } else {
-                      handleActionClick(
-                        `Modo Livre: testando "${game.title}" sob seu perfil profissional.`
-                      );
-                    }
-                  }}
-                />
-              ))}
-            </div>
+            {catalogQuery.isLoading ? (
+              <div
+                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"
+                aria-busy="true"
+              >
+                <Skeleton className="h-64 w-full rounded-2xl" />
+                <Skeleton className="h-64 w-full rounded-2xl" />
+                <Skeleton className="h-64 w-full rounded-2xl" />
+              </div>
+            ) : catalogQuery.isError ? (
+              <Alert variant="destructive">
+                <AlertDescription className="flex flex-wrap items-center justify-between gap-3 w-full">
+                  <span>Não foi possível carregar o catálogo de jogos neste momento.</span>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => void catalogQuery.refetch()}
+                  >
+                    <RotateCcw className="w-3.5 h-3.5 mr-1.5" aria-hidden="true" />
+                    Tentar novamente
+                  </Button>
+                </AlertDescription>
+              </Alert>
+            ) : catalogGames.length === 0 ? (
+              <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-border bg-card p-10 text-center">
+                <Gamepad2 className="w-9 h-9 text-muted-foreground" aria-hidden="true" />
+                <h2 className="text-base font-bold text-foreground">
+                  Nenhum jogo disponível no momento
+                </h2>
+                <p className="text-xs text-muted-foreground max-w-md">
+                  Ainda não há jogos ativos cadastrados no catálogo da plataforma.
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+                {catalogGames.map((game, index) => (
+                  <GameCard
+                    key={game.id}
+                    id={game.id}
+                    title={game.name}
+                    itemsCount={game.levelsCount}
+                    unitLabel={game.levelsCount === 1 ? 'Nível' : 'Níveis'}
+                    category={game.categoryLabel}
+                    theme={GAME_THEME_MAP[game.theme]}
+                    {...(game.coverImagePath
+                      ? { imageUrl: resolveGameMediaUrl(game.coverImagePath) }
+                      : {})}
+                    imageAlt={`Capa do jogo ${game.name}`}
+                    style={{ animationDelay: `${index * 50}ms` }}
+                    className="animate-stagger-in"
+                    onPlay={() => navigate(`/jogos/${game.slug}`)}
+                  />
+                ))}
+              </div>
+            )}
           </div>
         )}
       </main>
