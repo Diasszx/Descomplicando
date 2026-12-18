@@ -68,7 +68,7 @@ export const PatientsView: React.FC<PatientsViewProps> = ({
             Gestão de Pacientes & Prontuários
           </h1>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Prescrição terapêutica, acompanhamento de jogos ativos e alternância de contexto (RF03 / RF06).
+            Prescrição terapêutica, acompanhamento de jogos ativos e alternância de contexto.
           </p>
         </div>
 

@@ -2,13 +2,9 @@ import * as React from 'react';
 import {
   X,
   UserPlus,
-  Gamepad2,
-  Lock,
   Mail,
-  Sparkles,
   Check,
   AlertCircle,
-  FileText,
 } from 'lucide-react';
 import {
   AVAILABLE_GAMES_CATALOG,
@@ -171,12 +167,11 @@ export const PatientModal: React.FC<PatientModalProps> = ({
 
         {/* Form Body com scroll */}
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-6">
-          {/* Seção 1: Dados do Prontuário */}
+          {/* Seção 1: Dados Pessoais */}
           <div className="space-y-4">
-            <div className="flex items-center gap-2 text-xs font-bold text-primary uppercase tracking-wider">
-              <FileText className="w-4 h-4" />
-              <span>1. Dados Pessoais & Prontuário Clínico (Tabela PACIENTES)</span>
-            </div>
+            <h3 className="text-xs font-bold text-primary uppercase tracking-wider">
+              Dados Pessoais
+            </h3>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
@@ -247,12 +242,11 @@ export const PatientModal: React.FC<PatientModalProps> = ({
             </div>
           </div>
 
-          {/* Seção 2: Credenciais de Acesso Remoto (USUARIOS) */}
+          {/* Seção 2: Credenciais de Acesso para Casa */}
           <div className="p-4 rounded-xl bg-card border border-border space-y-3">
-            <div className="flex items-center gap-2 text-xs font-bold text-primary uppercase tracking-wider">
-              <Lock className="w-4 h-4" />
-              <span>2. Credenciais de Acesso para Casa / Remoto (RF03 / Tabela USUARIOS)</span>
-            </div>
+            <h3 className="text-xs font-bold text-primary uppercase tracking-wider">
+              Credenciais de Acesso para Casa
+            </h3>
             <p className="text-[11px] text-muted-foreground">
               O paciente ou responsável utilizará estas credenciais para fazer login no portal do paciente e jogar em casa.
             </p>
@@ -299,12 +293,11 @@ export const PatientModal: React.FC<PatientModalProps> = ({
             </div>
           </div>
 
-          {/* Seção 3: Diagnóstico e Metas Clínicas */}
+          {/* Seção 3: Diagnóstico e Objetivo Clínico */}
           <div className="space-y-4">
-            <div className="flex items-center gap-2 text-xs font-bold text-primary uppercase tracking-wider">
-              <Sparkles className="w-4 h-4" />
-              <span>3. Matriz Terapêutica & Diagnóstico (Área & Objetivo Clínico)</span>
-            </div>
+            <h3 className="text-xs font-bold text-primary uppercase tracking-wider">
+              Diagnóstico e Objetivo Clínico
+            </h3>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
@@ -361,13 +354,12 @@ export const PatientModal: React.FC<PatientModalProps> = ({
             </div>
           </div>
 
-          {/* Seção 4: Prescrição e Liberação de Jogos */}
+          {/* Seção 4: Jogos Liberados no Plano Terapêutico */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs font-bold text-primary uppercase tracking-wider">
-                <Gamepad2 className="w-4 h-4" />
-                <span>4. Jogos Liberados no Plano Terapêutico (RF05 / PLANO_OBJETIVOS)</span>
-              </div>
+              <h3 className="text-xs font-bold text-primary uppercase tracking-wider">
+                Jogos Liberados no Plano Terapêutico
+              </h3>
               <span className="text-xs text-muted-foreground font-semibold">
                 {selectedGameIds.length} selecionado(s)
               </span>
