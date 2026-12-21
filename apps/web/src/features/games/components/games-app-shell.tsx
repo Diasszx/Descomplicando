@@ -12,8 +12,8 @@ const ROLE_LABELS: Record<UserRole, string> = {
 };
 
 export interface GamesAppShellProps {
-  pageTitle: string;
-  pageSubtitle: string;
+  pageTitle?: string | undefined;
+  pageSubtitle?: string | undefined;
   children: ReactNode;
 }
 
@@ -31,8 +31,8 @@ export function GamesAppShell({ pageTitle, pageSubtitle, children }: GamesAppShe
   return (
     <RoleHomeShell
       roleLabel={ROLE_LABELS[role]}
-      pageTitle={pageTitle}
-      pageSubtitle={pageSubtitle}
+      {...(pageTitle ? { pageTitle } : {})}
+      {...(pageSubtitle ? { pageSubtitle } : {})}
       navItems={navItems}
       showOptionalMfaAction={role === 'PACIENTE' || role === 'AUTONOMO'}
     >

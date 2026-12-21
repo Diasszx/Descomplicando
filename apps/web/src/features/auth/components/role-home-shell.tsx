@@ -16,8 +16,8 @@ export interface RoleNavItem {
 
 export interface RoleHomeShellProps {
   roleLabel: string;
-  pageTitle: string;
-  pageSubtitle: string;
+  pageTitle?: string | undefined;
+  pageSubtitle?: string | undefined;
   navItems: readonly RoleNavItem[];
   showOptionalMfaAction?: boolean;
   children: React.ReactNode;
@@ -225,12 +225,18 @@ export function RoleHomeShell({
         </aside>
 
         <main className="flex-1 flex flex-col p-6 lg:p-10 space-y-8 overflow-y-auto">
-          <header>
-            <h1 className="text-2xl lg:text-3xl font-extrabold text-foreground tracking-tight">
-              {pageTitle}
-            </h1>
-            <p className="text-sm text-muted-foreground mt-0.5">{pageSubtitle}</p>
-          </header>
+          {(pageTitle || pageSubtitle) && (
+            <header>
+              {pageTitle && (
+                <h1 className="text-2xl lg:text-3xl font-extrabold text-foreground tracking-tight">
+                  {pageTitle}
+                </h1>
+              )}
+              {pageSubtitle && (
+                <p className="text-sm text-muted-foreground mt-0.5">{pageSubtitle}</p>
+              )}
+            </header>
+          )}
 
           {children}
         </main>

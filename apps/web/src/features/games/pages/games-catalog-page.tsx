@@ -30,12 +30,12 @@ export function GamesCatalogPage() {
 
   return (
     <GamesAppShell
-      pageTitle={userRole === 'PACIENTE' ? 'Minhas Atividades' : 'Catálogo de Jogos Terapêuticos'}
-      pageSubtitle={
-        userRole === 'PACIENTE'
-          ? 'Escolha uma atividade liberada pelo seu fonoaudiólogo para começar.'
-          : 'Selecione um jogo para executar no perfil atual ou no atendimento presencial.'
-      }
+      {...(userRole === 'PACIENTE'
+        ? {
+            pageTitle: 'Minhas Atividades',
+            pageSubtitle: 'Escolha uma atividade liberada pelo seu fonoaudiólogo para começar.',
+          }
+        : {})}
     >
       <div className="space-y-6">
         <GamesFeaturedBanner games={games} onPlayGame={(slug) => navigate(`/jogos/${slug}`)} />
