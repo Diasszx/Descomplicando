@@ -52,6 +52,7 @@ export interface AppTopbarProps {
   onSearchChange?: ((value: string) => void) | undefined;
   searchPlaceholder?: string | undefined;
   showSearch?: boolean | undefined;
+  showWelcome?: boolean | undefined;
 }
 
 export const AppTopbar: React.FC<AppTopbarProps> = ({
@@ -63,6 +64,7 @@ export const AppTopbar: React.FC<AppTopbarProps> = ({
   onSearchChange,
   searchPlaceholder = 'Buscar...',
   showSearch = true,
+  showWelcome = true,
 }) => {
   const { session, firebaseUser, isBootstrapping, logout } = useAuth();
   const user = session?.user;
@@ -197,24 +199,26 @@ export const AppTopbar: React.FC<AppTopbarProps> = ({
           </div>
 
           {/* CENTRO: Mensagem de bem-vindo ao usuário */}
-          <div className="hidden sm:flex items-center gap-2.5 min-w-0">
-            {isBootstrapping ? (
-              <Skeleton className="h-8 w-44 rounded-full bg-topbar-foreground/20" />
-            ) : (
-              <div className="flex items-center gap-2 rounded-full border border-topbar-foreground/15 bg-topbar-foreground/10 px-4 py-1.5 backdrop-blur-xs">
-                <Sparkles className="h-3.5 w-3.5 shrink-0 text-highlight" aria-hidden="true" />
-                <span className="truncate text-xs sm:text-sm font-medium text-topbar-foreground">
-                  Bem-vindo(a),{' '}
-                  <strong className="font-bold text-topbar-foreground">{firstName}</strong>!
-                </span>
-                {user && (
-                  <span className="hidden lg:inline-flex items-center rounded-full bg-highlight/20 px-2 py-0.5 text-[10px] font-bold text-highlight ring-1 ring-highlight/40">
-                    {ROLE_DISPLAY_NAMES[user.role]}
+          {showWelcome && (
+            <div className="hidden sm:flex items-center gap-2.5 min-w-0">
+              {isBootstrapping ? (
+                <Skeleton className="h-8 w-44 rounded-full bg-topbar-foreground/20" />
+              ) : (
+                <div className="flex items-center gap-2 rounded-full border border-topbar-foreground/15 bg-topbar-foreground/10 px-4 py-1.5 backdrop-blur-xs">
+                  <Sparkles className="h-3.5 w-3.5 shrink-0 text-highlight" aria-hidden="true" />
+                  <span className="truncate text-xs sm:text-sm font-medium text-topbar-foreground">
+                    Bem-vindo(a),{' '}
+                    <strong className="font-bold text-topbar-foreground">{firstName}</strong>!
                   </span>
-                )}
-              </div>
-            )}
-          </div>
+                  {user && (
+                    <span className="hidden lg:inline-flex items-center rounded-full bg-highlight/20 px-2 py-0.5 text-[10px] font-bold text-highlight ring-1 ring-highlight/40">
+                      {ROLE_DISPLAY_NAMES[user.role]}
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
 
           {/* DIREITA: Pesquisa expansível + Ações extras + Foto de perfil com dropdown */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">

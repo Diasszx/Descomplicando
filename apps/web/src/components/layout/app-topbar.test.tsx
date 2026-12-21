@@ -192,4 +192,14 @@ describe('AppTopbar', () => {
     expect(screen.queryByPlaceholderText('Buscar paciente...')).not.toBeInTheDocument();
     expect(onSearchChange).toHaveBeenLastCalledWith('');
   });
+
+  it('oculta a mensagem de boas-vindas quando showWelcome é false', () => {
+    render(
+      <MemoryRouter>
+        <AppTopbar showWelcome={false} />
+      </MemoryRouter>,
+    );
+
+    expect(screen.queryByText(/Bem-vindo\(a\),/i)).not.toBeInTheDocument();
+  });
 });

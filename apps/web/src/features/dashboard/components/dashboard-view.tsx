@@ -29,6 +29,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useAuth } from '@/features/auth/hooks/use-auth';
+import { useUserProfile } from '@/features/auth/hooks/use-user-profile';
 import { useGamesCatalog } from '@/features/games/hooks/use-games-catalog';
 import { resolveGameMediaUrl } from '@/lib/media-url';
 import { cn } from '@/lib/utils';
@@ -106,7 +107,7 @@ const GAME_THEME_MAP: Record<GameThemeVariant, GameCategoryTheme> = {
 
 export const DashboardView: React.FC = () => {
   const navigate = useNavigate();
-  const { session, sessionError, retrySessionSync } = useAuth();
+  const { session, firebaseUser, sessionError, retrySessionSync } = useAuth();
   const catalogQuery = useGamesCatalog();
   const catalogGames = catalogQuery.data?.items ?? [];
   const [activeNav, setActiveNav] = React.useState('home');
@@ -120,6 +121,12 @@ export const DashboardView: React.FC = () => {
   const [isPatientModalOpen, setIsPatientModalOpen] = React.useState(false);
 
   const user = session?.user;
+  const { displayName } = useUserProfile(
+    user?.id,
+    user?.name,
+    firebaseUser?.photoURL ?? null,
+  );
+  const firstName = displayName.trim().split(/\s+/)[0] || 'Usuário';
 
   const filteredRecentPatients = React.useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -306,6 +313,7 @@ export const DashboardView: React.FC = () => {
       <AppTopbar
         homeTo="/dashboard"
         subtitle="Saúde & Educação"
+        showWelcome={false}
         searchValue={searchQuery}
         onSearchChange={setSearchQuery}
         searchPlaceholder="Buscar paciente..."
@@ -490,10 +498,10 @@ export const DashboardView: React.FC = () => {
                     Painel Fonoaudiológico
                   </span>
                   <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
-                    Acompanhe seus pacientes com energia e precisão
+                    Bem-vindo(a), {firstName}!
                   </h1>
                   <p className="text-sm text-primary-foreground/85">
-                    Gestão clínica humanizada.
+                    Acompanhe seus pacientes com energia e precisão. Gestão clínica humanizada.
                   </p>
                 </div>
 
