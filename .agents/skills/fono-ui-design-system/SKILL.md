@@ -34,17 +34,24 @@ Todos os valores são declarados como HSL em `apps/web/src/index.css` e expostos
 
 | Papel Visual | Referência de Cor | Variável HSL (`index.css`) | Classe Tailwind | Onde Usar |
 | :--- | :--- | :--- | :--- | :--- |
-| **Fundo Geral** | Branco Puro (`#ffffff`) | `--background: 0 0% 100%` | `bg-background` | Fundo geral da página e workspace |
-| **Containers & Painéis** | Cinza-Gelo Suave (`#f8fafc`) | `--card: 210 20% 98%` | `bg-card` | Containers secundários, métricas e painéis |
+| **Fundo Geral** | Branco-Gelo (`#f7f9fc`) | `--background: 210 33% 98%` | `bg-background` | Fundo geral da página e workspace |
+| **Containers & Painéis** | Branco Puro (`#ffffff`) | `--card: 0 0% 100%` | `bg-card` | Containers secundários, métricas e painéis |
 | **Prontuários & Clínico**| Branco Puro (`#ffffff`) | `--card-patient: 0 0% 100%` | `bg-card-patient` | Cards de prontuários e pacientes |
-| **Ações Principais** | Azul Petróleo / Ardósia (`#335c67`) | `--primary: 193 34% 30%` | `bg-primary`, `text-primary` | Botões primários, ícones de destaque |
-| **Hover & Foco Ativo** | Azul Petróleo Escuro (`#223e46`)| `--primary-hover: 193 38% 22%`| `hover:bg-primary-hover` | Hover de botões primários e itens ativos |
-| **Textos & Títulos** | Preto Grafite (`#1d232a`) | `--foreground: 220 20% 14%` | `text-foreground` | Títulos e textos com alto contraste |
-| **Destaque Secundário** | Ardósia Suave (`#64748b`) | `--muted-foreground: 215 16% 47%` | `text-muted-foreground` | Subtítulos, metadados e tags |
-| **Bordas & Divisórias** | Mineral Neutro (`#e2e8f0`)| `--border: 220 13% 91%` | `border-border` | Bordas e divisores sutis |
-| **Sidebar Base** | Preto Suave Grafite (`#181d24`)| `--sidebar-bg: 220 20% 12%` | `bg-sidebar` | Menu lateral escuro e elegante |
-| **Sidebar Texto** | Branco / Gelo (`#f8fafc`) | `--sidebar-foreground: 210 20% 98%`| `text-sidebar-foreground` | Rótulos e itens do menu |
-| **Sidebar Ativa** | Azul Petróleo (`#335c67`) | `--sidebar-active-bg: 193 34% 30%` | `bg-sidebar-active` | Pílula do item ativo |
+| **Principal** | Azul Principal (`#004C94`) | `--primary: 209 100% 29%` | `bg-primary`, `text-primary` | Barra superior, botões primários e item ativo |
+| **Hover Principal** | Azul Escuro (`#003970`) | `--primary-hover: 209 100% 22%` | `hover:bg-primary-hover` | Hover e borda 3D de botões primários |
+| **Destaque** | Verde Destaque (`#73CC80`) | `--highlight: 129 47% 63%` | `bg-highlight`, `text-highlight` | Indicadores ativos, status positivo e acentos |
+| **Claro** | Azul Claro (`#3C93FA`) | `--brand-light: 213 95% 61%` | `bg-brand-light`, `text-brand-light` | Anéis de foco, avatares e acentos luminosos |
+| **Escuro (Textos & Sidebar)** | Azul Ardósia Escuro (`#2D3F54`) | `--foreground: 212 30% 25%` | `text-foreground`, `bg-sidebar` | Títulos, textos principais e fundo da sidebar |
+| **Destaque Secundário** | Ardósia Suave | `--muted-foreground: 213 18% 45%` | `text-muted-foreground` | Subtítulos, metadados e tags |
+| **Bordas & Divisórias** | Mineral Frio (`#dce3ec`) | `--border: 213 24% 89%` | `border-border` | Bordas e divisores sutis |
+| **Topbar** | Azul Principal (`#004C94`) | `--topbar-bg: 209 100% 29%` | `bg-topbar`, `text-topbar-foreground` | Barra superior fixa (logo, boas-vindas, perfil) |
+| **Sidebar Base** | Escuro (`#2D3F54`) | `--sidebar-bg: 212 30% 25%` | `bg-sidebar` | Barra lateral de seções |
+| **Sidebar Texto** | Branco-Gelo (`#f7f9fc`) | `--sidebar-foreground: 210 33% 98%` | `text-sidebar-foreground` | Rótulos e itens do menu |
+| **Sidebar Ativa** | Azul Principal (`#004C94`) | `--sidebar-active-bg: 209 100% 29%` | `bg-sidebar-active` | Pílula do item ativo com acento `bg-highlight` |
+
+**Arquitetura de Shell (Topbar + Sidebar):**
+* **Topbar (`AppTopbar`)**: Barra superior fixa com logo e nome `FonoGames`, mensagem de boas-vindas ao usuário e foto de perfil com menu dropdown (`Editar dados do perfil`, `Ver plano`, `Sair`).
+* **Sidebar**: Lateral escura (`bg-sidebar`) dedicada exclusivamente às seções de navegação e ao card de apoio clínico/MFA.
 
 ---
 

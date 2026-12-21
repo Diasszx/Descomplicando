@@ -14,19 +14,19 @@ import {
   ArrowUpRight,
   Sparkles,
   ShieldCheck,
-  LogOut,
   UserCheck,
   UserX,
   ChevronLeft,
   ChevronRight,
   RotateCcw,
+  X,
   type LucideIcon,
 } from 'lucide-react';
 import type { GameThemeVariant } from '@fono/shared';
+import { AppTopbar } from '@/components/layout/app-topbar';
 import { GameCard, type GameCategoryTheme } from '@/components/ui/game-card';
 import { AnimatedCounter } from '@/components/ui/animated-counter';
 import { AnimatedProgressBar } from '@/components/ui/animated-progress-bar';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -49,7 +49,6 @@ const NAV_ITEMS: NavItem[] = [
   { id: 'games', label: 'Jogos', icon: Gamepad2, to: '/jogos' },
   { id: 'patients', label: 'Pacientes', icon: Users },
   { id: 'lessons', label: 'Exercícios & Jogos', icon: BookOpen },
-  { id: 'logout', label: 'Sair', icon: LogOut },
 ];
 
 interface RecentPatient {
@@ -98,13 +97,13 @@ const GAME_THEME_MAP: Record<GameThemeVariant, GameCategoryTheme> = {
 
 export const DashboardView: React.FC = () => {
   const navigate = useNavigate();
-  const { session, isBootstrapping, sessionError, retrySessionSync, logout } = useAuth();
+  const { session, sessionError, retrySessionSync } = useAuth();
   const catalogQuery = useGamesCatalog();
   const catalogGames = catalogQuery.data?.items ?? [];
   const [activeNav, setActiveNav] = React.useState('home');
   const [isSidebarCollapsed, setIsSidebarCollapsed] = React.useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
   const [selectedPatientContext, setSelectedPatientContext] = React.useState<Patient | null>(null);
-  const [isLoggingOut, setIsLoggingOut] = React.useState(false);
 
   const user = session?.user;
 
@@ -120,21 +119,9 @@ export const DashboardView: React.FC = () => {
     toast.info(msg, { duration: durationMs });
   };
 
-  const handleLogout = async () => {
-    setIsLoggingOut(true);
-    try {
-      await logout('manual');
-    } finally {
-      setIsLoggingOut(false);
-    }
-  };
-
   const handleNavClick = (itemId: string) => {
-    if (itemId === 'logout') {
-      void handleLogout();
-      return;
-    }
     setActiveNav(itemId);
+    setIsMobileMenuOpen(false);
   };
 
   const handleActionClick = (msg: string, variant: 'success' | 'info' = 'info') => {
@@ -154,225 +141,241 @@ export const DashboardView: React.FC = () => {
     }
   };
 
-  return (
-    <div className="min-h-screen bg-background text-foreground flex font-sans antialiased">
-      {/* 1. SIDEBAR LATERAL NAVEGAÇÃO COM SUPORTE A RECOLHIMENTO */}
-      <aside
-        className={cn(
-          'bg-sidebar border-r border-sidebar-border flex flex-col justify-between shrink-0 hidden md:flex transition-all duration-300 ease-in-out',
-          isSidebarCollapsed ? 'w-20 p-3' : 'w-64 p-5',
-        )}
-      >
-        <div className="space-y-6">
-          {/* Topo: Logo / Identidade + Botão de Recolher/Expandir */}
-          <div
-            className={cn(
-              'flex items-center gap-2',
-              isSidebarCollapsed ? 'flex-col justify-center' : 'justify-between px-1 py-1',
-            )}
+  const renderNavItems = (collapsed: boolean) => (
+    <nav className="space-y-1.5" aria-label="Menu principal">
+      {NAV_ITEMS.map((item) => {
+        const Icon = item.icon;
+        const isSelected = activeNav === item.id;
+        const itemClasses = cn(
+          'relative w-full flex items-center rounded-xl text-sm font-medium transition-all duration-200',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          collapsed ? 'justify-center p-3' : 'gap-3 px-3.5 py-2.5',
+          isSelected
+            ? 'bg-sidebar-active text-sidebar-active-foreground shadow-sm ring-1 ring-brand-light/40 font-semibold'
+            : 'text-sidebar-foreground/80 hover:bg-sidebar-card hover:text-sidebar-foreground',
+        );
+
+        const activeIndicator = isSelected && (
+          <span
+            className="absolute left-0 top-1/2 -translate-y-1/2 h-6 w-1 rounded-r-full bg-highlight"
+            aria-hidden="true"
+          />
+        );
+
+        if (item.to) {
+          return (
+            <Link
+              key={item.id}
+              to={item.to}
+              onClick={() => setIsMobileMenuOpen(false)}
+              title={collapsed ? item.label : undefined}
+              className={itemClasses}
+            >
+              {activeIndicator}
+              <Icon
+                className={cn('w-5 h-5 shrink-0', isSelected && 'text-highlight')}
+                aria-hidden="true"
+              />
+              {!collapsed && (
+                <span className="truncate animate-in fade-in duration-200">{item.label}</span>
+              )}
+            </Link>
+          );
+        }
+
+        return (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => handleNavClick(item.id)}
+            title={collapsed ? item.label : undefined}
+            className={itemClasses}
           >
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-primary text-primary-foreground flex items-center justify-center font-bold text-lg shadow-xs shrink-0">
-                FG
-              </div>
-              {!isSidebarCollapsed && (
-                <div className="min-w-0 animate-in fade-in duration-200">
-                  <span className="font-extrabold text-lg text-sidebar-foreground tracking-tight block leading-tight truncate">
-                    FonoGames
-                  </span>
-                  <span className="font-medium text-xs text-sidebar-muted block truncate">
-                    Saúde & Educação
-                  </span>
-                </div>
-              )}
-            </div>
-
-            {/* Ícone no lado superior direito da sidebar para expandir/retrair */}
-            <button
-              type="button"
-              onClick={() => setIsSidebarCollapsed((prev) => !prev)}
-              aria-label={isSidebarCollapsed ? 'Expandir barra lateral' : 'Recolher barra lateral'}
-              title={isSidebarCollapsed ? 'Expandir barra lateral' : 'Recolher barra lateral'}
-              className="p-1.5 rounded-lg border border-sidebar-card-border bg-sidebar-card text-sidebar-foreground/80 hover:text-sidebar-foreground hover:bg-sidebar-card/80 transition-colors shrink-0 shadow-2xs"
-            >
-              {isSidebarCollapsed ? (
-                <ChevronRight className="w-4 h-4" />
-              ) : (
-                <ChevronLeft className="w-4 h-4" />
-              )}
-            </button>
-          </div>
-
-          {/* Navegação */}
-          <nav className="space-y-1.5" aria-label="Menu principal">
-            {NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
-              const isSelected = activeNav === item.id;
-              const itemClasses = cn(
-                'w-full flex items-center rounded-xl text-sm font-medium transition-all duration-200',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                isSidebarCollapsed ? 'justify-center p-3' : 'gap-3 px-3.5 py-2.5',
-                isSelected
-                  ? 'bg-sidebar-active text-sidebar-active-foreground shadow-xs font-semibold'
-                  : 'text-sidebar-foreground/80 hover:bg-sidebar-card/80 hover:text-sidebar-foreground transition-colors',
-              );
-
-              if (item.to) {
-                return (
-                  <Link
-                    key={item.id}
-                    to={item.to}
-                    title={isSidebarCollapsed ? item.label : undefined}
-                    className={itemClasses}
-                  >
-                    <Icon className="w-5 h-5 shrink-0" aria-hidden="true" />
-                    {!isSidebarCollapsed && (
-                      <span className="truncate animate-in fade-in duration-200">{item.label}</span>
-                    )}
-                  </Link>
-                );
-              }
-
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  disabled={item.id === 'logout' && isLoggingOut}
-                  onClick={() => handleNavClick(item.id)}
-                  title={isSidebarCollapsed ? item.label : undefined}
-                  className={itemClasses}
-                >
-                  <Icon className="w-5 h-5 shrink-0" aria-hidden="true" />
-                  {!isSidebarCollapsed && (
-                    <span className="truncate animate-in fade-in duration-200">
-                      {item.id === 'logout' ? (isLoggingOut ? 'Saindo...' : 'Sair') : item.label}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </nav>
-        </div>
-
-        {/* Card Clínico de Apoio + Proteção extra MFA na Sidebar */}
-        {!isSidebarCollapsed ? (
-          <div className="space-y-3 animate-in fade-in duration-200">
-            {user && !user.mfaEnabled && (
-              <div className="rounded-2xl bg-card border border-border p-4 space-y-2.5 shadow-xs">
-                <div className="flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-primary" aria-hidden="true" />
-                  <h4 className="font-bold text-xs text-foreground">Proteção extra</h4>
-                </div>
-                <p className="text-[11px] leading-relaxed text-muted-foreground">
-                  Ative a verificação em duas etapas (TOTP) no aplicativo autenticador.
-                </p>
-                <Link
-                  to="/mfa/configurar"
-                  className="inline-flex w-full items-center justify-center py-2 px-3 rounded-xl bg-brand-teal hover:bg-brand-teal-hover text-brand-teal-foreground font-bold text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  Configurar autenticação em 2 etapas (MFA)
-                </Link>
-              </div>
+            {activeIndicator}
+            <Icon
+              className={cn('w-5 h-5 shrink-0', isSelected && 'text-highlight')}
+              aria-hidden="true"
+            />
+            {!collapsed && (
+              <span className="truncate animate-in fade-in duration-200">{item.label}</span>
             )}
+          </button>
+        );
+      })}
+    </nav>
+  );
 
-            <div className="rounded-2xl bg-sidebar-card border border-sidebar-card-border p-4 space-y-2.5 shadow-xs">
-              <div className="flex items-center gap-2 text-primary">
-                <Sparkles className="w-4 h-4" />
-                <h4 className="font-bold text-xs text-sidebar-foreground">Ambiente Clínico</h4>
-              </div>
-              <p className="text-[12px] leading-relaxed text-sidebar-muted">
-                Acompanhe o engajamento dos exercícios lúdicos em tempo real com relatórios detalhados.
-              </p>
-              <Button
-                type="button"
-                variant="gamified"
-                size="sm"
-                onClick={() => handleActionClick('Acessando configurações do plano clínico.')}
-                className="w-full rounded-xl"
-              >
-                Ver Relatório Geral
-              </Button>
+  const renderSidebarCards = (collapsed: boolean) =>
+    !collapsed ? (
+      <div className="space-y-3 animate-in fade-in duration-200">
+        {user && !user.mfaEnabled && (
+          <div className="rounded-2xl bg-sidebar-card border border-sidebar-card-border p-4 space-y-2.5 shadow-xs">
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-brand-light" aria-hidden="true" />
+              <h4 className="font-bold text-xs text-sidebar-foreground">Proteção extra</h4>
             </div>
-          </div>
-        ) : (
-          <div className="flex justify-center pb-2 animate-in fade-in duration-200">
-            <button
-              type="button"
-              onClick={() => handleActionClick('Acessando configurações do plano clínico.')}
-              title="Ambiente Clínico - Ver Relatório"
-              className="p-2.5 rounded-xl bg-sidebar-card border border-sidebar-card-border text-primary hover:bg-sidebar-card/80 transition-colors shadow-xs"
+            <p className="text-[11px] leading-relaxed text-sidebar-muted">
+              Ative a verificação em duas etapas (TOTP) no aplicativo autenticador.
+            </p>
+            <Link
+              to="/mfa/configurar"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="inline-flex w-full items-center justify-center py-2 px-3 rounded-xl bg-brand-light hover:bg-brand-light-hover text-brand-light-foreground font-bold text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <Sparkles className="w-5 h-5" />
-            </button>
+              Configurar autenticação em 2 etapas (MFA)
+            </Link>
           </div>
         )}
-      </aside>
 
-      {/* 2. ÁREA PRINCIPAL */}
-      <main className="flex-1 flex flex-col p-6 lg:p-10 space-y-8 overflow-y-auto">
-        {/* Cabeçalho */}
-        <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl lg:text-3xl font-extrabold text-foreground tracking-tight">
-              Painel Fonoaudiológico
-            </h1>
-            <p className="text-sm text-muted-foreground mt-0.5">
-              {user
-                ? `Olá, ${user.name}. Gestão clínica humanizada e atividades lúdicas integradas.`
-                : 'Gestão clínica humanizada e atividades lúdicas integradas.'}
-            </p>
+        <div className="rounded-2xl bg-sidebar-card border border-sidebar-card-border p-4 space-y-2.5 shadow-xs">
+          <div className="flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-highlight" aria-hidden="true" />
+            <h4 className="font-bold text-xs text-sidebar-foreground">Ambiente Clínico</h4>
+          </div>
+          <p className="text-[12px] leading-relaxed text-sidebar-muted">
+            Acompanhe o engajamento dos exercícios lúdicos em tempo real com relatórios detalhados.
+          </p>
+          <Button
+            type="button"
+            variant="gamified"
+            size="sm"
+            onClick={() => {
+              setIsMobileMenuOpen(false);
+              handleActionClick('Acessando configurações do plano clínico.');
+            }}
+            className="w-full rounded-xl"
+          >
+            Ver Relatório Geral
+          </Button>
+        </div>
+      </div>
+    ) : (
+      <div className="flex justify-center pb-2 animate-in fade-in duration-200">
+        <button
+          type="button"
+          onClick={() => handleActionClick('Acessando configurações do plano clínico.')}
+          title="Ambiente Clínico - Ver Relatório"
+          className="p-2.5 rounded-xl bg-sidebar-card border border-sidebar-card-border text-highlight hover:bg-sidebar-card/80 transition-colors shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <Sparkles className="w-5 h-5" aria-hidden="true" />
+        </button>
+      </div>
+    );
+
+  return (
+    <div className="min-h-screen bg-background text-foreground flex flex-col font-sans antialiased">
+      {/* 1. BARRA SUPERIOR (Logo, Nome, Boas-vindas e Perfil) */}
+      <AppTopbar
+        homeTo="/dashboard"
+        subtitle="Saúde & Educação"
+        onOpenMobileMenu={() => setIsMobileMenuOpen(true)}
+        rightSlot={
+          <button
+            type="button"
+            onClick={() => handleActionClick('Nenhuma notificação pendente.')}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-topbar-foreground/20 bg-topbar-foreground/10 text-topbar-foreground hover:bg-topbar-foreground/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            aria-label="Notificações"
+          >
+            <Bell className="w-4 h-4" aria-hidden="true" />
+          </button>
+        }
+      />
+
+      {/* Drawer de navegação mobile */}
+      {isMobileMenuOpen && (
+        <div
+          className="fixed inset-0 z-50 flex md:hidden bg-surface-dark/60 backdrop-blur-xs"
+          onClick={() => setIsMobileMenuOpen(false)}
+        >
+          <aside
+            className="w-72 max-w-[85vw] bg-sidebar text-sidebar-foreground border-r border-sidebar-border flex flex-col justify-between p-5 shadow-2xl"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="space-y-5">
+              <div className="flex items-center justify-between px-1">
+                <span className="text-xs font-bold uppercase tracking-wider text-sidebar-muted">
+                  Navegação
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  aria-label="Fechar menu de navegação"
+                  className="p-1.5 rounded-lg border border-sidebar-card-border bg-sidebar-card text-sidebar-foreground/80 hover:text-sidebar-foreground transition-colors"
+                >
+                  <X className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </div>
+              {renderNavItems(false)}
+            </div>
+            {renderSidebarCards(false)}
+          </aside>
+        </div>
+      )}
+
+      {/* 2. CORPO PRINCIPAL: SIDEBAR DE SEÇÕES + CONTEÚDO */}
+      <div className="flex flex-1 min-h-0">
+        <aside
+          className={cn(
+            'bg-sidebar text-sidebar-foreground border-r border-sidebar-border flex-col justify-between shrink-0 hidden md:flex transition-all duration-300 ease-in-out',
+            isSidebarCollapsed ? 'w-20 p-3' : 'w-64 p-5',
+          )}
+        >
+          <div className="space-y-5">
+            {/* Cabeçalho discreto da sidebar + botão recolher/expandir */}
+            <div
+              className={cn(
+                'flex items-center',
+                isSidebarCollapsed ? 'justify-center' : 'justify-between px-2',
+              )}
+            >
+              {!isSidebarCollapsed && (
+                <span className="text-[11px] font-bold uppercase tracking-wider text-sidebar-muted">
+                  Navegação
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={() => setIsSidebarCollapsed((prev) => !prev)}
+                aria-label={isSidebarCollapsed ? 'Expandir barra lateral' : 'Recolher barra lateral'}
+                title={isSidebarCollapsed ? 'Expandir barra lateral' : 'Recolher barra lateral'}
+                className="p-1.5 rounded-lg border border-sidebar-card-border bg-sidebar-card text-sidebar-foreground/80 hover:text-sidebar-foreground hover:bg-sidebar-card/80 transition-colors shrink-0 shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {isSidebarCollapsed ? (
+                  <ChevronRight className="w-4 h-4" />
+                ) : (
+                  <ChevronLeft className="w-4 h-4" />
+                )}
+              </button>
+            </div>
+
+            {renderNavItems(isSidebarCollapsed)}
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            {isBootstrapping ? (
-              <Skeleton className="h-9 w-36 rounded-2xl" />
-            ) : (
-              user && (
-                <div className="hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-xl bg-card border border-border text-xs">
-                  <span className="font-semibold text-card-foreground">{user.name}</span>
-                  <Badge variant="secondary">Autônomo</Badge>
-                  {user.mfaEnabled && <Badge variant="success">MFA Ativo</Badge>}
-                </div>
-              )
-            )}
+          {renderSidebarCards(isSidebarCollapsed)}
+        </aside>
+
+        {/* 3. ÁREA PRINCIPAL */}
+        <main className="flex-1 flex flex-col p-6 lg:p-10 space-y-8 overflow-y-auto">
+          {/* Cabeçalho da Página */}
+          <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 className="text-2xl lg:text-3xl font-extrabold text-foreground tracking-tight">
+                Painel Fonoaudiológico
+              </h1>
+              <p className="text-sm text-muted-foreground mt-0.5">
+                Gestão clínica humanizada.
+              </p>
+            </div>
+
             <div className="relative">
               <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
               <input
                 type="text"
-                placeholder="Buscar paciente ou teste..."
-                className="pl-9 pr-4 py-2 text-xs rounded-xl bg-card border border-border text-foreground placeholder-muted-foreground focus:outline-hidden focus:border-primary focus:ring-1 focus:ring-primary w-52 sm:w-64 transition-all"
+                placeholder="Buscar"
+                className="pl-9 pr-4 py-2 text-xs rounded-xl bg-card border border-border text-foreground placeholder-muted-foreground focus:outline-hidden focus:border-brand-light focus:ring-1 focus:ring-brand-light w-full sm:w-64 transition-all shadow-2xs"
               />
             </div>
-            <button
-              type="button"
-              onClick={() => handleActionClick('Nenhuma notificação pendente.')}
-              className="p-2 rounded-xl bg-card border border-border text-foreground hover:bg-muted/80 transition-all shadow-xs"
-              aria-label="Notificações"
-            >
-              <Bell className="w-4 h-4" />
-            </button>
-            {user && !user.mfaEnabled && (
-              <Link
-                to="/mfa/configurar"
-                className="md:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-brand-teal hover:bg-brand-teal-hover text-brand-teal-foreground text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <ShieldCheck className="w-4 h-4" aria-hidden="true" />
-                Ativar MFA
-              </Link>
-            )}
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => void handleLogout()}
-              disabled={isLoggingOut}
-              className="md:hidden rounded-2xl"
-              aria-label="Sair da conta"
-            >
-              <LogOut className="w-4 h-4 mr-2" aria-hidden="true" />
-              Sair
-            </Button>
-          </div>
-        </header>
+          </header>
 
         {sessionError && (
           <Alert variant="destructive">
@@ -460,7 +463,7 @@ export const DashboardView: React.FC = () => {
                 delayMs={50}
                 className="text-3xl font-black text-foreground mt-1 block"
               />
-              <span className="text-[11px] text-primary font-medium flex items-center gap-1 mt-1">
+              <span className="inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-full bg-highlight-subtle text-[11px] text-status-easy font-semibold">
                 <CheckCircle2 className="w-3 h-3" /> 100% com plano atualizado
               </span>
             </div>
@@ -471,7 +474,7 @@ export const DashboardView: React.FC = () => {
 
           <div
             style={{ animationDelay: '50ms' }}
-            className="animate-stagger-in bg-card rounded-2xl p-5 border border-border shadow-xs hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40 transition-all duration-200 flex items-center justify-between"
+            className="animate-stagger-in bg-card rounded-2xl p-5 border border-border shadow-xs hover:-translate-y-0.5 hover:shadow-md hover:border-brand-light/50 transition-all duration-200 flex items-center justify-between"
           >
             <div>
               <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
@@ -483,17 +486,17 @@ export const DashboardView: React.FC = () => {
                 className="text-3xl font-black text-foreground mt-1 block"
               />
               <span className="text-[11px] text-muted-foreground font-medium flex items-center gap-1 mt-1">
-                <Activity className="w-3 h-3" /> +18 nas últimas 24h
+                <Activity className="w-3 h-3 text-brand-light" /> +18 nas últimas 24h
               </span>
             </div>
-            <div className="w-11 h-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+            <div className="w-11 h-11 rounded-xl bg-brand-light-subtle text-brand-light flex items-center justify-center">
               <Activity className="w-6 h-6" />
             </div>
           </div>
 
           <div
             style={{ animationDelay: '100ms' }}
-            className="animate-stagger-in bg-card rounded-2xl p-5 border border-border shadow-xs hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40 transition-all duration-200 flex items-center justify-between"
+            className="animate-stagger-in bg-card rounded-2xl p-5 border border-border shadow-xs hover:-translate-y-0.5 hover:shadow-md hover:border-highlight/60 transition-all duration-200 flex items-center justify-between"
           >
             <div>
               <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
@@ -504,11 +507,11 @@ export const DashboardView: React.FC = () => {
                 delayMs={150}
                 className="text-3xl font-black text-foreground mt-1 block"
               />
-              <span className="text-[11px] text-primary-hover font-medium flex items-center gap-1 mt-1">
+              <span className="text-[11px] text-status-easy font-medium flex items-center gap-1 mt-1">
                 <PlayCircle className="w-3 h-3" /> 3 pacientes ativos agora
               </span>
             </div>
-            <div className="w-11 h-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+            <div className="w-11 h-11 rounded-xl bg-highlight-subtle text-highlight-foreground flex items-center justify-center">
               <PlayCircle className="w-6 h-6" />
             </div>
           </div>
@@ -740,7 +743,8 @@ export const DashboardView: React.FC = () => {
             )}
           </div>
         )}
-      </main>
+        </main>
+      </div>
     </div>
   );
 };

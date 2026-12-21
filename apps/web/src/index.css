@@ -4,67 +4,93 @@
 
 @layer base {
   :root {
-    /* Base Neutral Tokens (Branco Puro & Preto Grafite) */
-    --background: 0 0% 100%;
-    /* Branco puro (#ffffff) */
-    --foreground: 220 20% 14%;
-    /* Preto grafite elegante (#1d232a) */
+    /* Base Neutral Tokens (Branco-Gelo Suave & Escuro #2D3F54) */
+    --background: 210 33% 98%;
+    /* Branco-gelo suave (#f7f9fc) para destacar os cards */
+    --foreground: 212 30% 25%;
+    /* Escuro oficial (#2d3f54) */
 
-    /* Superfícies & Painéis (Branco Puro com borda e Cinza Claro Sutil) */
-    --card: 210 20% 98%;
-    /* Cinza-gelo sutil para containers secundários (#f8fafc) */
-    --card-foreground: 220 20% 14%;
+    /* Superfícies & Painéis */
+    --card: 0 0% 100%;
+    /* Branco puro (#ffffff) */
+    --card-foreground: 212 30% 25%;
     --card-patient: 0 0% 100%;
     /* Branco puro para prontuários clínicos (#ffffff) */
-    --card-patient-foreground: 220 20% 14%;
+    --card-patient-foreground: 212 30% 25%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 220 20% 14%;
+    --popover-foreground: 212 30% 25%;
 
-    /* Bordas & Anéis de Foco Minerais */
-    --border: 220 13% 91%;
-    /* Borda suave mineral neutra (#e2e8f0) */
-    --input: 220 13% 91%;
-    --ring: 193 34% 30%;
-    /* Foco Azul Petróleo / Ardósia (#335c67) */
+    /* Bordas & Anéis de Foco */
+    --border: 213 24% 89%;
+    /* Borda fria mineral suave (#dce3ec) */
+    --input: 213 24% 89%;
+    --ring: 213 95% 61%;
+    /* Foco Azul Claro (#3c93fa) */
     --radius: 1rem;
     /* 16px */
 
-    /* Cor de Destaque Primária (Azul Petróleo / Ardósia Elegante) */
-    --primary: 193 34% 30%;
-    /* Azul Petróleo (#335c67) */
-    --primary-hover: 193 38% 22%;
-    /* Azul Petróleo Escuro (#223e46) */
+    /* Cor Principal (#004C94) */
+    --primary: 209 100% 29%;
+    /* Principal (#004c94) */
+    --primary-hover: 209 100% 22%;
+    /* Principal escuro (#003970) */
     --primary-foreground: 0 0% 100%;
 
+    /* Cor de Destaque (#73CC80) */
+    --highlight: 129 47% 63%;
+    /* Destaque (#73cc80) */
+    --highlight-hover: 129 47% 53%;
+    /* Destaque hover (#52bc62) */
+    --highlight-subtle: 129 47% 93%;
+    /* Fundo suave de destaque */
+    --highlight-foreground: 212 30% 25%;
+    /* Texto escuro (#2d3f54) com contraste WCAG AA */
+
+    /* Cor Clara (#3C93FA) */
+    --brand-light: 213 95% 61%;
+    /* Claro (#3c93fa) */
+    --brand-light-hover: 213 95% 53%;
+    --brand-light-subtle: 213 95% 95%;
+    --brand-light-foreground: 0 0% 100%;
+
+    /* Superfície Escura (#2D3F54) */
+    --surface-dark: 212 30% 25%;
+    --surface-dark-foreground: 210 33% 98%;
+
+    /* Barra Superior (Topbar — Principal #004C94) */
+    --topbar-bg: 209 100% 29%;
+    --topbar-foreground: 0 0% 100%;
+    --topbar-muted: 213 60% 86%;
+    --topbar-border: 209 85% 23%;
+
     /* Tokens Brand (compatibilidade com fluxo de autenticação) */
-    --brand-teal: 193 34% 30%;
-    --brand-teal-hover: 193 38% 22%;
+    --brand-teal: 209 100% 29%;
+    --brand-teal-hover: 209 100% 22%;
     --brand-teal-foreground: 0 0% 100%;
     --brand-amber: 45 93% 47%;
-    --brand-amber-foreground: 222 47% 11%;
+    --brand-amber-foreground: 212 30% 25%;
 
     /* Tons Secundários & Muted */
-    --secondary: 210 20% 96%;
-    --secondary-foreground: 220 20% 14%;
-    --muted: 210 20% 96%;
-    --muted-foreground: 215 16% 47%;
-    /* Ardósia suave (#64748b) */
-    --accent: 193 34% 94%;
-    --accent-foreground: 193 38% 22%;
+    --secondary: 213 30% 94%;
+    --secondary-foreground: 212 30% 25%;
+    --muted: 213 28% 94%;
+    --muted-foreground: 213 18% 45%;
+    --accent: 213 95% 95%;
+    --accent-foreground: 209 100% 29%;
 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 100%;
 
-    /* Sidebar Navigation (Cinza Claro Suave #eceff1) */
-    --sidebar-bg: 210 0% 93%;
-    --sidebar-foreground: 220 20% 14%;
-    --sidebar-muted: 215 16% 47%;
-    --sidebar-border: 220 13% 86%;
-    --sidebar-active-bg: 193 34% 30%;
+    /* Sidebar Navigation (Escuro #2D3F54) */
+    --sidebar-bg: 212 30% 25%;
+    --sidebar-foreground: 210 33% 98%;
+    --sidebar-muted: 213 24% 76%;
+    --sidebar-border: 212 28% 32%;
+    --sidebar-active-bg: 209 100% 29%;
     --sidebar-active-foreground: 0 0% 100%;
-    --sidebar-card-bg: 0 0% 100%;
-    --sidebar-card-border: 220 13% 86%;
+    --sidebar-card-bg: 212 30% 20%;
+    --sidebar-card-border: 212 26% 34%;
 
     /* Temas para Jogos & Banners (Composição Harmoniosa com Base Verde/Sálvia) */
     --game-rose-from: 350 50% 68%;
@@ -93,49 +119,69 @@
     --game-amber-foreground: 32 50% 32%;
 
     /* Clinical Status Badges */
-    --status-easy: 142 35% 42%;
+    --status-easy: 129 47% 45%;
     --status-medium: 38 55% 45%;
     --status-hard: 0 65% 50%;
-    --status-not-started: 141 8% 50%;
+    --status-not-started: 213 18% 45%;
   }
 
   .dark {
-    --background: 141 12% 12%;
-    --foreground: 150 14% 94%;
-    --card: 141 10% 16%;
-    --card-foreground: 150 14% 94%;
-    --card-patient: 141 10% 19%;
-    --card-patient-foreground: 150 14% 94%;
-    --popover: 141 10% 16%;
-    --popover-foreground: 150 14% 94%;
-    --border: 141 8% 24%;
-    --input: 141 8% 24%;
-    --ring: 129 25% 50%;
+    --background: 212 32% 14%;
+    --foreground: 210 33% 96%;
+    --card: 212 30% 19%;
+    --card-foreground: 210 33% 96%;
+    --card-patient: 212 30% 21%;
+    --card-patient-foreground: 210 33% 96%;
+    --popover: 212 30% 19%;
+    --popover-foreground: 210 33% 96%;
+    --border: 212 26% 29%;
+    --input: 212 26% 29%;
+    --ring: 213 95% 61%;
 
-    --primary: 129 25% 50%;
-    --primary-hover: 129 25% 58%;
-    --primary-foreground: 141 12% 10%;
+    --primary: 213 95% 61%;
+    --primary-hover: 213 95% 53%;
+    --primary-foreground: 212 32% 12%;
 
-    --brand-teal: 129 25% 50%;
-    --brand-teal-hover: 129 25% 58%;
-    --brand-teal-foreground: 141 12% 10%;
+    --highlight: 129 47% 63%;
+    --highlight-hover: 129 47% 53%;
+    --highlight-subtle: 129 30% 22%;
+    --highlight-foreground: 129 47% 85%;
+
+    --brand-light: 213 95% 61%;
+    --brand-light-hover: 213 95% 53%;
+    --brand-light-subtle: 213 45% 23%;
+    --brand-light-foreground: 212 32% 12%;
+
+    --surface-dark: 212 30% 18%;
+    --surface-dark-foreground: 210 33% 96%;
+
+    --topbar-bg: 209 100% 24%;
+    --topbar-foreground: 0 0% 100%;
+    --topbar-muted: 213 45% 82%;
+    --topbar-border: 209 85% 19%;
+
+    --brand-teal: 213 95% 61%;
+    --brand-teal-hover: 213 95% 53%;
+    --brand-teal-foreground: 212 32% 12%;
     --brand-amber: 45 93% 55%;
-    --brand-amber-foreground: 222 47% 11%;
-    --secondary: 141 10% 20%;
-    --secondary-foreground: 150 14% 94%;
-    --muted: 141 10% 20%;
-    --muted-foreground: 131 14% 65%;
-    --accent: 129 20% 22%;
-    --accent-foreground: 129 25% 75%;
+    --brand-amber-foreground: 212 30% 18%;
+    --secondary: 212 26% 24%;
+    --secondary-foreground: 210 33% 96%;
+    --muted: 212 26% 24%;
+    --muted-foreground: 213 20% 68%;
+    --accent: 209 55% 25%;
+    --accent-foreground: 213 95% 82%;
     --destructive: 0 62.8% 45%;
     --destructive-foreground: 0 0% 100%;
 
-    --sidebar-bg: 141 10% 15%;
-    --sidebar-border: 141 8% 24%;
-    --sidebar-active-bg: 129 25% 50%;
-    --sidebar-active-foreground: 141 12% 10%;
-    --sidebar-card-bg: 141 10% 18%;
-    --sidebar-card-border: 141 8% 24%;
+    --sidebar-bg: 212 30% 18%;
+    --sidebar-foreground: 210 33% 96%;
+    --sidebar-muted: 213 20% 68%;
+    --sidebar-border: 212 26% 28%;
+    --sidebar-active-bg: 209 100% 29%;
+    --sidebar-active-foreground: 0 0% 100%;
+    --sidebar-card-bg: 212 30% 15%;
+    --sidebar-card-border: 212 26% 28%;
   }
 
   body {
