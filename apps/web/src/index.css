@@ -37,15 +37,15 @@
     /* Principal escuro (#003970) */
     --primary-foreground: 0 0% 100%;
 
-    /* Cor de Destaque (#73CC80) */
-    --highlight: 129 47% 63%;
-    /* Destaque (#73cc80) */
-    --highlight-hover: 129 47% 53%;
-    /* Destaque hover (#52bc62) */
-    --highlight-subtle: 129 47% 93%;
+    /* Cor de Destaque (#45f55e) */
+    --highlight: 129 90% 62%;
+    /* Destaque (#45f55e) */
+    --highlight-hover: 129 90% 52%;
+    /* Destaque hover */
+    --highlight-subtle: 129 85% 93%;
     /* Fundo suave de destaque */
     --highlight-foreground: 212 30% 25%;
-    /* Texto escuro (#2d3f54) com contraste WCAG AA */
+    /* Texto escuro (#2d3f54) com contraste WCAG AAA */
 
     /* Cor Clara (#3C93FA) */
     --brand-light: 213 95% 61%;
@@ -119,7 +119,7 @@
     --game-amber-foreground: 32 50% 32%;
 
     /* Clinical Status Badges */
-    --status-easy: 129 47% 45%;
+    --status-easy: 129 78% 40%;
     --status-medium: 38 55% 45%;
     --status-hard: 0 65% 50%;
     --status-not-started: 213 18% 45%;
@@ -142,10 +142,10 @@
     --primary-hover: 213 95% 53%;
     --primary-foreground: 212 32% 12%;
 
-    --highlight: 129 47% 63%;
-    --highlight-hover: 129 47% 53%;
-    --highlight-subtle: 129 30% 22%;
-    --highlight-foreground: 129 47% 85%;
+    --highlight: 129 90% 62%;
+    --highlight-hover: 129 90% 52%;
+    --highlight-subtle: 129 45% 20%;
+    --highlight-foreground: 129 90% 84%;
 
     --brand-light: 213 95% 61%;
     --brand-light-hover: 213 95% 53%;

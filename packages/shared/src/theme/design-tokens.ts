@@ -151,12 +151,12 @@ export const lightPalette: ColorPalette = {
   },
 
   status: {
-    easy: '#3da84d',
+    easy: '#1cb533',
     medium: '#e7ab08',
     hard: '#ef4444',
     notStarted: '#5e7187',
-    success: '#73cc80',
-    successSubtle: '#e5f6e7',
+    success: '#45f55e',
+    successSubtle: '#defee3',
     successForeground: '#2d3f54',
     error: '#dc2626',
     errorSubtle: '#fee2e2',
