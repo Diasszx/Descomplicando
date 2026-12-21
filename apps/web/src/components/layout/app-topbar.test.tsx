@@ -92,7 +92,7 @@ describe('AppTopbar', () => {
     cleanup();
   });
 
-  it('renderiza o logo, nome FonoGames e mensagem de boas-vindas com o nome do usuário', () => {
+  it('renderiza o logo e nome FonoGames sem exibir mensagem de boas-vindas na barra superior', () => {
     render(
       <MemoryRouter>
         <AppTopbar />
@@ -100,8 +100,8 @@ describe('AppTopbar', () => {
     );
 
     expect(screen.getByText('FonoGames')).toBeInTheDocument();
-    expect(screen.getByText(/Bem-vindo\(a\),/i)).toBeInTheDocument();
-    expect(screen.getAllByText('Brenda').length).toBeGreaterThanOrEqual(1);
+    expect(screen.queryByText(/Bem-vindo\(a\),/i)).not.toBeInTheDocument();
+    expect(screen.getByText('Brenda')).toBeInTheDocument();
   });
 
   it('abre o menu ao clicar na foto de perfil exibindo as 3 opções', () => {
@@ -119,7 +119,7 @@ describe('AppTopbar', () => {
     expect(screen.getByRole('menuitem', { name: /Sair/i })).toBeInTheDocument();
   });
 
-  it('abre o modal de edição de perfil e atualiza o nome nas boas-vindas', async () => {
+  it('abre o modal de edição de perfil e atualiza o nome exibido', async () => {
     render(
       <MemoryRouter>
         <AppTopbar />
@@ -137,7 +137,7 @@ describe('AppTopbar', () => {
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
-    expect(screen.getAllByText('Carla').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText('Carla')).toBeInTheDocument();
   });
 
   it('abre o modal de plano exibindo o status Ativo', () => {
@@ -191,15 +191,5 @@ describe('AppTopbar', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Fechar pesquisa' }));
     expect(screen.queryByPlaceholderText('Buscar paciente...')).not.toBeInTheDocument();
     expect(onSearchChange).toHaveBeenLastCalledWith('');
-  });
-
-  it('oculta a mensagem de boas-vindas quando showWelcome é false', () => {
-    render(
-      <MemoryRouter>
-        <AppTopbar showWelcome={false} />
-      </MemoryRouter>,
-    );
-
-    expect(screen.queryByText(/Bem-vindo\(a\),/i)).not.toBeInTheDocument();
   });
 });

@@ -24,6 +24,8 @@ import {
 } from 'lucide-react';
 import type { GameThemeVariant } from '@fono/shared';
 import { AppTopbar } from '@/components/layout/app-topbar';
+import { useSidebarCollapsed } from '@/components/layout/use-sidebar-collapsed';
+import { GamesFeaturedBanner } from '@/features/games/components/games-featured-banner';
 import { GameCard, type GameCategoryTheme } from '@/components/ui/game-card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -111,7 +113,7 @@ export const DashboardView: React.FC = () => {
   const catalogQuery = useGamesCatalog();
   const catalogGames = catalogQuery.data?.items ?? [];
   const [activeNav, setActiveNav] = React.useState('home');
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = React.useState(false);
+  const [isSidebarCollapsed, toggleSidebarCollapsed] = useSidebarCollapsed();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
   const [selectedPatientContext, setSelectedPatientContext] = React.useState<Patient | null>(null);
   const [recentPatients, setRecentPatients] = React.useState<RecentPatient[]>(
@@ -313,7 +315,6 @@ export const DashboardView: React.FC = () => {
       <AppTopbar
         homeTo="/dashboard"
         subtitle="Saúde & Educação"
-        showWelcome={false}
         searchValue={searchQuery}
         onSearchChange={setSearchQuery}
         searchPlaceholder="Buscar paciente..."
@@ -384,7 +385,7 @@ export const DashboardView: React.FC = () => {
               )}
               <button
                 type="button"
-                onClick={() => setIsSidebarCollapsed((prev) => !prev)}
+                onClick={toggleSidebarCollapsed}
                 aria-label={isSidebarCollapsed ? 'Expandir barra lateral' : 'Recolher barra lateral'}
                 title={isSidebarCollapsed ? 'Expandir barra lateral' : 'Recolher barra lateral'}
                 className="p-1.5 rounded-lg border border-sidebar-card-border bg-sidebar-card text-sidebar-foreground/80 hover:text-sidebar-foreground hover:bg-sidebar-card/80 transition-colors shrink-0 shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -621,6 +622,11 @@ export const DashboardView: React.FC = () => {
         {/* 6. TELA DE EXERCÍCIOS & JOGOS (QUANDO CLICADA NA SIDEBAR) */}
         {activeNav === 'lessons' && (
           <div key="tab-lessons" className="space-y-6">
+            <GamesFeaturedBanner
+              games={catalogGames}
+              onPlayGame={(slug) => navigate(`/jogos/${slug}`)}
+            />
+
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h1 className="text-xl font-bold text-foreground">

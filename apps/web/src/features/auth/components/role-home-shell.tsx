@@ -1,8 +1,9 @@
 import * as React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ShieldCheck, X, type LucideIcon } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ShieldCheck, X, type LucideIcon } from 'lucide-react';
 import { ROLE_HOME_ROUTES } from '@fono/shared';
 import { AppTopbar } from '@/components/layout/app-topbar';
+import { useSidebarCollapsed } from '@/components/layout/use-sidebar-collapsed';
 import { cn } from '@/lib/utils';
 import { useAuth } from '../hooks/use-auth';
 
@@ -33,6 +34,7 @@ export function RoleHomeShell({
   const { session } = useAuth();
   const location = useLocation();
   const [activeNav, setActiveNav] = React.useState(navItems[0]?.id ?? 'overview');
+  const [isSidebarCollapsed, toggleSidebarCollapsed] = useSidebarCollapsed();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
 
   const hasRouteMatch = navItems.some(
@@ -42,7 +44,7 @@ export function RoleHomeShell({
   const user = session?.user;
   const homeTo = user ? ROLE_HOME_ROUTES[user.role] : '/';
 
-  const renderNavItems = () => (
+  const renderNavItems = (collapsed: boolean) => (
     <nav className="space-y-1.5" aria-label="Menu principal">
       {navItems.map((item) => {
         const Icon = item.icon;
@@ -55,8 +57,9 @@ export function RoleHomeShell({
           : false;
         const isSelected = hasRouteMatch ? isRouteSelected : activeNav === item.id;
         const itemClasses = cn(
-          'relative w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200',
+          'relative w-full flex items-center rounded-xl text-sm font-medium transition-all duration-200',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          collapsed ? 'justify-center p-3' : 'gap-3 px-3.5 py-2.5',
           isSelected
             ? 'bg-sidebar-active text-sidebar-active-foreground shadow-sm ring-1 ring-brand-light/40 font-semibold'
             : 'text-sidebar-foreground/80 hover:bg-sidebar-card hover:text-sidebar-foreground',
@@ -75,6 +78,7 @@ export function RoleHomeShell({
               key={item.id}
               to={item.to}
               onClick={() => setIsMobileMenuOpen(false)}
+              title={collapsed ? item.label : undefined}
               className={itemClasses}
             >
               {activeIndicator}
@@ -82,7 +86,7 @@ export function RoleHomeShell({
                 className={cn('w-5 h-5 shrink-0', isSelected && 'text-highlight')}
                 aria-hidden="true"
               />
-              <span>{item.label}</span>
+              {!collapsed && <span className="truncate">{item.label}</span>}
             </Link>
           );
         }
@@ -95,6 +99,7 @@ export function RoleHomeShell({
               setActiveNav(item.id);
               setIsMobileMenuOpen(false);
             }}
+            title={collapsed ? item.label : undefined}
             className={itemClasses}
           >
             {activeIndicator}
@@ -102,31 +107,44 @@ export function RoleHomeShell({
               className={cn('w-5 h-5 shrink-0', isSelected && 'text-highlight')}
               aria-hidden="true"
             />
-            <span>{item.label}</span>
+            {!collapsed && <span className="truncate">{item.label}</span>}
           </button>
         );
       })}
     </nav>
   );
 
-  const renderMfaCard = () =>
+  const renderMfaCard = (collapsed: boolean) =>
     showOptionalMfaAction && user && !user.mfaEnabled ? (
-      <div className="rounded-2xl bg-sidebar-card border border-sidebar-card-border p-4 space-y-2.5">
-        <div className="flex items-center gap-2">
-          <ShieldCheck className="w-4 h-4 text-brand-light" aria-hidden="true" />
-          <h4 className="font-bold text-xs text-sidebar-foreground">Segurança adicional</h4>
+      collapsed ? (
+        <div className="flex justify-center pb-2">
+          <Link
+            to="/mfa/configurar"
+            title="Configurar autenticação em 2 etapas (MFA)"
+            aria-label="Configurar autenticação em 2 etapas (MFA)"
+            className="p-2.5 rounded-xl bg-sidebar-card border border-sidebar-card-border text-brand-light hover:bg-sidebar-card/80 transition-colors shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <ShieldCheck className="w-5 h-5" aria-hidden="true" />
+          </Link>
         </div>
-        <p className="text-xs leading-relaxed text-sidebar-muted">
-          Proteja sua conta ativando a verificação em duas etapas por aplicativo autenticador.
-        </p>
-        <Link
-          to="/mfa/configurar"
-          onClick={() => setIsMobileMenuOpen(false)}
-          className="inline-flex w-full items-center justify-center py-2 px-3 rounded-xl bg-brand-light hover:bg-brand-light-hover text-brand-light-foreground font-bold text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          Configurar autenticação em 2 etapas (MFA)
-        </Link>
-      </div>
+      ) : (
+        <div className="rounded-2xl bg-sidebar-card border border-sidebar-card-border p-4 space-y-2.5">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-brand-light" aria-hidden="true" />
+            <h4 className="font-bold text-xs text-sidebar-foreground">Segurança adicional</h4>
+          </div>
+          <p className="text-xs leading-relaxed text-sidebar-muted">
+            Proteja sua conta ativando a verificação em duas etapas por aplicativo autenticador.
+          </p>
+          <Link
+            to="/mfa/configurar"
+            onClick={() => setIsMobileMenuOpen(false)}
+            className="inline-flex w-full items-center justify-center py-2 px-3 rounded-xl bg-brand-light hover:bg-brand-light-hover text-brand-light-foreground font-bold text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            Configurar autenticação em 2 etapas (MFA)
+          </Link>
+        </div>
+      )
     ) : null;
 
   return (
@@ -160,25 +178,50 @@ export function RoleHomeShell({
                   <X className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
-              {renderNavItems()}
+              {renderNavItems(false)}
             </div>
-            {renderMfaCard()}
+            {renderMfaCard(false)}
           </aside>
         </div>
       )}
 
       <div className="flex flex-1 min-h-0">
-        <aside className="w-64 bg-sidebar text-sidebar-foreground border-r border-sidebar-border hidden md:flex flex-col justify-between p-5 shrink-0">
+        <aside
+          className={cn(
+            'bg-sidebar text-sidebar-foreground border-r border-sidebar-border hidden md:flex flex-col justify-between shrink-0 transition-all duration-300 ease-in-out',
+            isSidebarCollapsed ? 'w-20 p-3' : 'w-64 p-5',
+          )}
+        >
           <div className="space-y-5">
-            <div className="px-2">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-sidebar-muted">
-                Navegação
-              </span>
+            <div
+              className={cn(
+                'flex items-center',
+                isSidebarCollapsed ? 'justify-center' : 'justify-between px-2',
+              )}
+            >
+              {!isSidebarCollapsed && (
+                <span className="text-[11px] font-bold uppercase tracking-wider text-sidebar-muted">
+                  Navegação
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={toggleSidebarCollapsed}
+                aria-label={isSidebarCollapsed ? 'Expandir barra lateral' : 'Recolher barra lateral'}
+                title={isSidebarCollapsed ? 'Expandir barra lateral' : 'Recolher barra lateral'}
+                className="p-1.5 rounded-lg border border-sidebar-card-border bg-sidebar-card text-sidebar-foreground/80 hover:text-sidebar-foreground hover:bg-sidebar-card/80 transition-colors shrink-0 shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {isSidebarCollapsed ? (
+                  <ChevronRight className="w-4 h-4" />
+                ) : (
+                  <ChevronLeft className="w-4 h-4" />
+                )}
+              </button>
             </div>
-            {renderNavItems()}
+            {renderNavItems(isSidebarCollapsed)}
           </div>
 
-          {renderMfaCard()}
+          {renderMfaCard(isSidebarCollapsed)}
         </aside>
 
         <main className="flex-1 flex flex-col p-6 lg:p-10 space-y-8 overflow-y-auto">
