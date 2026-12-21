@@ -172,4 +172,24 @@ describe('AppTopbar', () => {
       expect(logoutMock).toHaveBeenCalledWith('manual');
     });
   });
+
+  it('expande o campo de pesquisa ao clicar no ícone, notifica alteração e recolhe ao fechar', () => {
+    const onSearchChange = vi.fn();
+    render(
+      <MemoryRouter>
+        <AppTopbar onSearchChange={onSearchChange} searchPlaceholder="Buscar paciente..." />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Abrir pesquisa' }));
+
+    const input = screen.getByPlaceholderText('Buscar paciente...');
+    expect(input).toBeInTheDocument();
+    fireEvent.change(input, { target: { value: 'Lucas' } });
+    expect(onSearchChange).toHaveBeenCalledWith('Lucas');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Fechar pesquisa' }));
+    expect(screen.queryByPlaceholderText('Buscar paciente...')).not.toBeInTheDocument();
+    expect(onSearchChange).toHaveBeenLastCalledWith('');
+  });
 });

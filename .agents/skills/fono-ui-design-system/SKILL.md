@@ -34,7 +34,7 @@ Todos os valores são declarados como HSL em `apps/web/src/index.css` e expostos
 
 | Papel Visual | Referência de Cor | Variável HSL (`index.css`) | Classe Tailwind | Onde Usar |
 | :--- | :--- | :--- | :--- | :--- |
-| **Fundo Geral** | Branco-Gelo (`#f7f9fc`) | `--background: 210 33% 98%` | `bg-background` | Fundo geral da página e workspace |
+| **Fundo Geral** | Azul-Gelo Neutro (`#edf3fa`) | `--background: 212 52% 95%` | `bg-background` | Fundo geral da página e workspace |
 | **Containers & Painéis** | Branco Puro (`#ffffff`) | `--card: 0 0% 100%` | `bg-card` | Containers secundários, métricas e painéis |
 | **Prontuários & Clínico**| Branco Puro (`#ffffff`) | `--card-patient: 0 0% 100%` | `bg-card-patient` | Cards de prontuários e pacientes |
 | **Principal** | Azul Principal (`#004C94`) | `--primary: 209 100% 29%` | `bg-primary`, `text-primary` | Barra superior, botões primários e item ativo |
@@ -44,7 +44,7 @@ Todos os valores são declarados como HSL em `apps/web/src/index.css` e expostos
 | **Escuro (Textos & Sidebar)** | Azul Ardósia Escuro (`#2D3F54`) | `--foreground: 212 30% 25%` | `text-foreground`, `bg-sidebar` | Títulos, textos principais e fundo da sidebar |
 | **Destaque Secundário** | Ardósia Suave | `--muted-foreground: 213 18% 45%` | `text-muted-foreground` | Subtítulos, metadados e tags |
 | **Bordas & Divisórias** | Mineral Frio (`#dce3ec`) | `--border: 213 24% 89%` | `border-border` | Bordas e divisores sutis |
-| **Topbar** | Azul Principal (`#004C94`) | `--topbar-bg: 209 100% 29%` | `bg-topbar`, `text-topbar-foreground` | Barra superior fixa (logo, boas-vindas, perfil) |
+| **Topbar** | Escuro (`#2D3F54`) | `--topbar-bg: 212 30% 25%` | `bg-topbar`, `text-topbar-foreground` | Barra superior fixa unificada com a sidebar (logo, boas-vindas, pesquisa expansível, perfil) |
 | **Sidebar Base** | Escuro (`#2D3F54`) | `--sidebar-bg: 212 30% 25%` | `bg-sidebar` | Barra lateral de seções |
 | **Sidebar Texto** | Branco-Gelo (`#f7f9fc`) | `--sidebar-foreground: 210 33% 98%` | `text-sidebar-foreground` | Rótulos e itens do menu |
 | **Sidebar Ativa** | Azul Principal (`#004C94`) | `--sidebar-active-bg: 209 100% 29%` | `bg-sidebar-active` | Pílula do item ativo com acento `bg-highlight` |

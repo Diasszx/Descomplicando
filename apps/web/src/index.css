@@ -4,9 +4,9 @@
 
 @layer base {
   :root {
-    /* Base Neutral Tokens (Branco-Gelo Suave & Escuro #2D3F54) */
-    --background: 210 33% 98%;
-    /* Branco-gelo suave (#f7f9fc) para destacar os cards */
+    /* Base Neutral Tokens (Azul-Gelo Neutro da Marca & Escuro #2D3F54) */
+    --background: 212 52% 95%;
+    /* Azul-gelo neutro suave com tom da marca (#edf3fa) */
     --foreground: 212 30% 25%;
     /* Escuro oficial (#2d3f54) */
 
@@ -22,9 +22,9 @@
     --popover-foreground: 212 30% 25%;
 
     /* Bordas & Anéis de Foco */
-    --border: 213 24% 89%;
-    /* Borda fria mineral suave (#dce3ec) */
-    --input: 213 24% 89%;
+    --border: 213 30% 87%;
+    /* Borda fria mineral suave (#d5e0ec) */
+    --input: 213 30% 87%;
     --ring: 213 95% 61%;
     /* Foco Azul Claro (#3c93fa) */
     --radius: 1rem;
@@ -58,11 +58,11 @@
     --surface-dark: 212 30% 25%;
     --surface-dark-foreground: 210 33% 98%;
 
-    /* Barra Superior (Topbar — Principal #004C94) */
-    --topbar-bg: 209 100% 29%;
-    --topbar-foreground: 0 0% 100%;
-    --topbar-muted: 213 60% 86%;
-    --topbar-border: 209 85% 23%;
+    /* Barra Superior (Topbar — mesma cor Escuro #2D3F54 da Sidebar) */
+    --topbar-bg: 212 30% 25%;
+    --topbar-foreground: 210 33% 98%;
+    --topbar-muted: 213 24% 76%;
+    --topbar-border: 212 28% 32%;
 
     /* Tokens Brand (compatibilidade com fluxo de autenticação) */
     --brand-teal: 209 100% 29%;
@@ -155,10 +155,10 @@
     --surface-dark: 212 30% 18%;
     --surface-dark-foreground: 210 33% 96%;
 
-    --topbar-bg: 209 100% 24%;
-    --topbar-foreground: 0 0% 100%;
-    --topbar-muted: 213 45% 82%;
-    --topbar-border: 209 85% 19%;
+    --topbar-bg: 212 30% 18%;
+    --topbar-foreground: 210 33% 96%;
+    --topbar-muted: 213 20% 68%;
+    --topbar-border: 212 26% 28%;
 
     --brand-teal: 213 95% 61%;
     --brand-teal-hover: 213 95% 53%;

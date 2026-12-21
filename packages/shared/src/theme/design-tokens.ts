@@ -79,14 +79,14 @@ export interface ColorPalette {
 }
 
 export const lightPalette: ColorPalette = {
-  background: '#f7f9fc',
+  background: '#edf3fa',
   foreground: '#2d3f54',
   card: '#ffffff',
   cardForeground: '#2d3f54',
   popover: '#ffffff',
   popoverForeground: '#2d3f54',
-  border: '#dce3ec',
-  input: '#dce3ec',
+  border: '#d5e0ec',
+  input: '#d5e0ec',
   ring: '#3c93fa',
 
   primary: '#004c94',

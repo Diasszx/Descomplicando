@@ -5,9 +5,11 @@ import {
   CreditCard,
   LogOut,
   Menu,
+  Search,
   ShieldCheck,
   Sparkles,
   UserPen,
+  X,
 } from 'lucide-react';
 import { ROLE_HOME_ROUTES, type UserRole } from '@fono/shared';
 import { Badge } from '@/components/ui/badge';
@@ -46,6 +48,10 @@ export interface AppTopbarProps {
   subtitle?: string | undefined;
   onOpenMobileMenu?: (() => void) | undefined;
   rightSlot?: React.ReactNode | undefined;
+  searchValue?: string | undefined;
+  onSearchChange?: ((value: string) => void) | undefined;
+  searchPlaceholder?: string | undefined;
+  showSearch?: boolean | undefined;
 }
 
 export const AppTopbar: React.FC<AppTopbarProps> = ({
@@ -53,6 +59,10 @@ export const AppTopbar: React.FC<AppTopbarProps> = ({
   subtitle = 'Fonoaudiologia Clínica',
   onOpenMobileMenu,
   rightSlot,
+  searchValue,
+  onSearchChange,
+  searchPlaceholder = 'Buscar...',
+  showSearch = true,
 }) => {
   const { session, firebaseUser, isBootstrapping, logout } = useAuth();
   const user = session?.user;
@@ -67,7 +77,25 @@ export const AppTopbar: React.FC<AppTopbarProps> = ({
   const [isEditModalOpen, setIsEditModalOpen] = React.useState(false);
   const [isPlanModalOpen, setIsPlanModalOpen] = React.useState(false);
   const [isLoggingOut, setIsLoggingOut] = React.useState(false);
+  const [isSearchOpen, setIsSearchOpen] = React.useState(false);
+  const [internalSearch, setInternalSearch] = React.useState('');
   const menuContainerRef = React.useRef<HTMLDivElement | null>(null);
+  const searchInputRef = React.useRef<HTMLInputElement | null>(null);
+
+  const currentSearch = searchValue !== undefined ? searchValue : internalSearch;
+
+  const updateSearch = (nextValue: string) => {
+    if (searchValue === undefined) {
+      setInternalSearch(nextValue);
+    }
+    onSearchChange?.(nextValue);
+  };
+
+  React.useEffect(() => {
+    if (isSearchOpen) {
+      searchInputRef.current?.focus();
+    }
+  }, [isSearchOpen]);
 
   const resolvedHomeTo = homeTo ?? (user ? ROLE_HOME_ROUTES[user.role] : '/');
   const firstName = getFirstName(displayName);
@@ -188,8 +216,59 @@ export const AppTopbar: React.FC<AppTopbarProps> = ({
             )}
           </div>
 
-          {/* DIREITA: Ações extras + Foto de perfil com dropdown */}
+          {/* DIREITA: Pesquisa expansível + Ações extras + Foto de perfil com dropdown */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            {showSearch && (
+              <div
+                className={cn(
+                  'relative flex items-center transition-all duration-200 ease-out',
+                  isSearchOpen ? 'w-44 sm:w-64' : 'w-9',
+                )}
+              >
+                {isSearchOpen ? (
+                  <div className="flex h-9 w-full items-center gap-2 rounded-xl border border-brand-light/50 bg-topbar-foreground/15 px-2.5 focus-within:ring-2 focus-within:ring-ring transition-all">
+                    <Search className="h-4 w-4 shrink-0 text-brand-light" aria-hidden="true" />
+                    <input
+                      ref={searchInputRef}
+                      type="search"
+                      value={currentSearch}
+                      onChange={(event) => updateSearch(event.target.value)}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Escape') {
+                          updateSearch('');
+                          setIsSearchOpen(false);
+                        }
+                      }}
+                      placeholder={searchPlaceholder}
+                      aria-label="Pesquisar"
+                      className="w-full min-w-0 bg-transparent text-xs text-topbar-foreground placeholder:text-topbar-muted focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        updateSearch('');
+                        setIsSearchOpen(false);
+                      }}
+                      aria-label="Fechar pesquisa"
+                      className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-topbar-muted hover:bg-topbar-foreground/15 hover:text-topbar-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <X className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setIsSearchOpen(true)}
+                    aria-label="Abrir pesquisa"
+                    aria-expanded={false}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-topbar-foreground/20 bg-topbar-foreground/10 text-topbar-foreground hover:bg-topbar-foreground/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <Search className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+            )}
+
             {rightSlot}
 
             <div className="relative" ref={menuContainerRef}>
@@ -331,9 +410,9 @@ export const AppTopbar: React.FC<AppTopbarProps> = ({
           </div>
         </div>
 
-        {/* Filete luminoso unindo tokens Claro e Destaque */}
+        {/* Filete luminoso unindo tokens Principal, Claro e Destaque */}
         <div
-          className="h-0.5 w-full bg-gradient-to-r from-brand-light via-highlight to-brand-light"
+          className="h-0.5 w-full bg-gradient-to-r from-primary via-brand-light to-highlight"
           aria-hidden="true"
         />
       </header>
