@@ -108,10 +108,10 @@ export const PatientsView: React.FC<PatientsViewProps> = ({ onNavigateToGames })
       {/* Header da Tela com Ações Principais */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-canvas-foreground">
+          <h1 className="text-xl font-bold text-foreground">
             Gestão de Pacientes &amp; Prontuários
           </h1>
-          <p className="text-xs text-canvas-muted mt-0.5">
+          <p className="text-xs text-muted-foreground mt-0.5">
             Cadastre pacientes, libere jogos ativos do catálogo e alterne o contexto de atendimento.
           </p>
         </div>

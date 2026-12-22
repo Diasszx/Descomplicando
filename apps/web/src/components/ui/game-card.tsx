@@ -65,8 +65,8 @@ export const GameCard = React.forwardRef<HTMLDivElement, GameCardProps>(
           }
         }}
         className={cn(
-          'group relative flex flex-col justify-between p-4 bg-card text-card-foreground rounded-2xl border border-border shadow-md',
-          'hover:-translate-y-1.5 hover:shadow-xl',
+          'group relative flex flex-col justify-between p-4 bg-card text-card-foreground rounded-2xl border border-border shadow-sm',
+          'hover:-translate-y-1.5 hover:shadow-lg',
           'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
           'cursor-pointer transition-all duration-300 ease-out select-none',
           className,
