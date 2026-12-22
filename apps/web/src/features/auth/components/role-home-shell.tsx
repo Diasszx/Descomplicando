@@ -61,8 +61,8 @@ export function RoleHomeShell({
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
           collapsed ? 'justify-center p-3' : 'gap-3 px-3.5 py-2.5',
           isSelected
-            ? 'bg-sidebar-active text-sidebar-active-foreground shadow-sm ring-1 ring-brand-light/40 font-semibold'
-            : 'text-sidebar-foreground/80 hover:bg-sidebar-card hover:text-sidebar-foreground',
+            ? 'bg-sidebar-active text-sidebar-active-foreground shadow-sm font-semibold'
+            : 'text-sidebar-foreground/80 hover:bg-secondary hover:text-primary',
         );
 
         const activeIndicator = isSelected && (
@@ -148,7 +148,7 @@ export function RoleHomeShell({
     ) : null;
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col font-sans antialiased">
+    <div className="min-h-screen bg-app-gradient text-foreground flex flex-col font-sans antialiased">
       <AppTopbar
         homeTo={homeTo}
         subtitle={roleLabel}
@@ -188,7 +188,7 @@ export function RoleHomeShell({
       <div className="flex flex-1 min-h-0">
         <aside
           className={cn(
-            'bg-sidebar text-sidebar-foreground border-r border-sidebar-border hidden md:flex flex-col justify-between shrink-0 transition-all duration-300 ease-in-out',
+            'bg-sidebar text-sidebar-foreground border-r border-sidebar-border shadow-sm hidden md:flex flex-col justify-between shrink-0 transition-all duration-300 ease-in-out',
             isSidebarCollapsed ? 'w-20 p-3' : 'w-64 p-5',
           )}
         >
@@ -228,12 +228,12 @@ export function RoleHomeShell({
           {(pageTitle || pageSubtitle) && (
             <header>
               {pageTitle && (
-                <h1 className="text-2xl lg:text-3xl font-extrabold text-foreground tracking-tight">
+                <h1 className="text-2xl lg:text-3xl font-extrabold text-canvas-foreground tracking-tight drop-shadow-xs">
                   {pageTitle}
                 </h1>
               )}
               {pageSubtitle && (
-                <p className="text-sm text-muted-foreground mt-0.5">{pageSubtitle}</p>
+                <p className="text-sm text-canvas-muted mt-0.5">{pageSubtitle}</p>
               )}
             </header>
           )}

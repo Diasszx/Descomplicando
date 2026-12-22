@@ -11,6 +11,10 @@ export default {
         ring: 'hsl(var(--ring))',
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
+        canvas: {
+          foreground: 'hsl(var(--canvas-foreground))',
+          muted: 'hsl(var(--canvas-muted))',
+        },
         primary: {
           DEFAULT: 'hsl(var(--primary))',
           hover: 'hsl(var(--primary-hover))',

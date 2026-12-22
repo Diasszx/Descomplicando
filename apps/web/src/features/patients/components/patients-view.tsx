@@ -91,10 +91,10 @@ export const PatientsView: React.FC<PatientsViewProps> = ({ onNavigateToGames })
       {/* Header da Tela com Ações Principais */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-foreground">
+          <h1 className="text-xl font-bold text-canvas-foreground">
             Gestão de Pacientes &amp; Prontuários
           </h1>
-          <p className="text-xs text-muted-foreground mt-0.5">
+          <p className="text-xs text-canvas-muted mt-0.5">
             Cadastre pacientes, libere jogos ativos do catálogo e alterne o contexto de atendimento.
           </p>
         </div>
@@ -206,7 +206,7 @@ export const PatientsView: React.FC<PatientsViewProps> = ({ onNavigateToGames })
               <article
                 key={patient.id}
                 style={{ animationDelay: `${index * 50}ms` }}
-                className={`animate-stagger-in bg-card-patient rounded-2xl border p-5 flex flex-col justify-between transition-all duration-200 shadow-xs hover:-translate-y-0.5 hover:shadow-md ${
+                className={`animate-stagger-in bg-card-patient rounded-2xl border p-5 flex flex-col justify-between transition-all duration-200 shadow-md hover:-translate-y-0.5 hover:shadow-xl ${
                   isSelected
                     ? 'border-primary ring-2 ring-primary/20'
                     : 'border-border hover:border-primary/40'

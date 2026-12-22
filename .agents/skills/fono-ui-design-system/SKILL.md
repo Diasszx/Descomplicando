@@ -32,7 +32,8 @@ Este documento é a especificação canônica do **Design System** da **FonoGame
 
 | Papel Visual | Referência de Cor | Variável HSL (`apps/web/src/index.css`) | Classe Tailwind | Token Flutter (`app_theme.dart`) | Onde Usar |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Fundo Geral** | Azul-Gelo Neutro (`#edf3fa`) | `--background: 212 52% 95%` | `bg-background` | `FonoColors.background` (`scaffoldBackgroundColor`) | Fundo geral da página/tela |
+| **Fundo Geral (Canvas)** | Degradê (`#2D3F54` → `#004C94` → `#3C93FA`) | `--canvas-from / --canvas-via / --canvas-to` | `bg-app-gradient` | `FonoColors.primary` | Plano de fundo global contínuo da aplicação |
+| **Superfície Interna** | Azul-Gelo (`#eff5fc`) | `--background: 212 52% 96%` | `bg-background` | `FonoColors.background` | Sub-blocos internos dentro de cards, inputs e `outline` |
 | **Containers & Cards** | Branco Puro (`#ffffff`) | `--card: 0 0% 100%` | `bg-card` | `FonoColors.card` (`colorScheme.surfaceContainerLowest`) | Cards, painéis e modais |
 | **Prontuários & Clínico** | Branco Puro (`#ffffff`) | `--card-patient: 0 0% 100%` | `bg-card-patient` | `FonoColors.card` | Cards de pacientes e formulários |
 | **Principal** | Azul Principal (`#004C94`) | `--primary: 209 100% 29%` | `bg-primary`, `text-primary` | `colorScheme.primary` | Botões primários, item ativo e base de gradientes |
@@ -40,20 +41,22 @@ Este documento é a especificação canônica do **Design System** da **FonoGame
 | **Destaque** | Verde Destaque (`#45f55e`) | `--highlight: 129 90% 62%` | `bg-highlight`, `text-highlight` | `fonoExt.highlight` | Acentos de energia, indicadores ativos, CTAs de destaque |
 | **Destaque Texto** | Azul Ardósia Escuro (`#2D3F54`) | `--highlight-foreground: 212 30% 25%` | `text-highlight-foreground` | `fonoExt.highlightForeground` | Texto sobre `highlight` (contraste AAA) |
 | **Claro** | Azul Claro (`#3C93FA`) | `--brand-light: 213 95% 61%` | `bg-brand-light`, `text-brand-light` | `fonoExt.brandLight` (`colorScheme.secondary`) | Anéis de foco, fim do degradê hero, avatares e acentos |
-| **Escuro (Textos & Shell)** | Azul Ardósia Escuro (`#2D3F54`) | `--foreground: 212 30% 25%` | `text-foreground`, `bg-topbar`, `bg-sidebar` | `colorScheme.onSurface` / `fonoExt.topbarBg` | Títulos, textos principais, Topbar e Sidebar |
+| **Escuro (Textos & Banner)** | Azul Ardósia Escuro (`#2D3F54`) | `--foreground: 212 30% 25%` | `text-foreground`, `bg-surface-dark` | `colorScheme.onSurface` | Títulos internos, textos principais e banners sobre o degradê |
 | **Texto Secundário** | Ardósia Suave (`#5e7187`) | `--muted-foreground: 213 18% 45%` | `text-muted-foreground` | `colorScheme.onSurfaceVariant` | Subtítulos, metadados e rótulos auxiliares |
 | **Bordas & Inputs** | Mineral Frio (`#d5e0ec`) | `--border: 213 30% 87%` | `border-border` | `colorScheme.outline` | Bordas de cards, inputs e divisores |
-| **Topbar / Sidebar Texto** | Branco-Gelo (`#f7f9fc`) | `--topbar-foreground: 210 33% 98%` | `text-topbar-foreground` | `fonoExt.topbarForeground` | Texto e ícones sobre Topbar/Sidebar escura |
+| **Topbar / Sidebar** | Branco Puro (`#ffffff`) | `--topbar-bg / --sidebar-bg: 0 0% 100%` | `bg-topbar`, `bg-sidebar` | `FonoColors.card` | Barras unificadas em alto contraste sobre o degradê |
+| **Topbar / Sidebar Texto** | Escuro (`#2D3F54`) | `--topbar-foreground / --sidebar-foreground: 212 30% 25%` | `text-topbar-foreground`, `text-sidebar-foreground` | `colorScheme.onSurface` | Texto e ícones sobre Topbar/Sidebar clara |
 | **Status Fácil / Positivo** | Verde Clínico (`#1cb533`) | `--status-easy: 129 78% 40%` | `text-status-easy`, `border-status-easy` | `fonoExt.statusEasy` | Nível fácil, sucesso e borda 3D do botão `highlight` |
 | **Status Médio** | Âmbar (`#b27c34`) | `--status-medium: 38 55% 45%` | `text-status-medium` | `fonoExt.statusMedium` | Nível médio / atenção |
 | **Status Difícil / Erro** | Vermelho (`#ef4444`) | `--destructive: 0 84.2% 60.2%` | `bg-destructive`, `text-destructive` | `colorScheme.error` | Erros de validação e ações destrutivas |
 
 ### Arquitetura de Shell & Banner de Energia
-- **Topbar (`AppTopbar` na Web / `AppBar` no Flutter)**: Barra superior em Azul Ardósia Escuro (`#2D3F54`) com texto Branco-Gelo (`#f7f9fc`) e acento da marca em Verde Destaque (`#45f55e`).
+- **Fundo Global (`.bg-app-gradient`)**: Degradê contínuo **Escuro (`#2D3F54`) → Principal (`#004C94`) → Claro (`#3C93FA`)** com brilho sutil em Verde Destaque (`#45f55e`).
+- **Topbar (`AppTopbar` na Web / `AppBar` no Flutter)**: Barra superior em Branco Puro (`#ffffff`) com texto `#2D3F54`, sombra suave e filete inferior em degradê.
 - **Sidebar (Web) / NavigationBar (Mobile)**:
-  - Web: Sidebar escura (`#2D3F54`) com pílula ativa em Azul Principal (`#004C94`) e barra vertical em Verde Destaque (`#45f55e`).
+  - Web: Sidebar em Branco Puro (`#ffffff`) unificada com a Topbar, pílula ativa em Azul Principal (`#004C94`) e barra vertical em Verde Destaque (`#45f55e`).
   - Mobile: `NavigationBar` clara (`#ffffff`) com borda superior `#d5e0ec`, indicador ativo suave em Azul Claro (`#e6f1fe`) e ícone/rótulo selecionado em Azul Principal (`#004C94`).
-- **Banner de Energia (Hero)**: Container `rounded-3xl` (`24px`) com degradê linear `Azul Principal (#004C94) → Azul Claro (#3C93FA)`, texto branco, pílula translúcida com ícone em Verde Destaque (`#45f55e`) e CTA tátil quando aplicável.
+- **Banner de Energia (Hero)**: Container `rounded-3xl` (`24px`) em Escuro (`#2D3F54`) com borda luminosa `brand-light`, halos sutis e CTA tátil em Verde Destaque (`#45f55e`), criando alto contraste sobre o degradê azul.
 
 ---
 

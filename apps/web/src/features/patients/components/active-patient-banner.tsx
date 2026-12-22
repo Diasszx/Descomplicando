@@ -32,7 +32,7 @@ export function ActivePatientBanner({
       <div
         role="status"
         aria-live="polite"
-        className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/40 bg-primary/10 px-4 py-3 text-foreground shadow-xs"
+        className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-highlight/60 bg-card px-4 py-3 text-foreground shadow-md"
       >
         <div className="flex items-center gap-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground">

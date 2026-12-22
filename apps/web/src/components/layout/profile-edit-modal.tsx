@@ -138,12 +138,12 @@ export const ProfileEditModal: React.FC<ProfileEditModalProps> = ({
         onClick={(event) => event.stopPropagation()}
       >
         {/* Cabeçalho do modal */}
-        <div className="flex items-center justify-between gap-3 bg-topbar px-6 py-4 text-topbar-foreground">
+        <div className="flex items-center justify-between gap-3 bg-surface-dark px-6 py-4 text-surface-dark-foreground">
           <div>
             <h2 id="profile-modal-title" className="text-base font-bold tracking-tight">
               Editar dados do perfil
             </h2>
-            <p className="text-xs text-topbar-muted">
+            <p className="text-xs text-surface-dark-foreground/75">
               Personalize sua foto e informações exibidas no painel.
             </p>
           </div>
@@ -151,7 +151,7 @@ export const ProfileEditModal: React.FC<ProfileEditModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Fechar edição de perfil"
-            className="rounded-lg p-1.5 text-topbar-foreground/80 hover:bg-topbar-foreground/15 hover:text-topbar-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="rounded-lg p-1.5 text-surface-dark-foreground/80 hover:bg-surface-dark-foreground/15 hover:text-surface-dark-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>

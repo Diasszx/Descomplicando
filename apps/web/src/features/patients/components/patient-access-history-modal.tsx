@@ -68,9 +68,9 @@ export const PatientAccessHistoryModal: React.FC<PatientAccessHistoryModalProps>
         onClick={(event) => event.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between gap-3 bg-topbar px-6 py-4 text-topbar-foreground">
+        <div className="flex items-center justify-between gap-3 bg-surface-dark px-6 py-4 text-surface-dark-foreground">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-topbar-foreground/15 text-highlight">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-dark-foreground/15 text-highlight">
               <History className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
@@ -80,14 +80,14 @@ export const PatientAccessHistoryModal: React.FC<PatientAccessHistoryModalProps>
               >
                 Histórico de acessos — {patient.name}
               </h2>
-              <p className="truncate text-xs text-topbar-muted">{patient.email}</p>
+              <p className="truncate text-xs text-surface-dark-foreground/75">{patient.email}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Fechar histórico de acessos"
-            className="rounded-lg p-1.5 text-topbar-foreground/80 hover:bg-topbar-foreground/15 hover:text-topbar-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="rounded-lg p-1.5 text-surface-dark-foreground/80 hover:bg-surface-dark-foreground/15 hover:text-surface-dark-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
