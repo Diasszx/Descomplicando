@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/widgets/fono_gamified_button.dart';
 import '../../application/auth_controller.dart';
 import '../../domain/auth_state.dart';
 import '../../domain/auth_validators.dart';
@@ -125,7 +126,6 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     labelText: 'E-mail',
                     hintText: 'seuemail@exemplo.com',
                     prefixIcon: Icon(Icons.email_outlined),
-                    border: OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -141,7 +141,6 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   decoration: InputDecoration(
                     labelText: 'Senha',
                     prefixIcon: const Icon(Icons.lock_outline_rounded),
-                    border: const OutlineInputBorder(),
                     suffixIcon: IconButton(
                       constraints: const BoxConstraints(
                         minWidth: 48,
@@ -177,20 +176,20 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                Semantics(
-                  button: true,
-                  label: 'Entrar na conta',
-                  child: ElevatedButton(
-                    key: const Key('login_submit_button'),
-                    onPressed: _isSubmitting ? null : _handleSubmit,
-                    child: _isSubmitting
-                        ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Text('Entrar'),
-                  ),
+                FonoGamifiedButton(
+                  key: const Key('login_submit_button'),
+                  semanticLabel: 'Entrar na conta',
+                  onPressed: _isSubmitting ? null : _handleSubmit,
+                  child: _isSubmitting
+                      ? SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: colorScheme.onPrimary,
+                          ),
+                        )
+                      : const Text('Entrar'),
                 ),
               ],
             ),

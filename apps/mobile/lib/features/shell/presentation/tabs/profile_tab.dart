@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/api/generated/api.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../auth/application/auth_controller.dart';
 
 class ProfileTab extends ConsumerStatefulWidget {
@@ -26,10 +27,21 @@ class _ProfileTabState extends ConsumerState<ProfileTab> {
     setState(() => _isLoggingOut = false);
   }
 
+  String _getInitials(String name) {
+    final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+    if (parts.isEmpty) return 'F';
+    if (parts.length == 1) {
+      final single = parts.first;
+      return single.substring(0, single.length >= 2 ? 2 : 1).toUpperCase();
+    }
+    return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final fonoTheme = context.fonoTheme;
     final roleLabel = widget.user.role == AuthSessionResponseDtoUserRole.paciente
         ? 'Paciente'
         : 'Usuário Autônomo';
@@ -40,8 +52,9 @@ class _ProfileTabState extends ConsumerState<ProfileTab> {
         Text(
           'Meu perfil',
           style: theme.textTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w800,
             color: colorScheme.onSurface,
+            letterSpacing: -0.3,
           ),
         ),
         const SizedBox(height: 16),
@@ -53,12 +66,24 @@ class _ProfileTabState extends ConsumerState<ProfileTab> {
               children: [
                 Row(
                   children: [
-                    CircleAvatar(
-                      radius: 26,
-                      backgroundColor: colorScheme.primary.withValues(alpha: 0.14),
-                      child: Icon(
-                        Icons.person_rounded,
-                        color: colorScheme.primary,
+                    Container(
+                      width: 56,
+                      height: 56,
+                      decoration: BoxDecoration(
+                        color: fonoTheme.brandLightSubtle,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: fonoTheme.brandLight.withValues(alpha: 0.4),
+                          width: 2,
+                        ),
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        _getInitials(widget.user.name),
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: colorScheme.primary,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 16),
@@ -70,6 +95,7 @@ class _ProfileTabState extends ConsumerState<ProfileTab> {
                             widget.user.name,
                             style: theme.textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w700,
+                              color: colorScheme.onSurface,
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -86,6 +112,11 @@ class _ProfileTabState extends ConsumerState<ProfileTab> {
                 ),
                 const SizedBox(height: 16),
                 Chip(
+                  avatar: Icon(
+                    Icons.verified_user_rounded,
+                    size: 16,
+                    color: colorScheme.primary,
+                  ),
                   label: Text('Modo: $roleLabel'),
                 ),
               ],
@@ -99,7 +130,9 @@ class _ProfileTabState extends ConsumerState<ProfileTab> {
           child: OutlinedButton.icon(
             key: const Key('profile_logout_button'),
             style: OutlinedButton.styleFrom(
-              minimumSize: const Size(48, 48),
+              minimumSize: const Size(48, 50),
+              foregroundColor: colorScheme.error,
+              side: BorderSide(color: colorScheme.error.withValues(alpha: 0.35)),
             ),
             onPressed: _isLoggingOut ? null : _handleLogout,
             icon: const Icon(Icons.logout_rounded),

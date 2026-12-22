@@ -31,6 +31,7 @@ export interface ColorPalette {
   readonly ring: string;
 
   readonly primary: string;
+  readonly primaryHover: string;
   readonly primaryForeground: string;
   readonly secondary: string;
   readonly secondaryForeground: string;
@@ -41,16 +42,36 @@ export interface ColorPalette {
   readonly destructive: string;
   readonly destructiveForeground: string;
 
+  readonly highlight: {
+    readonly base: string;
+    readonly hover: string;
+    readonly subtle: string;
+    readonly foreground: string;
+  };
+
   readonly brand: {
     readonly teal: string;
     readonly tealHover: string;
     readonly tealForeground: string;
     readonly amber: string;
     readonly amberForeground: string;
+    readonly light: string;
+    readonly lightHover: string;
+    readonly lightSubtle: string;
+    readonly lightForeground: string;
+  };
+
+  readonly topbar: {
+    readonly bg: string;
+    readonly foreground: string;
+    readonly muted: string;
+    readonly border: string;
   };
 
   readonly sidebar: {
     readonly bg: string;
+    readonly foreground: string;
+    readonly muted: string;
     readonly border: string;
     readonly activeBg: string;
     readonly activeForeground: string;
@@ -90,6 +111,7 @@ export const lightPalette: ColorPalette = {
   ring: '#3c93fa',
 
   primary: '#004c94',
+  primaryHover: '#003970',
   primaryForeground: '#ffffff',
   secondary: '#edf2f7',
   secondaryForeground: '#2d3f54',
@@ -100,16 +122,36 @@ export const lightPalette: ColorPalette = {
   destructive: '#ef4444',
   destructiveForeground: '#f8fafc',
 
+  highlight: {
+    base: '#45f55e',
+    hover: '#16e934',
+    subtle: '#defee3',
+    foreground: '#2d3f54',
+  },
+
   brand: {
     teal: '#004c94',
     tealHover: '#003970',
     tealForeground: '#ffffff',
     amber: '#e7ab08',
     amberForeground: '#2d3f54',
+    light: '#3c93fa',
+    lightHover: '#1f7ef2',
+    lightSubtle: '#e6f1fe',
+    lightForeground: '#ffffff',
+  },
+
+  topbar: {
+    bg: '#2d3f54',
+    foreground: '#f7f9fc',
+    muted: '#b3c1d1',
+    border: '#3a4f69',
   },
 
   sidebar: {
     bg: '#2d3f54',
+    foreground: '#f7f9fc',
+    muted: '#b3c1d1',
     border: '#3a4f69',
     activeBg: '#004c94',
     activeForeground: '#ffffff',
@@ -180,6 +222,7 @@ export const darkPalette: ColorPalette = {
   ring: '#3c93fa',
 
   primary: '#3c93fa',
+  primaryHover: '#1f7ef2',
   primaryForeground: '#141e29',
   secondary: '#2d3f54',
   secondaryForeground: '#f2f5f9',
@@ -190,16 +233,36 @@ export const darkPalette: ColorPalette = {
   destructive: '#7f1d1d',
   destructiveForeground: '#f8fafc',
 
+  highlight: {
+    base: '#45f55e',
+    hover: '#16e934',
+    subtle: '#1c4a24',
+    foreground: '#affbb9',
+  },
+
   brand: {
     teal: '#3c93fa',
     tealHover: '#1f7ef2',
     tealForeground: '#141e29',
     amber: '#f7c231',
     amberForeground: '#2d3f54',
+    light: '#3c93fa',
+    lightHover: '#1f7ef2',
+    lightSubtle: '#203656',
+    lightForeground: '#141e29',
+  },
+
+  topbar: {
+    bg: '#202d3d',
+    foreground: '#f2f5f9',
+    muted: '#9eb0c4',
+    border: '#34475c',
   },
 
   sidebar: {
     bg: '#202d3d',
+    foreground: '#f2f5f9',
+    muted: '#9eb0c4',
     border: '#34475c',
     activeBg: '#004c94',
     activeForeground: '#ffffff',

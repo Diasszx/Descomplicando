@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_theme.dart';
 
 /// Container acessível e reutilizável para telas do fluxo de autenticação.
 /// Consome exclusivamente os tokens semânticos de `Theme.of(context)` (`FonoTheme`).
@@ -20,6 +21,7 @@ class AuthFormCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final fonoTheme = context.fonoTheme;
     final textTheme = theme.textTheme;
 
     return Center(
@@ -43,13 +45,20 @@ class AuthFormCard extends StatelessWidget {
                         width: 64,
                         height: 64,
                         decoration: BoxDecoration(
-                          color: colorScheme.primary.withValues(alpha: 0.12),
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              colorScheme.primary,
+                              fonoTheme.brandLight,
+                            ],
+                          ),
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Icon(
                           icon,
                           size: 32,
-                          color: colorScheme.primary,
+                          color: colorScheme.onPrimary,
                         ),
                       ),
                     ),
@@ -58,8 +67,9 @@ class AuthFormCard extends StatelessWidget {
                   Text(
                     title,
                     style: textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w800,
                       color: colorScheme.onSurface,
+                      letterSpacing: -0.3,
                     ),
                     textAlign: TextAlign.center,
                   ),
