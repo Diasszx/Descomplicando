@@ -3,6 +3,7 @@ import helmet from 'helmet';
 import { AppModule } from './app.module';
 import { StructuredLoggerService } from './common/logger/structured-logger.service';
 import { env } from './config/env';
+import { setupSwagger } from './openapi/openapi.config';
 
 async function bootstrap() {
   const logger = new StructuredLoggerService();
@@ -12,6 +13,7 @@ async function bootstrap() {
 
   app.enableShutdownHooks();
   app.use(helmet());
+  setupSwagger(app);
 
   const allowedOrigins = env.CORS_ORIGINS.split(',')
     .map((origin) => origin.trim())

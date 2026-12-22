@@ -12,6 +12,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
+import { ApiBearerAuth, ApiBody, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ZodValidationPipe } from 'nestjs-zod';
 import {
   SyncAuthRequestSchema,
@@ -35,7 +36,14 @@ import {
   FirebaseToken,
   type CurrentAuthUser,
 } from './decorators/current-user.decorator';
+import {
+  AuthSessionResponseDto,
+  MfaSetupResponseDto,
+  SyncAuthRequestDto,
+} from '../openapi/dto/api.dto';
 
+@ApiTags('auth')
+@ApiBearerAuth('bearer')
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
@@ -46,6 +54,9 @@ export class AuthController {
   @AllowUnlinkedSync()
   @AllowPendingSession()
   @Throttle({ default: { limit: 10, ttl: 60000 } })
+  @ApiOperation({ operationId: 'syncAuth', summary: 'Sincroniza usuário Firebase com o PostgreSQL' })
+  @ApiBody({ type: SyncAuthRequestDto })
+  @ApiOkResponse({ type: AuthSessionResponseDto })
   async sync(
     @FirebaseToken() firebaseToken: VerifiedFirebaseToken | undefined,
     @Body(new ZodValidationPipe(SyncAuthRequestSchema)) body: SyncAuthRequest,
@@ -63,6 +74,8 @@ export class AuthController {
   @Get('me')
   @UseGuards(FirebaseAuthGuard)
   @AllowPendingSession()
+  @ApiOperation({ operationId: 'getAuthMe', summary: 'Retorna sessão e perfil atual do usuário' })
+  @ApiOkResponse({ type: AuthSessionResponseDto })
   async me(@CurrentUser() user: CurrentAuthUser | undefined): Promise<AuthSessionResponse> {
     if (!user) {
       throw new UnauthorizedException({
@@ -79,6 +92,8 @@ export class AuthController {
   @UseGuards(FirebaseAuthGuard)
   @AllowPendingSession()
   @Throttle({ default: { limit: 10, ttl: 60000 } })
+  @ApiOperation({ operationId: 'confirmPasswordChanged', summary: 'Confirma troca de senha obrigatória' })
+  @ApiOkResponse({ type: AuthSessionResponseDto })
   async confirmPasswordChanged(
     @CurrentUser() user: CurrentAuthUser | undefined,
   ): Promise<AuthSessionResponse> {
@@ -97,6 +112,8 @@ export class AuthController {
   @UseGuards(FirebaseAuthGuard)
   @AllowPendingSession()
   @Throttle({ default: { limit: 10, ttl: 60000 } })
+  @ApiOperation({ operationId: 'setupMfa', summary: 'Inicia configuração de MFA TOTP' })
+  @ApiOkResponse({ type: MfaSetupResponseDto })
   async setupMfa(@CurrentUser() user: CurrentAuthUser | undefined): Promise<MfaSetupResponse> {
     if (!user) {
       throw new UnauthorizedException({
