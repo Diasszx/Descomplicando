@@ -1,1 +1,11 @@
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "Erro: gitleaks nao encontrado no PATH."
+  echo "Instale antes de commitar:"
+  echo "  Windows: winget install --id Gitleaks.Gitleaks -e"
+  echo "  macOS:   brew install gitleaks"
+  echo "  Linux:   https://github.com/gitleaks/gitleaks#installing"
+  exit 1
+fi
+
+pnpm secrets:staged
 pnpm lint
