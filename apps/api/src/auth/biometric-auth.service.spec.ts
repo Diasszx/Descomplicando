@@ -5,7 +5,6 @@ import {
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { BiometricAuthService } from './biometric-auth.service';
 import type { PrismaService } from '../prisma/prisma.service';
 import type { FirebaseAdminService } from './firebase-admin.service';
@@ -42,44 +41,44 @@ describe('BiometricAuthService', () => {
   let service: BiometricAuthService;
   let prismaMock: {
     userBiometricCredential: {
-      create: ReturnType<typeof vi.fn>;
-      findUnique: ReturnType<typeof vi.fn>;
-      findFirst: ReturnType<typeof vi.fn>;
-      update: ReturnType<typeof vi.fn>;
+      create: jest.Mock;
+      findUnique: jest.Mock;
+      findFirst: jest.Mock;
+      update: jest.Mock;
     };
     userBiometricChallenge: {
-      create: ReturnType<typeof vi.fn>;
-      findFirst: ReturnType<typeof vi.fn>;
-      updateMany: ReturnType<typeof vi.fn>;
+      create: jest.Mock;
+      findFirst: jest.Mock;
+      updateMany: jest.Mock;
     };
     user: {
-      update: ReturnType<typeof vi.fn>;
+      update: jest.Mock;
     };
-    $transaction: ReturnType<typeof vi.fn>;
+    $transaction: jest.Mock;
   };
-  let firebaseMock: { createCustomToken: ReturnType<typeof vi.fn> };
+  let firebaseMock: { createCustomToken: jest.Mock };
 
   beforeEach(() => {
     prismaMock = {
       userBiometricCredential: {
-        create: vi.fn(),
-        findUnique: vi.fn(),
-        findFirst: vi.fn(),
-        update: vi.fn().mockResolvedValue({}),
+        create: jest.fn(),
+        findUnique: jest.fn(),
+        findFirst: jest.fn(),
+        update: jest.fn().mockResolvedValue({}),
       },
       userBiometricChallenge: {
-        create: vi.fn(),
-        findFirst: vi.fn(),
-        updateMany: vi.fn().mockResolvedValue({ count: 1 }),
+        create: jest.fn(),
+        findFirst: jest.fn(),
+        updateMany: jest.fn().mockResolvedValue({ count: 1 }),
       },
       user: {
-        update: vi.fn().mockResolvedValue({}),
+        update: jest.fn().mockResolvedValue({}),
       },
-      $transaction: vi.fn().mockResolvedValue([]),
+      $transaction: jest.fn().mockResolvedValue([]),
     };
 
     firebaseMock = {
-      createCustomToken: vi.fn().mockResolvedValue('firebase-custom-token-valid-1234567890'),
+      createCustomToken: jest.fn().mockResolvedValue('firebase-custom-token-valid-1234567890'),
     };
 
     service = new BiometricAuthService(
