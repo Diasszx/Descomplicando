@@ -44,17 +44,17 @@ Este documento é a especificação canônica do **Design System** da **FonoGame
 | **Escuro (Textos & Banner)** | Azul Ardósia Escuro (`#2D3F54`) | `--foreground: 212 30% 25%` | `text-foreground`, `bg-surface-dark` | `colorScheme.onSurface` | Títulos internos, textos principais e banners sobre o degradê |
 | **Texto Secundário** | Ardósia Suave (`#5e7187`) | `--muted-foreground: 213 18% 45%` | `text-muted-foreground` | `colorScheme.onSurfaceVariant` | Subtítulos, metadados e rótulos auxiliares |
 | **Bordas & Inputs** | Mineral Frio (`#d5e0ec`) | `--border: 213 30% 87%` | `border-border` | `colorScheme.outline` | Bordas de cards, inputs e divisores |
-| **Topbar / Sidebar** | Branco Puro (`#ffffff`) | `--topbar-bg / --sidebar-bg: 0 0% 100%` | `bg-topbar`, `bg-sidebar` | `FonoColors.card` | Barras unificadas em alto contraste sobre o degradê |
-| **Topbar / Sidebar Texto** | Escuro (`#2D3F54`) | `--topbar-foreground / --sidebar-foreground: 212 30% 25%` | `text-topbar-foreground`, `text-sidebar-foreground` | `colorScheme.onSurface` | Texto e ícones sobre Topbar/Sidebar clara |
+| **Topbar / Sidebar** | Translúcida (`#2D3F54` / 28% + blur) | `--topbar-bg / --sidebar-bg` | `bg-shell-bar` | `FonoColors.card` | Barras translúcidas acompanhando o degradê |
+| **Topbar / Sidebar Texto** | Branco Puro (`#ffffff`) | `--topbar-foreground / --sidebar-foreground: 0 0% 100%` | `text-topbar-foreground`, `text-sidebar-foreground` | `colorScheme.onSurface` | Texto e ícones sobre Topbar/Sidebar translúcida |
 | **Status Fácil / Positivo** | Verde Clínico (`#1cb533`) | `--status-easy: 129 78% 40%` | `text-status-easy`, `border-status-easy` | `fonoExt.statusEasy` | Nível fácil, sucesso e borda 3D do botão `highlight` |
 | **Status Médio** | Âmbar (`#b27c34`) | `--status-medium: 38 55% 45%` | `text-status-medium` | `fonoExt.statusMedium` | Nível médio / atenção |
 | **Status Difícil / Erro** | Vermelho (`#ef4444`) | `--destructive: 0 84.2% 60.2%` | `bg-destructive`, `text-destructive` | `colorScheme.error` | Erros de validação e ações destrutivas |
 
 ### Arquitetura de Shell & Banner de Energia
 - **Fundo Global (`.bg-app-gradient`)**: Degradê contínuo **Escuro (`#2D3F54`) → Principal (`#004C94`) → Claro (`#3C93FA`)** com brilho sutil em Verde Destaque (`#45f55e`).
-- **Topbar (`AppTopbar` na Web / `AppBar` no Flutter)**: Barra superior em Branco Puro (`#ffffff`) com texto `#2D3F54`, sombra suave e filete inferior em degradê.
+- **Topbar (`AppTopbar` na Web / `AppBar` no Flutter)**: Barra superior translúcida (`bg-shell-bar`) acompanhando o degradê global `.bg-app-gradient`, com texto claro, blur suave e filete inferior em degradê.
 - **Sidebar (Web) / NavigationBar (Mobile)**:
-  - Web: Sidebar em Branco Puro (`#ffffff`) unificada com a Topbar, pílula ativa em Azul Principal (`#004C94`) e barra vertical em Verde Destaque (`#45f55e`).
+  - Web: Sidebar translúcida (`bg-shell-bar`) acompanhando o degradê, item ativo com véu claro/anel sutil e barra vertical em Verde Destaque (`#45f55e`).
   - Mobile: `NavigationBar` clara (`#ffffff`) com borda superior `#d5e0ec`, indicador ativo suave em Azul Claro (`#e6f1fe`) e ícone/rótulo selecionado em Azul Principal (`#004C94`).
 - **Banner de Energia (Hero)**: Container `rounded-3xl` (`24px`) em Escuro (`#2D3F54`) com borda luminosa `brand-light`, halos sutis e CTA tátil em Verde Destaque (`#45f55e`), criando alto contraste sobre o degradê azul.
 

@@ -142,21 +142,21 @@ export const lightPalette: ColorPalette = {
   },
 
   topbar: {
-    bg: '#ffffff',
-    foreground: '#2d3f54',
-    muted: '#5e7187',
-    border: '#d5e0ec',
+    bg: '#2d3f54',
+    foreground: '#f7f9fc',
+    muted: '#b3c1d1',
+    border: '#3a4f69',
   },
 
   sidebar: {
-    bg: '#ffffff',
-    foreground: '#2d3f54',
-    muted: '#5e7187',
-    border: '#d5e0ec',
+    bg: '#2d3f54',
+    foreground: '#f7f9fc',
+    muted: '#b3c1d1',
+    border: '#3a4f69',
     activeBg: '#004c94',
     activeForeground: '#ffffff',
-    cardBg: '#edf3fa',
-    cardBorder: '#d5e0ec',
+    cardBg: '#233243',
+    cardBorder: '#405672',
   },
 
   game: {
