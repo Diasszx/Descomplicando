@@ -20,7 +20,7 @@ export const RegisterBiometricCredentialRequestSchema = z.object({
   publicKeySpki: z
     .string()
     .trim()
-    .min(64, 'Chave pública biométrica inválida.')
+    .min(44, 'Chave pública biométrica inválida.')
     .max(512, 'Chave pública biométrica excede o tamanho permitido.')
     .regex(BASE64_REGEX, 'Chave pública biométrica deve estar em formato Base64 válido.'),
   deviceLabel: z

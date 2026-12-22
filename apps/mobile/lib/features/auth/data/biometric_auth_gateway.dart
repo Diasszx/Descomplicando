@@ -17,7 +17,7 @@ class BiometricKeyPairData {
   final String privateKeyBase64;
 }
 
-/// Abstração testável sobre `local_auth` + criptografia ECDSA P-256 (`cryptography`).
+/// Abstração testável sobre `local_auth` + criptografia assimétrica Ed25519 (`cryptography`).
 abstract interface class BiometricAuthGateway {
   Future<bool> isBiometricAvailable();
   Future<bool> authenticate({required String localizedReason});
@@ -35,13 +35,11 @@ class DefaultBiometricAuthGateway implements BiometricAuthGateway {
       : _localAuth = localAuth ?? LocalAuthentication();
 
   final LocalAuthentication _localAuth;
-  final Ecdsa _ecdsa = Ecdsa.p256(Sha256());
+  final Ed25519 _ed25519 = Ed25519();
 
-  /// Cabeçalho SPKI DER padrão (RFC 5480) para chave pública EC prime256v1 (P-256) descomprimida.
-  static const List<int> _p256SpkiPrefix = <int>[
-    0x30, 0x59, 0x30, 0x13, 0x06, 0x07, 0x2a, 0x86, 0x48, 0xce, 0x3d, 0x02,
-    0x01, 0x06, 0x08, 0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x01, 0x07, 0x03,
-    0x42, 0x00,
+  /// Cabeçalho SPKI DER padrão (RFC 8410) para chave pública Ed25519 (12 bytes + 32 bytes = 44 bytes).
+  static const List<int> _ed25519SpkiPrefix = <int>[
+    0x30, 0x2a, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x03, 0x21, 0x00,
   ];
 
   @override
@@ -76,26 +74,18 @@ class DefaultBiometricAuthGateway implements BiometricAuthGateway {
 
   @override
   Future<BiometricKeyPairData> generateKeyPair() async {
-    final keyPair = await _ecdsa.newKeyPair();
+    final keyPair = await _ed25519.newKeyPair();
     final extracted = await keyPair.extract();
-    final publicKey = extracted.publicKey;
+    final publicKey = await keyPair.extractPublicKey();
 
     final spkiBytes = <int>[
-      ..._p256SpkiPrefix,
-      0x04, // ponto não-comprimido (0x04 || X || Y)
-      ..._padTo32Bytes(publicKey.x),
-      ..._padTo32Bytes(publicKey.y),
+      ..._ed25519SpkiPrefix,
+      ...publicKey.bytes,
     ];
-
-    final privatePayload = jsonEncode(<String, String>{
-      'd': base64Encode(extracted.d),
-      'x': base64Encode(publicKey.x),
-      'y': base64Encode(publicKey.y),
-    });
 
     return BiometricKeyPairData(
       publicKeySpkiBase64: base64Encode(spkiBytes),
-      privateKeyBase64: base64Encode(utf8.encode(privatePayload)),
+      privateKeyBase64: base64Encode(extracted.bytes),
     );
   }
 
@@ -104,19 +94,11 @@ class DefaultBiometricAuthGateway implements BiometricAuthGateway {
     required String challenge,
     required String privateKeyBase64,
   }) async {
-    final decodedMap =
-        jsonDecode(utf8.decode(base64Decode(privateKeyBase64)))
-            as Map<String, Object?>;
-    final keyPairData = EcKeyPairData(
-      d: base64Decode(decodedMap['d']! as String),
-      x: base64Decode(decodedMap['x']! as String),
-      y: base64Decode(decodedMap['y']! as String),
-      type: KeyPairType.p256,
-    );
-
-    final signature = await _ecdsa.sign(
+    final seedBytes = base64Decode(privateKeyBase64);
+    final keyPair = await _ed25519.newKeyPairFromSeed(seedBytes);
+    final signature = await _ed25519.sign(
       utf8.encode(challenge),
-      keyPair: keyPairData,
+      keyPair: keyPair,
     );
     return base64Encode(signature.bytes);
   }
@@ -135,16 +117,6 @@ class DefaultBiometricAuthGateway implements BiometricAuthGateway {
       return 'Dispositivo iOS';
     }
     return 'Dispositivo Android';
-  }
-
-  List<int> _padTo32Bytes(List<int> raw) {
-    if (raw.length == 32) {
-      return raw;
-    }
-    if (raw.length > 32) {
-      return raw.sublist(raw.length - 32);
-    }
-    return <int>[...List<int>.filled(32 - raw.length, 0), ...raw];
   }
 }
 

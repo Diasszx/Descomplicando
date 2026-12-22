@@ -44,18 +44,19 @@ export class BiometricAuthService {
         format: 'der',
         type: 'spki',
       });
-      if (
-        keyObject.asymmetricKeyType !== 'ec' ||
-        keyObject.asymmetricKeyDetails?.namedCurve !== 'prime256v1'
-      ) {
-        throw new Error('Unsupported curve');
+      const isEd25519 = keyObject.asymmetricKeyType === 'ed25519';
+      const isEcdsaP256 =
+        keyObject.asymmetricKeyType === 'ec' &&
+        keyObject.asymmetricKeyDetails?.namedCurve === 'prime256v1';
+      if (!isEd25519 && !isEcdsaP256) {
+        throw new Error('Unsupported key type');
       }
       return keyObject;
     } catch {
       throw new BadRequestException({
         statusCode: 400,
         code: 'INVALID_BIOMETRIC_PUBLIC_KEY',
-        message: 'Chave pública biométrica inválida. Utilize ECDSA P-256 em formato SPKI.',
+        message: 'Chave pública biométrica inválida. Utilize Ed25519 ou ECDSA P-256 em formato SPKI.',
       });
     }
   }
@@ -219,13 +220,20 @@ export class BiometricAuthService {
     const challengeBuffer = Buffer.from(challengeRecord.challenge, 'utf8');
 
     const isValid =
-      verify(
-        'sha256',
-        challengeBuffer,
-        { key: publicKey, dsaEncoding: 'ieee-p1363' },
-        signatureBuffer,
-      ) ||
-      verify('sha256', challengeBuffer, { key: publicKey, dsaEncoding: 'der' }, signatureBuffer);
+      publicKey.asymmetricKeyType === 'ed25519'
+        ? verify(null, challengeBuffer, publicKey, signatureBuffer)
+        : verify(
+            'sha256',
+            challengeBuffer,
+            { key: publicKey, dsaEncoding: 'ieee-p1363' },
+            signatureBuffer,
+          ) ||
+          verify(
+            'sha256',
+            challengeBuffer,
+            { key: publicKey, dsaEncoding: 'der' },
+            signatureBuffer,
+          );
 
     if (!isValid) {
       this.logger.warn(

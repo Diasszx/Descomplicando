@@ -197,6 +197,50 @@ describe('BiometricAuthService', () => {
     ).rejects.toBeInstanceOf(UnauthorizedException);
   });
 
+  it('valida assinatura Ed25519 real e emite Firebase Custom Token', async () => {
+    const { publicKey, privateKey } = generateKeyPairSync('ed25519');
+    const publicKeySpki = publicKey
+      .export({ type: 'spki', format: 'der' })
+      .toString('base64');
+    const challenge = 'ed25519-random-challenge-nonce-test';
+    const signature = sign(null, Buffer.from(challenge, 'utf8'), privateKey).toString('base64');
+
+    prismaMock.userBiometricChallenge.findFirst.mockResolvedValue({
+      id: '33333333-3333-4333-8333-333333333334',
+      credentialId: '22222222-2222-4222-8222-222222222222',
+      challenge,
+      expiresAt: new Date(Date.now() + 60_000),
+      usedAt: null,
+      credential: {
+        id: '22222222-2222-4222-8222-222222222222',
+        publicKeySpki,
+        status: 'ACTIVE',
+        revokedAt: null,
+        user: {
+          id: PACIENTE_ACTOR.id,
+          firebaseUid: PACIENTE_ACTOR.firebaseUid,
+          name: PACIENTE_ACTOR.name,
+          email: PACIENTE_ACTOR.email,
+          emailVerified: true,
+          role: 'PACIENTE',
+          status: 'ACTIVE',
+          mustChangePassword: false,
+          mfaEnabled: false,
+          deletedAt: null,
+          lastLoginAt: null,
+        },
+      },
+    });
+
+    const response = await service.verifyChallenge({
+      credentialId: '22222222-2222-4222-8222-222222222222',
+      challengeId: '33333333-3333-4333-8333-333333333334',
+      signature,
+    });
+
+    expect(response.customToken).toBe('firebase-custom-token-valid-1234567890');
+  });
+
   it('impede IDOR ao revogar credencial de outro usuário (404)', async () => {
     prismaMock.userBiometricCredential.findFirst.mockResolvedValue(null);
 
