@@ -140,7 +140,7 @@ export const AppTopbar: React.FC<AppTopbarProps> = ({
 
   return (
     <>
-      <header className="sticky top-0 z-40 w-full bg-topbar text-topbar-foreground border-b border-topbar-border shadow-md">
+      <header className="sticky top-0 z-40 w-full bg-shell-bar text-topbar-foreground border-b border-topbar-foreground/15 shadow-sm">
         <div className="flex h-16 items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           {/* ESQUERDA: Menu mobile + Logo e nome do projeto */}
           <div className="flex items-center gap-3 min-w-0">
@@ -149,7 +149,7 @@ export const AppTopbar: React.FC<AppTopbarProps> = ({
                 type="button"
                 onClick={onOpenMobileMenu}
                 aria-label="Abrir menu de navegação"
-                className="inline-flex md:hidden h-9 w-9 items-center justify-center rounded-xl border border-border bg-secondary/70 text-topbar-foreground hover:bg-secondary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex md:hidden h-9 w-9 items-center justify-center rounded-xl border border-topbar-foreground/20 bg-topbar-foreground/10 text-topbar-foreground hover:bg-topbar-foreground/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <Menu className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -160,10 +160,10 @@ export const AppTopbar: React.FC<AppTopbarProps> = ({
               className="flex items-center gap-3 rounded-xl py-1 pr-2 min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {/* Logo vetorial exclusiva FonoGames (bolha de fala + ondas sonoras) */}
-              <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground border border-primary/20 shadow-xs">
+              <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-topbar-foreground/15 text-topbar-foreground border border-topbar-foreground/25 shadow-xs">
                 <svg
                   viewBox="0 0 28 28"
-                  className="h-6 w-6 text-primary-foreground"
+                  className="h-6 w-6 text-topbar-foreground"
                   fill="none"
                   aria-hidden="true"
                 >
@@ -181,7 +181,7 @@ export const AppTopbar: React.FC<AppTopbarProps> = ({
                   />
                 </svg>
                 <span
-                  className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-highlight ring-2 ring-topbar"
+                  className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-highlight ring-2 ring-surface-dark/70"
                   aria-hidden="true"
                 />
               </div>
@@ -202,17 +202,17 @@ export const AppTopbar: React.FC<AppTopbarProps> = ({
             <div
               role="status"
               aria-live="polite"
-              className="hidden sm:inline-flex items-center gap-2 rounded-full border border-highlight/60 bg-highlight-subtle px-3 py-1 text-xs text-foreground min-w-0"
+              className="hidden sm:inline-flex items-center gap-2 rounded-full border border-highlight/50 bg-surface-dark/40 px-3 py-1 text-xs text-topbar-foreground min-w-0"
             >
               <span className="h-2 w-2 shrink-0 rounded-full bg-highlight" aria-hidden="true" />
-              <span className="hidden md:inline text-muted-foreground">Paciente:</span>
+              <span className="hidden md:inline text-topbar-muted">Paciente:</span>
               <span className="max-w-[160px] truncate font-semibold">{selectedPatient.name}</span>
               <button
                 type="button"
                 onClick={() => clinicalContext?.clearPatient()}
                 aria-label="Desmarcar paciente selecionado"
                 title="Desmarcar paciente"
-                className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-foreground/70 hover:bg-highlight/30 hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-topbar-muted hover:bg-topbar-foreground/20 hover:text-topbar-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <X className="h-3 w-3" aria-hidden="true" />
               </button>
@@ -229,8 +229,8 @@ export const AppTopbar: React.FC<AppTopbarProps> = ({
                 )}
               >
                 {isSearchOpen ? (
-                  <div className="flex h-9 w-full items-center gap-2 rounded-xl border border-brand-light/60 bg-background px-2.5 focus-within:ring-2 focus-within:ring-ring transition-all">
-                    <Search className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                  <div className="flex h-9 w-full items-center gap-2 rounded-xl border border-brand-light/60 bg-surface-dark/45 px-2.5 focus-within:ring-2 focus-within:ring-ring transition-all">
+                    <Search className="h-4 w-4 shrink-0 text-brand-light" aria-hidden="true" />
                     <input
                       ref={searchInputRef}
                       type="search"
@@ -244,7 +244,7 @@ export const AppTopbar: React.FC<AppTopbarProps> = ({
                       }}
                       placeholder={searchPlaceholder}
                       aria-label="Pesquisar"
-                      className="w-full min-w-0 bg-transparent text-xs text-foreground placeholder:text-muted-foreground focus:outline-none"
+                      className="w-full min-w-0 bg-transparent text-xs text-topbar-foreground placeholder:text-topbar-muted focus:outline-none"
                     />
                     <button
                       type="button"
@@ -253,7 +253,7 @@ export const AppTopbar: React.FC<AppTopbarProps> = ({
                         setIsSearchOpen(false);
                       }}
                       aria-label="Fechar pesquisa"
-                      className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-topbar-muted hover:bg-topbar-foreground/15 hover:text-topbar-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <X className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
@@ -264,7 +264,7 @@ export const AppTopbar: React.FC<AppTopbarProps> = ({
                     onClick={() => setIsSearchOpen(true)}
                     aria-label="Abrir pesquisa"
                     aria-expanded={false}
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-secondary/70 text-topbar-foreground hover:bg-secondary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-topbar-foreground/20 bg-topbar-foreground/10 text-topbar-foreground hover:bg-topbar-foreground/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <Search className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -281,9 +281,9 @@ export const AppTopbar: React.FC<AppTopbarProps> = ({
                 aria-haspopup="menu"
                 aria-expanded={isMenuOpen}
                 aria-label="Menu do perfil do usuário"
-                className="flex items-center gap-2.5 rounded-full py-1 pl-1 pr-2.5 bg-secondary/70 hover:bg-secondary border border-border transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex items-center gap-2.5 rounded-full py-1 pl-1 pr-2.5 bg-topbar-foreground/10 hover:bg-topbar-foreground/20 border border-topbar-foreground/20 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground text-xs font-extrabold ring-2 ring-primary/30">
+                <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-light text-brand-light-foreground text-xs font-extrabold ring-2 ring-brand-light/70">
                   <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full">
                     {photoUrl ? (
                       <img
@@ -296,7 +296,7 @@ export const AppTopbar: React.FC<AppTopbarProps> = ({
                     )}
                   </span>
                   <span
-                    className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-highlight ring-2 ring-topbar"
+                    className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-highlight ring-2 ring-surface-dark/70"
                     aria-hidden="true"
                   />
                 </span>

@@ -187,8 +187,8 @@ export const DashboardView: React.FC = () => {
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
           collapsed ? 'justify-center p-3' : 'gap-3 px-3.5 py-2.5',
           isSelected
-            ? 'bg-sidebar-active text-sidebar-active-foreground shadow-sm font-semibold'
-            : 'text-sidebar-foreground/80 hover:bg-secondary hover:text-primary',
+            ? 'bg-sidebar-foreground/15 text-sidebar-foreground shadow-xs ring-1 ring-sidebar-foreground/25 font-semibold'
+            : 'text-sidebar-foreground/80 hover:bg-sidebar-foreground/10 hover:text-sidebar-foreground',
         );
 
         const activeIndicator = isSelected && (
@@ -245,7 +245,7 @@ export const DashboardView: React.FC = () => {
     !collapsed ? (
       <div className="space-y-3 animate-in fade-in duration-200">
         {user && !user.mfaEnabled && (
-          <div className="rounded-2xl bg-sidebar-card border border-sidebar-card-border p-4 space-y-2.5 shadow-xs">
+          <div className="rounded-2xl bg-sidebar-foreground/10 border border-sidebar-foreground/20 p-4 space-y-2.5 shadow-xs">
             <div className="flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-brand-light" aria-hidden="true" />
               <h4 className="font-bold text-xs text-sidebar-foreground">Proteção extra</h4>
@@ -506,7 +506,7 @@ export const DashboardView: React.FC = () => {
           <button
             type="button"
             onClick={() => toast.info('Nenhuma notificação pendente.')}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-secondary/70 text-topbar-foreground hover:bg-secondary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-topbar-foreground/20 bg-topbar-foreground/10 text-topbar-foreground hover:bg-topbar-foreground/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             aria-label="Notificações"
           >
             <Bell className="w-4 h-4" aria-hidden="true" />
@@ -520,7 +520,7 @@ export const DashboardView: React.FC = () => {
           onClick={() => setIsMobileMenuOpen(false)}
         >
           <aside
-            className="w-72 max-w-[85vw] bg-sidebar text-sidebar-foreground border-r border-sidebar-border flex flex-col justify-between p-5 shadow-2xl"
+            className="w-72 max-w-[85vw] bg-surface-dark/95 backdrop-blur-lg text-sidebar-foreground border-r border-sidebar-foreground/15 flex flex-col justify-between p-5 shadow-2xl"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="space-y-5">
@@ -532,7 +532,7 @@ export const DashboardView: React.FC = () => {
                   type="button"
                   onClick={() => setIsMobileMenuOpen(false)}
                   aria-label="Fechar menu de navegação"
-                  className="p-1.5 rounded-lg border border-sidebar-card-border bg-sidebar-card text-sidebar-foreground/80 hover:text-sidebar-foreground transition-colors"
+                  className="p-1.5 rounded-lg border border-sidebar-foreground/20 bg-sidebar-foreground/10 text-sidebar-foreground/80 hover:text-sidebar-foreground transition-colors"
                 >
                   <X className="w-4 h-4" aria-hidden="true" />
                 </button>
@@ -547,7 +547,7 @@ export const DashboardView: React.FC = () => {
       <div className="flex flex-1 min-h-0">
         <aside
           className={cn(
-            'bg-sidebar text-sidebar-foreground border-r border-sidebar-border shadow-sm flex-col justify-between shrink-0 hidden md:flex transition-all duration-300 ease-in-out',
+            'bg-shell-bar text-sidebar-foreground border-r border-sidebar-foreground/15 flex-col justify-between shrink-0 hidden md:flex transition-all duration-300 ease-in-out',
             isSidebarCollapsed ? 'w-20 p-3' : 'w-64 p-5',
           )}
         >
@@ -568,7 +568,7 @@ export const DashboardView: React.FC = () => {
                 onClick={toggleSidebarCollapsed}
                 aria-label={isSidebarCollapsed ? 'Expandir barra lateral' : 'Recolher barra lateral'}
                 title={isSidebarCollapsed ? 'Expandir barra lateral' : 'Recolher barra lateral'}
-                className="p-1.5 rounded-lg border border-sidebar-card-border bg-sidebar-card text-sidebar-foreground/80 hover:text-sidebar-foreground hover:bg-sidebar-card/80 transition-colors shrink-0 shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="p-1.5 rounded-lg border border-sidebar-foreground/20 bg-sidebar-foreground/10 text-sidebar-foreground/80 hover:text-sidebar-foreground hover:bg-sidebar-foreground/20 transition-colors shrink-0 shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {isSidebarCollapsed ? (
                   <ChevronRight className="w-4 h-4" />
