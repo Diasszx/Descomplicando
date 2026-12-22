@@ -213,7 +213,7 @@ export const GamesFeaturedBanner: React.FC<GamesFeaturedBannerProps> = ({
     <section
       aria-roledescription="carousel"
       aria-label="Jogos em destaque"
-      className="relative overflow-hidden rounded-3xl bg-surface-dark text-surface-dark-foreground shadow-xl border border-brand-light/30"
+      className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-surface-dark via-primary to-brand-light text-primary-foreground shadow-md border border-border/30"
     >
       {/* Brilhos decorativos sutis */}
       <div
@@ -221,7 +221,7 @@ export const GamesFeaturedBanner: React.FC<GamesFeaturedBannerProps> = ({
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute bottom-0 left-1/4 h-44 w-44 rounded-full bg-primary/40 blur-2xl"
+        className="pointer-events-none absolute bottom-0 left-1/4 h-44 w-44 rounded-full bg-brand-light/25 blur-2xl"
         aria-hidden="true"
       />
 
@@ -247,11 +247,11 @@ export const GamesFeaturedBanner: React.FC<GamesFeaturedBannerProps> = ({
         <div className="lg:col-span-7 flex flex-col justify-between gap-4 min-w-0">
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-dark-foreground/10 border border-surface-dark-foreground/20 px-3 py-1 text-xs font-semibold text-surface-dark-foreground">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-topbar-foreground/15 border border-topbar-foreground/20 px-3 py-1 text-xs font-semibold text-primary-foreground">
                 <Sparkles className="h-3.5 w-3.5 text-highlight" aria-hidden="true" />
                 Jogos em Destaque
               </span>
-              <span className="text-xs font-bold text-surface-dark-foreground/80 tabular-nums">
+              <span className="text-xs font-bold text-primary-foreground/80 tabular-nums">
                 {safeIndex + 1} / {slides.length}
               </span>
             </div>
@@ -260,13 +260,13 @@ export const GamesFeaturedBanner: React.FC<GamesFeaturedBannerProps> = ({
               <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
                 {currentSlide.name}
               </h2>
-              <p className="text-sm text-surface-dark-foreground/80 leading-relaxed max-w-2xl">
+              <p className="text-sm text-primary-foreground/85 leading-relaxed max-w-2xl">
                 {currentSlide.description}
               </p>
             </div>
 
             <div className="space-y-2 pt-1">
-              <span className="block text-[11px] font-bold uppercase tracking-wider text-surface-dark-foreground/70">
+              <span className="block text-[11px] font-bold uppercase tracking-wider text-topbar-muted">
                 Habilidades trabalhadas
               </span>
               <div className="flex flex-wrap gap-2">
@@ -283,7 +283,7 @@ export const GamesFeaturedBanner: React.FC<GamesFeaturedBannerProps> = ({
           </div>
 
           {/* Ação + Controles do Carrossel */}
-          <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-surface-dark-foreground/15">
+          <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-topbar-foreground/15">
             <div>
               {currentSlide.isPlayable && currentSlide.slug && onPlayGame ? (
                 <button
@@ -295,7 +295,7 @@ export const GamesFeaturedBanner: React.FC<GamesFeaturedBannerProps> = ({
                   <span>Jogar agora</span>
                 </button>
               ) : (
-                <span className="inline-flex items-center rounded-full bg-surface-dark-foreground/10 border border-surface-dark-foreground/20 px-3 py-1.5 text-xs font-semibold text-surface-dark-foreground/90">
+                <span className="inline-flex items-center rounded-full bg-topbar-foreground/15 border border-topbar-foreground/20 px-3 py-1.5 text-xs font-semibold text-primary-foreground/90">
                   Prévia do catálogo
                 </span>
               )}
@@ -319,7 +319,7 @@ export const GamesFeaturedBanner: React.FC<GamesFeaturedBannerProps> = ({
                           'h-2 rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                           isActive
                             ? 'w-7 bg-highlight'
-                            : 'w-2 bg-surface-dark-foreground/30 hover:bg-surface-dark-foreground/60',
+                            : 'w-2 bg-topbar-foreground/30 hover:bg-topbar-foreground/60',
                         )}
                       />
                     );
@@ -332,7 +332,7 @@ export const GamesFeaturedBanner: React.FC<GamesFeaturedBannerProps> = ({
                     type="button"
                     onClick={handlePrev}
                     aria-label="Jogo anterior"
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-surface-dark-foreground/20 bg-surface-dark-foreground/10 text-surface-dark-foreground hover:bg-surface-dark-foreground/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-topbar-foreground/20 bg-topbar-foreground/10 text-primary-foreground hover:bg-topbar-foreground/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -340,7 +340,7 @@ export const GamesFeaturedBanner: React.FC<GamesFeaturedBannerProps> = ({
                     type="button"
                     onClick={handleNext}
                     aria-label="Próximo jogo"
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-surface-dark-foreground/20 bg-surface-dark-foreground/10 text-surface-dark-foreground hover:bg-surface-dark-foreground/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-topbar-foreground/20 bg-topbar-foreground/10 text-primary-foreground hover:bg-topbar-foreground/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <ChevronRight className="h-4 w-4" aria-hidden="true" />
                   </button>
