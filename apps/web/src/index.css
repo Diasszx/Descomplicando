@@ -10,12 +10,12 @@
     --foreground: 212 30% 25%;
     /* Escuro oficial (#2d3f54) */
 
-    /* Canvas Global em Degradê da Marca (Escuro → Principal → Claro) */
-    --canvas-from: 212 30% 25%;
-    --canvas-via: 209 100% 29%;
-    --canvas-to: 213 95% 58%;
+    /* Canvas Global em Degradê da Cor Clara (#3C93FA) */
+    --canvas-from: 213 95% 52%;
+    --canvas-via: 213 95% 61%;
+    --canvas-to: 213 95% 74%;
     --canvas-foreground: 0 0% 100%;
-    --canvas-muted: 213 75% 90%;
+    --canvas-muted: 213 75% 94%;
 
     /* Superfícies & Painéis */
     --card: 0 0% 100%;
@@ -266,7 +266,7 @@
     background-color: hsl(var(--canvas-via));
     background-image:
       radial-gradient(circle at 90% 10%, hsl(var(--highlight) / 0.16) 0%, transparent 40%),
-      radial-gradient(circle at 10% 90%, hsl(var(--brand-light) / 0.28) 0%, transparent 46%),
+      radial-gradient(circle at 10% 90%, hsl(var(--primary) / 0.18) 0%, transparent 46%),
       linear-gradient(
         135deg,
         hsl(var(--canvas-from)) 0%,
@@ -277,7 +277,7 @@
   }
 
   .bg-shell-bar {
-    background-color: hsl(var(--surface-dark) / 0.28);
+    background-color: hsl(var(--surface-dark) / 0.30);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
   }
