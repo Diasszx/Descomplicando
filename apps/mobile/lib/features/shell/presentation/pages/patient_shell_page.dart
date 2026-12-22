@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../auth/application/auth_controller.dart';
 import '../../../auth/domain/auth_state.dart';
+import '../../../auth/presentation/widgets/biometric_opt_in_dialog.dart';
 import '../tabs/games_tab.dart';
 import '../tabs/profile_tab.dart';
 import '../tabs/progress_tab.dart';
@@ -18,6 +19,37 @@ class PatientShellPage extends ConsumerStatefulWidget {
 
 class _PatientShellPageState extends ConsumerState<PatientShellPage> {
   int _selectedIndex = 0;
+  bool _biometricDialogOpen = false;
+
+  Future<void> _promptBiometricOptIn() async {
+    if (_biometricDialogOpen || !mounted) {
+      return;
+    }
+    _biometricDialogOpen = true;
+    try {
+      final accepted = await showBiometricOptInDialog(context);
+      if (!mounted) return;
+      if (accepted) {
+        final error = await ref
+            .read(authControllerProvider.notifier)
+            .enableBiometricLogin();
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              error ?? 'Acesso rápido com digital ativado neste aparelho!',
+            ),
+          ),
+        );
+      } else {
+        await ref
+            .read(authControllerProvider.notifier)
+            .dismissBiometricPrompt();
+      }
+    } finally {
+      _biometricDialogOpen = false;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -26,6 +58,14 @@ class _PatientShellPageState extends ConsumerState<PatientShellPage> {
       return const Scaffold(
         body: Center(child: CircularProgressIndicator()),
       );
+    }
+
+    if (authState.pendingBiometricPrompt && !_biometricDialogOpen) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _promptBiometricOptIn();
+        }
+      });
     }
 
     final user = authState.session.user;

@@ -11,14 +11,29 @@ import 'package:retrofit/retrofit.dart'
         CancelRequest,
         POST,
         GET,
+        DELETE,
         ParseErrorLogger,
         Body,
         Headers,
         Path;
 
 import 'models/auth_session_response_dto.dart' show AuthSessionResponseDto;
+import 'models/biometric_credential_response_dto.dart'
+    show BiometricCredentialResponseDto;
+import 'models/create_biometric_challenge_request_dto.dart'
+    show CreateBiometricChallengeRequestDto;
+import 'models/create_biometric_challenge_response_dto.dart'
+    show CreateBiometricChallengeResponseDto;
 import 'models/mfa_setup_response_dto.dart' show MfaSetupResponseDto;
+import 'models/register_biometric_credential_request_dto.dart'
+    show RegisterBiometricCredentialRequestDto;
+import 'models/revoke_biometric_credential_response_dto.dart'
+    show RevokeBiometricCredentialResponseDto;
 import 'models/sync_auth_request_dto.dart' show SyncAuthRequestDto;
+import 'models/verify_biometric_challenge_request_dto.dart'
+    show VerifyBiometricChallengeRequestDto;
+import 'models/verify_biometric_challenge_response_dto.dart'
+    show VerifyBiometricChallengeResponseDto;
 
 part 'auth_client.g.dart';
 
@@ -399,6 +414,254 @@ abstract class AuthClient {
     Options? options,
     @Path('userId') required String userId,
   });
+  Future<BiometricCredentialResponseDto>
+  _registerBiometricCredentialWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Token ID JWT emitido pelo Firebase Authentication",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required RegisterBiometricCredentialRequestDto body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+    );
+    final response = await _transport.request<dynamic>(
+      "/auth/biometric/register",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return BiometricCredentialResponseDto.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  /// Registra chave pública ECDSA P-256 para acesso biométrico no dispositivo
+  @POST('/auth/biometric/register')
+  @Headers({'Content-Type': 'application/json'})
+  Future<BiometricCredentialResponseDto> registerBiometricCredential({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Token ID JWT emitido pelo Firebase Authentication",
+        },
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Body() required RegisterBiometricCredentialRequestDto body,
+  });
+  Future<CreateBiometricChallengeResponseDto>
+  _createBiometricChallengeWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Token ID JWT emitido pelo Firebase Authentication",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required CreateBiometricChallengeRequestDto body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+    );
+    final response = await _transport.request<dynamic>(
+      "/auth/biometric/challenge",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return CreateBiometricChallengeResponseDto.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  /// Gera desafio criptográfico efêmero para autenticação biométrica
+  @POST('/auth/biometric/challenge')
+  @Headers({'Content-Type': 'application/json'})
+  Future<CreateBiometricChallengeResponseDto> createBiometricChallenge({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Token ID JWT emitido pelo Firebase Authentication",
+        },
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Body() required CreateBiometricChallengeRequestDto body,
+  });
+  Future<VerifyBiometricChallengeResponseDto>
+  _verifyBiometricChallengeWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Token ID JWT emitido pelo Firebase Authentication",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required VerifyBiometricChallengeRequestDto body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+    );
+    final response = await _transport.request<dynamic>(
+      "/auth/biometric/verify",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return VerifyBiometricChallengeResponseDto.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  /// Verifica assinatura ECDSA P-256 do desafio biométrico e emite Firebase Custom Token
+  @POST('/auth/biometric/verify')
+  @Headers({'Content-Type': 'application/json'})
+  Future<VerifyBiometricChallengeResponseDto> verifyBiometricChallenge({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Token ID JWT emitido pelo Firebase Authentication",
+        },
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Body() required VerifyBiometricChallengeRequestDto body,
+  });
+  Future<RevokeBiometricCredentialResponseDto>
+  _revokeBiometricCredentialWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Token ID JWT emitido pelo Firebase Authentication",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String credentialId,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "DELETE",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+    );
+    final response = await _transport.request<dynamic>(
+      "/auth/biometric/credentials/" + credentialId.toString(),
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return RevokeBiometricCredentialResponseDto.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  /// Revoga uma credencial biométrica do usuário autenticado
+  @DELETE('/auth/biometric/credentials/{credentialId}')
+  Future<RevokeBiometricCredentialResponseDto> revokeBiometricCredential({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Token ID JWT emitido pelo Firebase Authentication",
+        },
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Path('credentialId') required String credentialId,
+  });
 }
 
 class _AuthClientWithOptions extends _AuthClient {
@@ -624,6 +887,142 @@ class _AuthClientWithOptions extends _AuthClient {
             cancelToken: cancelToken,
             options: options,
             userId: userId,
+          );
+  }
+
+  @override
+  Future<BiometricCredentialResponseDto> registerBiometricCredential({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Token ID JWT emitido pelo Firebase Authentication",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required RegisterBiometricCredentialRequestDto body,
+  }) {
+    return options == null
+        ? super.registerBiometricCredential(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            body: body,
+          )
+        : _registerBiometricCredentialWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            body: body,
+          );
+  }
+
+  @override
+  Future<CreateBiometricChallengeResponseDto> createBiometricChallenge({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Token ID JWT emitido pelo Firebase Authentication",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required CreateBiometricChallengeRequestDto body,
+  }) {
+    return options == null
+        ? super.createBiometricChallenge(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            body: body,
+          )
+        : _createBiometricChallengeWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            body: body,
+          );
+  }
+
+  @override
+  Future<VerifyBiometricChallengeResponseDto> verifyBiometricChallenge({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Token ID JWT emitido pelo Firebase Authentication",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required VerifyBiometricChallengeRequestDto body,
+  }) {
+    return options == null
+        ? super.verifyBiometricChallenge(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            body: body,
+          )
+        : _verifyBiometricChallengeWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            body: body,
+          );
+  }
+
+  @override
+  Future<RevokeBiometricCredentialResponseDto> revokeBiometricCredential({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Token ID JWT emitido pelo Firebase Authentication",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String credentialId,
+  }) {
+    return options == null
+        ? super.revokeBiometricCredential(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            credentialId: credentialId,
+          )
+        : _revokeBiometricCredentialWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            credentialId: credentialId,
           );
   }
 }

@@ -1,6 +1,9 @@
 import { createZodDto } from 'nestjs-zod';
 import {
   AuthSessionResponseSchema,
+  BiometricCredentialResponseSchema,
+  CreateBiometricChallengeRequestSchema,
+  CreateBiometricChallengeResponseSchema,
   CreatePatientRequestSchema,
   CreatePatientResponseSchema,
   FinishGameSessionRequestSchema,
@@ -14,12 +17,16 @@ import {
   MfaSetupResponseSchema,
   PatientsListResponseSchema,
   RecordGameAttemptRequestSchema,
+  RegisterBiometricCredentialRequestSchema,
+  RevokeBiometricCredentialResponseSchema,
   StartGameSessionRequestSchema,
   StartGameSessionResponseSchema,
   SyncAuthRequestSchema,
   TotpCodeSchema,
   UpdatePatientRequestSchema,
   UpdatePatientResponseSchema,
+  VerifyBiometricChallengeRequestSchema,
+  VerifyBiometricChallengeResponseSchema,
 } from '@fono/shared';
 
 export class HealthResponseDto extends createZodDto(HealthResponseSchema) {}
@@ -28,6 +35,27 @@ export class SyncAuthRequestDto extends createZodDto(SyncAuthRequestSchema) {}
 export class AuthSessionResponseDto extends createZodDto(AuthSessionResponseSchema) {}
 export class MfaSetupResponseDto extends createZodDto(MfaSetupResponseSchema) {}
 export class TotpCodeDto extends createZodDto(TotpCodeSchema) {}
+export class RegisterBiometricCredentialRequestDto extends createZodDto(
+  RegisterBiometricCredentialRequestSchema,
+) {}
+export class BiometricCredentialResponseDto extends createZodDto(
+  BiometricCredentialResponseSchema,
+) {}
+export class CreateBiometricChallengeRequestDto extends createZodDto(
+  CreateBiometricChallengeRequestSchema,
+) {}
+export class CreateBiometricChallengeResponseDto extends createZodDto(
+  CreateBiometricChallengeResponseSchema,
+) {}
+export class VerifyBiometricChallengeRequestDto extends createZodDto(
+  VerifyBiometricChallengeRequestSchema,
+) {}
+export class VerifyBiometricChallengeResponseDto extends createZodDto(
+  VerifyBiometricChallengeResponseSchema,
+) {}
+export class RevokeBiometricCredentialResponseDto extends createZodDto(
+  RevokeBiometricCredentialResponseSchema,
+) {}
 
 export class GameCatalogResponseDto extends createZodDto(GameCatalogResponseSchema) {}
 export class GameDetailResponseDto extends createZodDto(GameDetailResponseSchema) {}

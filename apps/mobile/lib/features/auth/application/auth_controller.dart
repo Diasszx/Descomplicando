@@ -1,8 +1,36 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/api/generated/api.dart';
+import '../../../core/security/biometric_enrollment_storage.dart';
 import '../data/auth_repository.dart';
 import '../domain/auth_error_mapper.dart';
 import '../domain/auth_state.dart';
+
+@immutable
+class BiometricStatusSnapshot {
+  const BiometricStatusSnapshot({
+    required this.isAvailable,
+    required this.enrollment,
+  });
+
+  final bool isAvailable;
+  final BiometricEnrollmentRecord? enrollment;
+
+  bool isEnabledForUser(String userId) =>
+      enrollment != null && enrollment!.userId == userId;
+}
+
+/// Estado reativo da disponibilidade e do vínculo biométrico no aparelho atual.
+final biometricStatusProvider =
+    FutureProvider.autoDispose<BiometricStatusSnapshot>((ref) async {
+  final repository = ref.watch(authRepositoryProvider);
+  final available = await repository.isBiometricAvailable();
+  final enrollment = await repository.readBiometricEnrollment();
+  return BiometricStatusSnapshot(
+    isAvailable: available,
+    enrollment: enrollment,
+  );
+});
 
 /// Controller central da sessão mobile.
 /// Garante que o PostgreSQL (`AuthSessionResponseDto`) seja a única fonte de verdade
@@ -64,7 +92,7 @@ class AuthController extends Notifier<MobileAuthState> {
     }
   }
 
-  /// Executa login Firebase + `POST /auth/sync` (ou retoma sync idempotente em retry).
+  /// Executa login Firebase (e-mail/senha) + `POST /auth/sync`.
   Future<String?> login({
     required String email,
     required String password,
@@ -74,7 +102,7 @@ class AuthController extends Notifier<MobileAuthState> {
         email: email,
         password: password,
       );
-      await _applySession(session);
+      await _applySession(session, evaluateBiometricPrompt: true);
       return null;
     } catch (error) {
       final failure = AuthErrorMapper.fromError(error);
@@ -82,6 +110,92 @@ class AuthController extends Notifier<MobileAuthState> {
         await _repository.logout(notifyBackend: false);
       }
       return failure.message;
+    }
+  }
+
+  /// Executa login com Google (OpenID Connect) + `POST /auth/sync`.
+  Future<String?> loginWithGoogle() async {
+    try {
+      final session = await _repository.signInWithGoogleAndSync();
+      if (session == null) {
+        // Cancelamento voluntário pelo usuário: retorna sem erro.
+        return null;
+      }
+      await _applySession(session, evaluateBiometricPrompt: true);
+      return null;
+    } catch (error) {
+      final failure = AuthErrorMapper.fromError(error);
+      if (failure.shouldClearSession) {
+        await _repository.logout(notifyBackend: false);
+      }
+      return failure.message;
+    }
+  }
+
+  /// Executa reentrada rápida por digital (Challenge-Response ECDSA P-256 + Custom Token).
+  Future<String?> loginWithBiometric() async {
+    try {
+      final session = await _repository.signInWithBiometric();
+      if (session == null) {
+        // Usuário cancelou o prompt de digital.
+        return null;
+      }
+      await _applySession(session);
+      return null;
+    } catch (error) {
+      ref.invalidate(biometricStatusProvider);
+      final failure = AuthErrorMapper.fromError(error);
+      return failure.message;
+    }
+  }
+
+  /// Ativa o acesso rápido por digital para o usuário atualmente autenticado.
+  Future<String?> enableBiometricLogin() async {
+    final current = state;
+    if (current is! AuthAuthenticated) {
+      return 'Faça login novamente para configurar o acesso por digital.';
+    }
+    try {
+      final enabled = await _repository.enableBiometricForUser(current.session.user);
+      if (enabled) {
+        state = AuthAuthenticated(
+          session: current.session,
+          pendingBiometricPrompt: false,
+        );
+        ref.invalidate(biometricStatusProvider);
+        return null;
+      }
+      // Cancelou a confirmação biométrica durante o convite/switch
+      if (current.pendingBiometricPrompt) {
+        await dismissBiometricPrompt();
+      }
+      return 'Confirmação biométrica cancelada.';
+    } catch (error) {
+      return AuthErrorMapper.fromError(error).message;
+    }
+  }
+
+  /// Registra a escolha "Agora não" para não insistir automaticamente nos próximos logins.
+  Future<void> dismissBiometricPrompt() async {
+    final current = state;
+    if (current is! AuthAuthenticated) {
+      return;
+    }
+    await _repository.dismissBiometricPrompt(current.session.user.id);
+    state = AuthAuthenticated(
+      session: current.session,
+      pendingBiometricPrompt: false,
+    );
+  }
+
+  /// Desativa o acesso rápido por digital (revoga no servidor e limpa cofre local).
+  Future<String?> disableBiometricLogin() async {
+    try {
+      await _repository.disableBiometric();
+      ref.invalidate(biometricStatusProvider);
+      return null;
+    } catch (error) {
+      return AuthErrorMapper.fromError(error).message;
     }
   }
 
@@ -111,7 +225,7 @@ class AuthController extends Notifier<MobileAuthState> {
         currentPassword: currentPassword,
         newPassword: newPassword,
       );
-      await _applySession(session);
+      await _applySession(session, evaluateBiometricPrompt: true);
       return null;
     } catch (error) {
       final failure = AuthErrorMapper.fromError(error);
@@ -161,6 +275,7 @@ class AuthController extends Notifier<MobileAuthState> {
 
   Future<void> logout({String? noticeMessage, bool notifyBackend = true}) async {
     await _repository.logout(notifyBackend: notifyBackend);
+    ref.invalidate(biometricStatusProvider);
     state = AuthUnauthenticated(noticeMessage: noticeMessage);
   }
 
@@ -178,7 +293,10 @@ class AuthController extends Notifier<MobileAuthState> {
     state = const AuthUnauthenticated();
   }
 
-  Future<void> _applySession(AuthSessionResponseDto session) async {
+  Future<void> _applySession(
+    AuthSessionResponseDto session, {
+    bool evaluateBiometricPrompt = false,
+  }) async {
     final user = session.user;
 
     // 1. Conta inativa -> revoga imediatamente
@@ -226,8 +344,19 @@ class AuthController extends Notifier<MobileAuthState> {
       return;
     }
 
-    // 6. Sessão pronta para o shell inicial
-    state = AuthAuthenticated(session: session);
+    // 6. Isolamento em dispositivo compartilhado (FR-009): limpa credencial de outro usuário
+    await _repository.clearBiometricIfDifferentUser(user.id);
+    ref.invalidate(biometricStatusProvider);
+
+    final shouldPrompt = evaluateBiometricPrompt
+        ? await _repository.shouldPromptBiometricForUser(user.id)
+        : false;
+
+    // 7. Sessão pronta para o shell inicial
+    state = AuthAuthenticated(
+      session: session,
+      pendingBiometricPrompt: shouldPrompt,
+    );
   }
 }
 

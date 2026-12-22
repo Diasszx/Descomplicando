@@ -81,9 +81,15 @@ export const DEFAULT_FEATURED_GAMES: readonly FeaturedGameSlide[] = [
   },
 ];
 
+export interface BuildFeaturedSlidesOptions {
+  onlyAvailableGames?: boolean | undefined;
+}
+
 export function buildFeaturedSlides(
   catalogGames: readonly GameCatalogItem[] = [],
+  options: BuildFeaturedSlidesOptions = {},
 ): FeaturedGameSlide[] {
+  const { onlyAvailableGames = false } = options;
   const bySlug = new Map<string, GameCatalogItem>();
   for (const game of catalogGames) {
     bySlug.set(game.slug, game);
@@ -91,10 +97,10 @@ export function buildFeaturedSlides(
 
   const matchedSlugs = new Set<string>();
 
-  const mergedDefaults: FeaturedGameSlide[] = DEFAULT_FEATURED_GAMES.map((fallback) => {
+  const mergedDefaults: FeaturedGameSlide[] = DEFAULT_FEATURED_GAMES.flatMap((fallback) => {
     const apiGame = fallback.slug ? bySlug.get(fallback.slug) : undefined;
     if (!apiGame) {
-      return fallback;
+      return onlyAvailableGames ? [] : [fallback];
     }
     matchedSlugs.add(apiGame.slug);
 
@@ -102,18 +108,20 @@ export function buildFeaturedSlides(
       ? fallback.skills
       : [apiGame.categoryLabel, ...fallback.skills];
 
-    return {
-      id: apiGame.id,
-      slug: apiGame.slug,
-      name: apiGame.name,
-      description: apiGame.description?.trim() || fallback.description,
-      thumbnailUrl: apiGame.coverImagePath
-        ? resolveGameMediaUrl(apiGame.coverImagePath)
-        : fallback.thumbnailUrl,
-      fallbackThumbnailUrl: fallback.thumbnailUrl,
-      skills: mergedSkills,
-      isPlayable: true,
-    };
+    return [
+      {
+        id: apiGame.id,
+        slug: apiGame.slug,
+        name: apiGame.name,
+        description: apiGame.description?.trim() || fallback.description,
+        thumbnailUrl: apiGame.coverImagePath
+          ? resolveGameMediaUrl(apiGame.coverImagePath)
+          : fallback.thumbnailUrl,
+        fallbackThumbnailUrl: fallback.thumbnailUrl,
+        skills: mergedSkills,
+        isPlayable: true,
+      },
+    ];
   });
 
   const extraSlides: FeaturedGameSlide[] = catalogGames
@@ -146,13 +154,18 @@ export function buildFeaturedSlides(
 export interface GamesFeaturedBannerProps {
   games?: readonly GameCatalogItem[] | undefined;
   onPlayGame?: ((slug: string) => void) | undefined;
+  onlyAvailableGames?: boolean | undefined;
 }
 
 export const GamesFeaturedBanner: React.FC<GamesFeaturedBannerProps> = ({
   games = [],
   onPlayGame,
+  onlyAvailableGames = false,
 }) => {
-  const slides = React.useMemo(() => buildFeaturedSlides(games), [games]);
+  const slides = React.useMemo(
+    () => buildFeaturedSlides(games, { onlyAvailableGames }),
+    [games, onlyAvailableGames],
+  );
   const [activeIndex, setActiveIndex] = React.useState(0);
   const [timerKey, setTimerKey] = React.useState(0);
   const [failedImages, setFailedImages] = React.useState<Set<string>>(() => new Set());
@@ -288,50 +301,52 @@ export const GamesFeaturedBanner: React.FC<GamesFeaturedBannerProps> = ({
               )}
             </div>
 
-            <div className="flex items-center gap-3">
-              {/* Indicadores */}
-              <div className="flex items-center gap-1.5" role="tablist" aria-label="Selecionar jogo em destaque">
-                {slides.map((slide, index) => {
-                  const isActive = index === safeIndex;
-                  return (
-                    <button
-                      key={slide.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      aria-label={`Ver jogo ${index + 1}: ${slide.name}`}
-                      onClick={() => handleSelectSlide(index)}
-                      className={cn(
-                        'h-2 rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                        isActive
-                          ? 'w-7 bg-highlight'
-                          : 'w-2 bg-surface-dark-foreground/30 hover:bg-surface-dark-foreground/60',
-                      )}
-                    />
-                  );
-                })}
-              </div>
+            {slides.length > 1 && (
+              <div className="flex items-center gap-3">
+                {/* Indicadores */}
+                <div className="flex items-center gap-1.5" role="tablist" aria-label="Selecionar jogo em destaque">
+                  {slides.map((slide, index) => {
+                    const isActive = index === safeIndex;
+                    return (
+                      <button
+                        key={slide.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        aria-label={`Ver jogo ${index + 1}: ${slide.name}`}
+                        onClick={() => handleSelectSlide(index)}
+                        className={cn(
+                          'h-2 rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                          isActive
+                            ? 'w-7 bg-highlight'
+                            : 'w-2 bg-surface-dark-foreground/30 hover:bg-surface-dark-foreground/60',
+                        )}
+                      />
+                    );
+                  })}
+                </div>
 
-              {/* Botões Anterior / Próximo */}
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={handlePrev}
-                  aria-label="Jogo anterior"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-surface-dark-foreground/20 bg-surface-dark-foreground/10 text-surface-dark-foreground hover:bg-surface-dark-foreground/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  onClick={handleNext}
-                  aria-label="Próximo jogo"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-surface-dark-foreground/20 bg-surface-dark-foreground/10 text-surface-dark-foreground hover:bg-surface-dark-foreground/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                </button>
+                {/* Botões Anterior / Próximo */}
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={handlePrev}
+                    aria-label="Jogo anterior"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-surface-dark-foreground/20 bg-surface-dark-foreground/10 text-surface-dark-foreground hover:bg-surface-dark-foreground/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleNext}
+                    aria-label="Próximo jogo"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-surface-dark-foreground/20 bg-surface-dark-foreground/10 text-surface-dark-foreground hover:bg-surface-dark-foreground/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
       </div>

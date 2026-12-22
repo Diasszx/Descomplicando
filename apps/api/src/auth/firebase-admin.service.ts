@@ -207,6 +207,17 @@ export class FirebaseAdminService {
     }
   }
 
+  async createCustomToken(uid: string): Promise<string> {
+    if (!uid || uid.trim().length === 0) {
+      throw new UnauthorizedException({
+        statusCode: 401,
+        code: 'INVALID_USER',
+        message: 'Não foi possível gerar sessão segura para esta conta.',
+      });
+    }
+    return this.getAuth().createCustomToken(uid);
+  }
+
   async deleteUser(uid: string): Promise<void> {
     try {
       await this.getAuth().deleteUser(uid);

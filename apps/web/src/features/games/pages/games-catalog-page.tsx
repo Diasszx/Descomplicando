@@ -38,7 +38,11 @@ export function GamesCatalogPage() {
         : {})}
     >
       <div className="space-y-6">
-        <GamesFeaturedBanner games={games} onPlayGame={(slug) => navigate(`/jogos/${slug}`)} />
+        <GamesFeaturedBanner
+          games={games}
+          onlyAvailableGames={userRole === 'PACIENTE'}
+          onPlayGame={(slug) => navigate(`/jogos/${slug}`)}
+        />
 
         <ActivePatientBanner showSelectorWhenEmpty />
 

@@ -15,8 +15,9 @@ import { translateFirebaseAuthError } from '../services/firebase-auth.service';
 export function LoginPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { signIn } = useAuth();
+  const { signIn, signInWithGoogle } = useAuth();
   const [submitError, setSubmitError] = React.useState<string | null>(null);
+  const [isGoogleSubmitting, setIsGoogleSubmitting] = React.useState(false);
 
   const reason = searchParams.get('reason');
 
@@ -32,6 +33,8 @@ export function LoginPage() {
     },
   });
 
+  const isBusy = isSubmitting || isGoogleSubmitting;
+
   const onSubmit = async (data: LoginInput) => {
     setSubmitError(null);
     try {
@@ -39,6 +42,21 @@ export function LoginPage() {
       navigate(getDestinationRouteForSession(session), { replace: true });
     } catch (error) {
       setSubmitError(translateFirebaseAuthError(error, 'login'));
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    setSubmitError(null);
+    setIsGoogleSubmitting(true);
+    try {
+      const session = await signInWithGoogle();
+      if (session) {
+        navigate(getDestinationRouteForSession(session), { replace: true });
+      }
+    } catch (error) {
+      setSubmitError(translateFirebaseAuthError(error, 'login'));
+    } finally {
+      setIsGoogleSubmitting(false);
     }
   };
 
@@ -152,7 +170,7 @@ export function LoginPage() {
 
         <Button
           type="submit"
-          disabled={isSubmitting}
+          disabled={isBusy}
           className="w-full h-11 rounded-2xl bg-brand-teal hover:bg-brand-teal-hover text-brand-teal-foreground font-bold shadow-xs"
         >
           {isSubmitting ? (
@@ -168,6 +186,32 @@ export function LoginPage() {
           )}
         </Button>
       </form>
+
+      <div className="relative my-4" aria-hidden="true">
+        <div className="absolute inset-0 flex items-center">
+          <span className="w-full border-t border-border" />
+        </div>
+        <div className="relative flex justify-center text-xs uppercase">
+          <span className="bg-card px-2 text-muted-foreground font-medium">ou</span>
+        </div>
+      </div>
+
+      <Button
+        type="button"
+        variant="outline"
+        disabled={isBusy}
+        onClick={() => void handleGoogleSignIn()}
+        className="w-full h-11 rounded-2xl font-semibold"
+      >
+        {isGoogleSubmitting ? (
+          <>
+            <Loader2 className="w-4 h-4 mr-2 animate-spin" aria-hidden="true" />
+            Conectando com Google...
+          </>
+        ) : (
+          <span>Continuar com Google</span>
+        )}
+      </Button>
     </AuthLayout>
   );
 }

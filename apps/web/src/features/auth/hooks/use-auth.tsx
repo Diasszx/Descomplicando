@@ -21,6 +21,7 @@ import {
   resendVerificationEmail,
   sendPasswordReset,
   signInWithEmail,
+  signInWithGooglePopup,
   signOutFirebase,
   subscribeAuthState,
   translateFirebaseAuthError,
@@ -47,6 +48,7 @@ export interface AuthContextValue {
   isAuthenticated: boolean;
   sessionError: string | null;
   signIn: (input: LoginInput) => Promise<AuthSessionResponse>;
+  signInWithGoogle: () => Promise<AuthSessionResponse | null>;
   registerAutonomous: (input: RegisterAutonomousInput) => Promise<AuthSessionResponse>;
   requestPasswordReset: (input: ForgotPasswordInput) => Promise<void>;
   completeForcedPasswordChange: (input: ChangePasswordInput) => Promise<AuthSessionResponse>;
@@ -255,6 +257,35 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [queryClient, syncMutateAsync],
   );
 
+  const signInWithGoogle = React.useCallback(async (): Promise<AuthSessionResponse | null> => {
+    manualAuthInProgressRef.current = true;
+    setManualAuthState('submitting');
+    try {
+      const user = await signInWithGooglePopup();
+      if (!user) {
+        setManualAuthState('idle');
+        return null;
+      }
+      setFirebaseUser(user);
+      setFirebaseReady(true);
+      const session = await syncMutateAsync({});
+      setManualAuthState('idle');
+      return session;
+    } catch (error) {
+      if (isFatalManualSyncError(error)) {
+        await signOutFirebase().catch(() => undefined);
+        queryClient.removeQueries({ queryKey: AUTH_SESSION_QUERY_KEY });
+        setFirebaseUser(null);
+        setManualAuthState('idle');
+      } else {
+        setManualAuthState('failed');
+      }
+      throw error;
+    } finally {
+      manualAuthInProgressRef.current = false;
+    }
+  }, [queryClient, syncMutateAsync]);
+
   const registerAutonomous = React.useCallback(
     async (input: RegisterAutonomousInput): Promise<AuthSessionResponse> => {
       manualAuthInProgressRef.current = true;
@@ -372,6 +403,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       isAuthenticated: Boolean(firebaseUser),
       sessionError,
       signIn,
+      signInWithGoogle,
       registerAutonomous,
       requestPasswordReset,
       completeForcedPasswordChange,
@@ -386,6 +418,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       isBootstrapping,
       sessionError,
       signIn,
+      signInWithGoogle,
       registerAutonomous,
       requestPasswordReset,
       completeForcedPasswordChange,

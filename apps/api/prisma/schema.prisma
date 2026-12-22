@@ -56,6 +56,11 @@ enum GameSessionStatus {
   ABANDONED
 }
 
+enum BiometricCredentialStatus {
+  ACTIVE
+  REVOKED
+}
+
 // Modelagem inicial para validação de conexões e migrations no CI
 model SystemHealthCheck {
   id        String   @id @default(uuid())
@@ -85,6 +90,7 @@ model User {
   createdAt                 DateTime         @default(now()) @map("created_at")
   updatedAt                 DateTime         @updatedAt @map("updated_at")
   mfaSessions               UserMfaSession[]
+  biometricCredentials      UserBiometricCredential[]
   professionalProfile       Professional?
   patientProfile            Patient?
   executedGameSessions      GameSession[]    @relation("ExecutedGameSessions")
@@ -105,6 +111,37 @@ model UserMfaSession {
   @@unique([userId, firebaseAuthTime])
   @@index([userId, revokedAt])
   @@map("user_mfa_sessions")
+}
+
+model UserBiometricCredential {
+  id            String                    @id @default(uuid())
+  userId        String                    @map("user_id")
+  publicKeySpki String                    @map("public_key_spki") @db.Text
+  deviceLabel   String                    @map("device_label") @db.VarChar(120)
+  platform      String                    @db.VarChar(20)
+  status        BiometricCredentialStatus @default(ACTIVE)
+  lastUsedAt    DateTime?                 @map("last_used_at")
+  revokedAt     DateTime?                 @map("revoked_at")
+  createdAt     DateTime                  @default(now()) @map("created_at")
+  updatedAt     DateTime                  @updatedAt @map("updated_at")
+  user          User                      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  challenges    UserBiometricChallenge[]
+
+  @@index([userId, status])
+  @@map("user_biometric_credentials")
+}
+
+model UserBiometricChallenge {
+  id           String                  @id @default(uuid())
+  credentialId String                  @map("credential_id")
+  challenge    String                  @db.VarChar(128)
+  expiresAt    DateTime                @map("expires_at")
+  usedAt       DateTime?               @map("used_at")
+  createdAt    DateTime                @default(now()) @map("created_at")
+  credential   UserBiometricCredential @relation(fields: [credentialId], references: [id], onDelete: Cascade)
+
+  @@index([credentialId, usedAt])
+  @@map("user_biometric_challenges")
 }
 
 model Professional {

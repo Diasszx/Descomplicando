@@ -67,4 +67,32 @@ describe('GamesFeaturedBanner', () => {
       screen.getByRole('heading', { name: DEFAULT_FEATURED_GAMES[0]!.name }),
     ).toBeInTheDocument();
   });
+
+  it('quando onlyAvailableGames=true e não há jogos liberados, não renderiza o banner', () => {
+    const { container } = render(<GamesFeaturedBanner games={[]} onlyAvailableGames />);
+    expect(container.firstChild).toBeNull();
+  });
+
+  it('quando onlyAvailableGames=true, exibe exclusivamente os jogos presentes no catálogo do usuário', () => {
+    const releasedGame = {
+      id: 'game-1',
+      slug: 'associacao-som-imagem',
+      name: 'Associação Som-Imagem',
+      description: 'Jogo liberado no plano terapêutico.',
+      categoryLabel: 'Fonoaudiologia',
+      mechanicType: 'ASSOCIACAO' as const,
+      theme: 'EMERALD' as const,
+      coverImagePath: null,
+      runtimeType: 'INTERNAL' as const,
+      levelsCount: 3,
+    };
+
+    render(<GamesFeaturedBanner games={[releasedGame]} onlyAvailableGames />);
+
+    expect(screen.getByRole('heading', { name: 'Associação Som-Imagem' })).toBeInTheDocument();
+    expect(screen.getByText('1 / 1')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Próximo jogo' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Eco das Palavras')).not.toBeInTheDocument();
+    expect(screen.queryByText('Detetive das Sílabas')).not.toBeInTheDocument();
+  });
 });

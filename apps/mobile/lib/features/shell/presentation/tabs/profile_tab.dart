@@ -18,6 +18,28 @@ class ProfileTab extends ConsumerStatefulWidget {
 
 class _ProfileTabState extends ConsumerState<ProfileTab> {
   bool _isLoggingOut = false;
+  bool _isTogglingBiometric = false;
+
+  Future<void> _handleToggleBiometric(bool enable) async {
+    if (_isTogglingBiometric) return;
+    setState(() => _isTogglingBiometric = true);
+    final notifier = ref.read(authControllerProvider.notifier);
+    final error = enable
+        ? await notifier.enableBiometricLogin()
+        : await notifier.disableBiometricLogin();
+    if (!mounted) return;
+    setState(() => _isTogglingBiometric = false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          error ??
+              (enable
+                  ? 'Acesso rápido com digital ativado!'
+                  : 'Acesso rápido com digital desativado.'),
+        ),
+      ),
+    );
+  }
 
   Future<void> _handleLogout() async {
     if (_isLoggingOut) return;
@@ -123,7 +145,41 @@ class _ProfileTabState extends ConsumerState<ProfileTab> {
             ),
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 16),
+        ref.watch(biometricStatusProvider).maybeWhen(
+              data: (bio) {
+                if (!bio.isAvailable) {
+                  return const SizedBox.shrink();
+                }
+                final isEnabled = bio.isEnabledForUser(widget.user.id);
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: Card(
+                    child: Semantics(
+                      label: 'Configurar acesso rápido com digital',
+                      child: SwitchListTile(
+                        key: const Key('profile_biometric_switch'),
+                        secondary: Icon(
+                          Icons.fingerprint_rounded,
+                          color: colorScheme.primary,
+                        ),
+                        title: const Text('Acesso rápido com digital'),
+                        subtitle: Text(
+                          isEnabled
+                              ? 'Ativo neste aparelho para reentrada rápida.'
+                              : 'Use sua digital para entrar sem digitar a senha.',
+                        ),
+                        value: isEnabled,
+                        onChanged: _isTogglingBiometric
+                            ? null
+                            : _handleToggleBiometric,
+                      ),
+                    ),
+                  ),
+                );
+              },
+              orElse: () => const SizedBox.shrink(),
+            ),
         Semantics(
           button: true,
           label: 'Sair da conta com segurança',

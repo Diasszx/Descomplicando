@@ -72,7 +72,9 @@ final class AuthRequiresMfaUnsupported extends MobileAuthState {
 final class AuthAuthenticated extends MobileAuthState {
   const AuthAuthenticated({
     required this.session,
+    this.pendingBiometricPrompt = false,
   });
 
   final AuthSessionResponseDto session;
+  final bool pendingBiometricPrompt;
 }

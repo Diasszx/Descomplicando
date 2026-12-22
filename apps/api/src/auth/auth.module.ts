@@ -1,6 +1,7 @@
 import { Global, Module } from '@nestjs/common';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
+import { BiometricAuthService } from './biometric-auth.service';
 import { FirebaseAdminService } from './firebase-admin.service';
 import { TotpService } from './totp.service';
 import { FirebaseAuthGuard } from './guards/firebase-auth.guard';
@@ -12,6 +13,7 @@ import { RolesGuard } from './guards/roles.guard';
   controllers: [AuthController],
   providers: [
     AuthService,
+    BiometricAuthService,
     FirebaseAdminService,
     TotpService,
     FirebaseAuthGuard,
@@ -20,6 +22,7 @@ import { RolesGuard } from './guards/roles.guard';
   ],
   exports: [
     AuthService,
+    BiometricAuthService,
     FirebaseAdminService,
     TotpService,
     FirebaseAuthGuard,
