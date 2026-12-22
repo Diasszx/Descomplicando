@@ -178,24 +178,24 @@ jobs:
           DATABASE_URL: postgresql://postgres:postgrespassword@localhost:5432/fono_test?schema=public
 
   mobile:
-    name: Mobile App Pipeline
-    needs: [changes, shared]
+    name: Mobile App Pipeline (Flutter)
+    needs: [changes]
     if: needs.changes.outputs.mobile == 'true'
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: subosito/flutter-action@v2
         with:
-          version: 10.30.3
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: 'pnpm'
-      - run: pnpm install --frozen-lockfile
-      - name: Build Shared Contracts
-        run: pnpm --filter @fono/shared build
+          flutter-version: '3.47.2'
+          channel: stable
+          cache: true
+      - name: Install Flutter dependencies
+        run: flutter pub get
       - name: Run Quality Gate
-        run: pnpm --filter @fono/mobile lint && pnpm --filter @fono/mobile typecheck && pnpm --filter @fono/mobile test
+        run: flutter analyze && flutter test
 
   ci-status:
     name: CI Quality Gate Status

@@ -31,6 +31,7 @@ export interface ColorPalette {
   readonly ring: string;
 
   readonly primary: string;
+  readonly primaryHover: string;
   readonly primaryForeground: string;
   readonly secondary: string;
   readonly secondaryForeground: string;
@@ -41,16 +42,36 @@ export interface ColorPalette {
   readonly destructive: string;
   readonly destructiveForeground: string;
 
+  readonly highlight: {
+    readonly base: string;
+    readonly hover: string;
+    readonly subtle: string;
+    readonly foreground: string;
+  };
+
   readonly brand: {
     readonly teal: string;
     readonly tealHover: string;
     readonly tealForeground: string;
     readonly amber: string;
     readonly amberForeground: string;
+    readonly light: string;
+    readonly lightHover: string;
+    readonly lightSubtle: string;
+    readonly lightForeground: string;
+  };
+
+  readonly topbar: {
+    readonly bg: string;
+    readonly foreground: string;
+    readonly muted: string;
+    readonly border: string;
   };
 
   readonly sidebar: {
     readonly bg: string;
+    readonly foreground: string;
+    readonly muted: string;
     readonly border: string;
     readonly activeBg: string;
     readonly activeForeground: string;
@@ -79,42 +100,63 @@ export interface ColorPalette {
 }
 
 export const lightPalette: ColorPalette = {
-  background: '#f8fafc',
-  foreground: '#0f172a',
+  background: '#edf3fa',
+  foreground: '#2d3f54',
   card: '#ffffff',
-  cardForeground: '#0f172a',
+  cardForeground: '#2d3f54',
   popover: '#ffffff',
-  popoverForeground: '#0f172a',
-  border: '#e2e8f0',
-  input: '#e2e8f0',
-  ring: '#1ba698',
+  popoverForeground: '#2d3f54',
+  border: '#d5e0ec',
+  input: '#d5e0ec',
+  ring: '#3c93fa',
 
-  primary: '#1ba698',
+  primary: '#004c94',
+  primaryHover: '#003970',
   primaryForeground: '#ffffff',
-  secondary: '#f1f5f9',
-  secondaryForeground: '#0f172a',
-  muted: '#f1f5f9',
-  mutedForeground: '#64748b',
-  accent: '#e9faf8',
-  accentForeground: '#126e65',
+  secondary: '#edf2f7',
+  secondaryForeground: '#2d3f54',
+  muted: '#edf2f7',
+  mutedForeground: '#5e7187',
+  accent: '#e6f1fe',
+  accentForeground: '#004c94',
   destructive: '#ef4444',
   destructiveForeground: '#f8fafc',
 
+  highlight: {
+    base: '#45f55e',
+    hover: '#16e934',
+    subtle: '#defee3',
+    foreground: '#2d3f54',
+  },
+
   brand: {
-    teal: '#0d9488',
-    tealHover: '#0f766e',
+    teal: '#004c94',
+    tealHover: '#003970',
     tealForeground: '#ffffff',
     amber: '#e7ab08',
-    amberForeground: '#0f172a',
+    amberForeground: '#2d3f54',
+    light: '#3c93fa',
+    lightHover: '#1f7ef2',
+    lightSubtle: '#e6f1fe',
+    lightForeground: '#ffffff',
+  },
+
+  topbar: {
+    bg: '#2d3f54',
+    foreground: '#f7f9fc',
+    muted: '#b3c1d1',
+    border: '#3a4f69',
   },
 
   sidebar: {
-    bg: '#ffffff',
-    border: '#e2e8f0',
-    activeBg: '#fbf4c6',
-    activeForeground: '#0f172a',
-    cardBg: '#f2f1fd',
-    cardBorder: '#d3d1f8',
+    bg: '#2d3f54',
+    foreground: '#f7f9fc',
+    muted: '#b3c1d1',
+    border: '#3a4f69',
+    activeBg: '#004c94',
+    activeForeground: '#ffffff',
+    cardBg: '#233243',
+    cardBorder: '#405672',
   },
 
   game: {
@@ -151,13 +193,13 @@ export const lightPalette: ColorPalette = {
   },
 
   status: {
-    easy: '#18b46b',
+    easy: '#1cb533',
     medium: '#e7ab08',
     hard: '#ef4444',
-    notStarted: '#64748b',
-    success: '#059669',
-    successSubtle: '#d1fae5',
-    successForeground: '#065f46',
+    notStarted: '#5e7187',
+    success: '#45f55e',
+    successSubtle: '#defee3',
+    successForeground: '#2d3f54',
     error: '#dc2626',
     errorSubtle: '#fee2e2',
     errorForeground: '#7f1d1d',
@@ -169,42 +211,63 @@ export const lightPalette: ColorPalette = {
 } as const;
 
 export const darkPalette: ColorPalette = {
-  background: '#0f172a',
-  foreground: '#f8fafc',
-  card: '#1e293b',
-  cardForeground: '#f8fafc',
-  popover: '#1e293b',
-  popoverForeground: '#f8fafc',
-  border: '#2b3b55',
-  input: '#2b3b55',
-  ring: '#20c4b4',
+  background: '#18222f',
+  foreground: '#f2f5f9',
+  card: '#223040',
+  cardForeground: '#f2f5f9',
+  popover: '#223040',
+  popoverForeground: '#f2f5f9',
+  border: '#364a60',
+  input: '#364a60',
+  ring: '#3c93fa',
 
-  primary: '#20c4b4',
-  primaryForeground: '#0f172a',
-  secondary: '#26344a',
-  secondaryForeground: '#f8fafc',
-  muted: '#26344a',
-  mutedForeground: '#94a3b8',
-  accent: '#0e5850',
-  accentForeground: '#91ede4',
+  primary: '#3c93fa',
+  primaryHover: '#1f7ef2',
+  primaryForeground: '#141e29',
+  secondary: '#2d3f54',
+  secondaryForeground: '#f2f5f9',
+  muted: '#2d3f54',
+  mutedForeground: '#9eb0c4',
+  accent: '#1c3e63',
+  accentForeground: '#a6ccfd',
   destructive: '#7f1d1d',
   destructiveForeground: '#f8fafc',
 
+  highlight: {
+    base: '#45f55e',
+    hover: '#16e934',
+    subtle: '#1c4a24',
+    foreground: '#affbb9',
+  },
+
   brand: {
-    teal: '#20c4b4',
-    tealHover: '#2cd9c8',
-    tealForeground: '#0f172a',
+    teal: '#3c93fa',
+    tealHover: '#1f7ef2',
+    tealForeground: '#141e29',
     amber: '#f7c231',
-    amberForeground: '#0f172a',
+    amberForeground: '#2d3f54',
+    light: '#3c93fa',
+    lightHover: '#1f7ef2',
+    lightSubtle: '#203656',
+    lightForeground: '#141e29',
+  },
+
+  topbar: {
+    bg: '#202d3d',
+    foreground: '#f2f5f9',
+    muted: '#9eb0c4',
+    border: '#34475c',
   },
 
   sidebar: {
-    bg: '#1e293b',
-    border: '#2b3b55',
-    activeBg: '#665b19',
-    activeForeground: '#fbf4c6',
-    cardBg: '#221f47',
-    cardBorder: '#35316b',
+    bg: '#202d3d',
+    foreground: '#f2f5f9',
+    muted: '#9eb0c4',
+    border: '#34475c',
+    activeBg: '#004c94',
+    activeForeground: '#ffffff',
+    cardBg: '#1b2634',
+    cardBorder: '#34475c',
   },
 
   game: {

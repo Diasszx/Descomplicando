@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom';
 import {
-  Activity,
   BookOpen,
   ClipboardList,
   Gamepad2,
@@ -72,11 +71,10 @@ export function ProfissionalHomePage() {
       pageTitle="Painel do Fonoaudiólogo"
       pageSubtitle="Acompanhe seus pacientes, prescreva planos terapêuticos e acesse atividades clínicas."
       navItems={[
-        { id: 'overview', label: 'Visão Geral', icon: Home },
+        { id: 'overview', label: 'Visão Geral', icon: Home, to: '/profissional' },
+        { id: 'patients', label: 'Meus Pacientes', icon: Users, to: '/pacientes' },
         { id: 'games', label: 'Jogos', icon: Gamepad2, to: '/jogos' },
-        { id: 'patients', label: 'Meus Pacientes', icon: Users },
-        { id: 'plans', label: 'Planos Terapêuticos', icon: ClipboardList },
-        { id: 'metrics', label: 'Evolução Clínica', icon: Activity },
+        { id: 'history', label: 'Histórico', icon: History, to: '/jogos/historico' },
       ]}
     >
       <section aria-label="Resumo clínico" className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -89,6 +87,15 @@ export function ProfissionalHomePage() {
             Gerencie seus pacientes com isolamento completo de prontuários e credenciais de primeiro
             acesso.
           </p>
+          <div className="flex flex-wrap gap-2 pt-2">
+            <Link
+              to="/pacientes"
+              className="inline-flex h-9 items-center justify-center rounded-xl bg-primary px-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <Users className="mr-1.5 h-4 w-4" aria-hidden="true" />
+              Gerenciar pacientes
+            </Link>
+          </div>
         </div>
 
         <div className="bg-card rounded-3xl p-6 border border-border shadow-xs space-y-2">

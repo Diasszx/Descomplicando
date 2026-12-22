@@ -1,1 +1,21 @@
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "Erro: gitleaks nao encontrado no PATH."
+  echo "Instale antes de commitar:"
+  echo "  Windows: winget install --id Gitleaks.Gitleaks -e"
+  echo "  macOS:   brew install gitleaks"
+  echo "  Linux:   https://github.com/gitleaks/gitleaks#installing"
+  exit 1
+fi
+
+pnpm secrets:staged
 pnpm lint
+
+STAGED_MOBILE=$(git diff --cached --name-only -- apps/mobile/)
+if [ -n "$STAGED_MOBILE" ]; then
+  if ! command -v flutter >/dev/null 2>&1; then
+    echo "Erro: alteracoes em apps/mobile/ detectadas, mas 'flutter' nao foi encontrado no PATH."
+    exit 1
+  fi
+  echo "Arquivos em apps/mobile/ detectados — executando flutter analyze..."
+  (cd apps/mobile && flutter analyze)
+fi

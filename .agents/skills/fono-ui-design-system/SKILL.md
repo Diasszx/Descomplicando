@@ -1,89 +1,97 @@
 ---
 name: "fono-ui-design-system"
-description: "Guia canônico da Identidade Visual e Design System oficial da FonoGames. Define tokens semânticos (CSS variables e Tailwind), proíbe cores hardcodadas no JSX, padroniza superfícies (Branco Gelo, Bege Linho e Verde Sálvia), sidebar, layout dashboard e o componente GameCard."
-compatibility: "React 18+, TypeScript, Tailwind CSS, shadcn/ui, Radix UI, Lucide Icons"
+description: "Guia canônico da Identidade Visual e Design System oficial da FonoGames (Web e Mobile Flutter). Define tokens semânticos (CSS variables, Tailwind e Flutter ThemeExtension), proíbe cores hardcodadas no JSX/Dart, padroniza superfícies (Azul-Gelo Neutro, Branco Puro, Azul Principal #004C94, Azul Claro #3C93FA, Verde Destaque #45f55e e Escuro #2D3F54), shell (Topbar + Sidebar / Bottom Navigation), Banner de Energia, botões 3D táteis e GameCard."
+compatibility: "React 18+, TypeScript, Tailwind CSS, shadcn/ui, Radix UI, Lucide Icons, Flutter 3+, Material 3"
 metadata:
   author: "fono-frontend-specialist"
-  version: "4.0.0"
+  version: "5.0.0"
 ---
 
 # FonoGames Design System & Identidade Visual
 
-Este documento é a especificação canônica do **Design System** da **FonoGames** (Web e Mobile). Todos os componentes visuais, telas e fluxos devem seguir rigorosamente estas diretrizes.
+Este documento é a especificação canônica do **Design System** da **FonoGames** (Web e Mobile Flutter). Todos os componentes visuais, telas e fluxos devem seguir rigorosamente estas diretrizes.
 
 ---
 
 ## 1. Princípios de Engenharia de UI & Guardrails de Design
 
 > [!IMPORTANT]
-> **REGRA DE OURO — ZERO CORES HARDCODADAS NO JSX:**
-> É expressamente **PROIBIDO** utilizar valores hexadecimais literais (`#F8FAFC`, `#527357`, etc.), códigos RGB soltos ou classes utilitárias arbitrárias (`bg-[#...]`) nos arquivos de código JSX/TSX.
-> Todo componente DEVE consumir exclusivamente os **tokens semânticos** declarados em `src/index.css` e mapeados no `tailwind.config.js`.
+> **REGRA DE OURO — ZERO CORES HARDCODADAS EM COMPONENTES:**
+> - **Web (`apps/web`)**: É expressamente **PROIBIDO** utilizar valores hexadecimais literais (`#edf3fa`, `#004C94`, etc.), códigos RGB soltos ou classes arbitrárias (`bg-[#...]`) em arquivos JSX/TSX. Todo componente DEVE consumir exclusivamente os **tokens semânticos** declarados em `apps/web/src/index.css` e mapeados no `tailwind.config.js`.
+> - **Mobile (`apps/mobile`)**: É expressamente **PROIBIDO** espalhar `Color(0xFF...)` nos widgets de feature. Toda tela/componente DEVE consumir exclusivamente `Theme.of(context).colorScheme` e `Theme.of(context).extension<FonoThemeExtension>()!` definidos em `apps/mobile/lib/core/theme/app_theme.dart`.
 
-* **Consistência Semântica:** A interface responde a temas e ajustes globais centralizados em CSS variables HSL.
-* **Sensação Geral:** Visual clean, acolhedor, sereno e profissional para saúde e educação fonoaudiológica, priorizando conforto visual (tons de branco gelo, bege linho e verdes calmantes).
-* **Bordas e Formas:** Cantos arredondados suaves (`rounded-2xl` para cards e containers principais, `rounded-xl` para banners internos e pílulas, `rounded-full` para botões circulares e tags).
-* **Acessibilidade Inegociável:** Conformidade estrita com **WCAG AA** (contraste mínimo de 4.5:1 para texto normal, anéis de foco visíveis `focus-visible:ring-2 focus-visible:ring-ring` e navegação integral por teclado `Tab`, `Enter`, `Space`).
-* **Plataforma 100% Livre de Anúncios (Zero Ads):** A plataforma não possui publicidade. É PROIBIDO criar componentes ou textos com "sem anúncios" / "no ads". O valor foca estritamente em recursos clínicos.
+* **Consistência Semântica:** Web (`index.css`), contrato compartilhado (`packages/shared/src/theme/design-tokens.ts`) e Mobile (`app_theme.dart`) espelham exatamente a mesma paleta oficial.
+* **Sensação Geral:** Visual moderno, energético, limpo e confiável para saúde e educação fonoaudiológica — combinando fundo **Azul-Gelo Neutro (`#edf3fa`)**, superfícies **Branco Puro (`#ffffff`)**, estrutura de navegação **Azul Ardósia Escuro (`#2D3F54`)**, identidade **Azul Principal (`#004C94`)** com **Azul Claro (`#3C93FA`)** e acentos vibrantes em **Verde Destaque (`#45f55e`)**.
+* **Bordas e Formas:** Cantos arredondados generosos (`24px` / `rounded-3xl` para banners hero e cards de jogos, `16px` / `rounded-2xl` para cards clínicos e containers principais, `12px` / `rounded-xl` para botões, inputs e pílulas, `rounded-full` para badges e avatares).
+* **Acessibilidade Inegociável:** Conformidade estrita com **WCAG AA** (contraste mínimo 4.5:1 para texto normal, anéis de foco visíveis em Azul Claro `#3C93FA`, alvos de toque mínimos `48x48dp` no mobile, navegação integral por teclado na web e respeito a `prefers-reduced-motion` / `MediaQuery.disableAnimations`).
+* **Plataforma 100% Livre de Anúncios (Zero Ads):** É PROIBIDO exibir anúncios ou textos mencionando "sem anúncios" / "no ads". O valor foca exclusivamente em benefícios clínicos e terapêuticos.
 
 ---
 
-## 2. Paleta Oficial em Tokens Semânticos
+## 2. Paleta Oficial em Tokens Semânticos (Light Mode)
 
-Todos os valores são declarados como HSL em `apps/web/src/index.css` e expostos como classes utilitárias no `tailwind.config.js`:
+| Papel Visual | Referência de Cor | Variável HSL (`apps/web/src/index.css`) | Classe Tailwind | Token Flutter (`app_theme.dart`) | Onde Usar |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Fundo Geral** | Azul-Gelo Neutro (`#edf3fa`) | `--background: 212 52% 95%` | `bg-background` | `FonoColors.background` (`scaffoldBackgroundColor`) | Fundo geral da página/tela |
+| **Containers & Cards** | Branco Puro (`#ffffff`) | `--card: 0 0% 100%` | `bg-card` | `FonoColors.card` (`colorScheme.surfaceContainerLowest`) | Cards, painéis e modais |
+| **Prontuários & Clínico** | Branco Puro (`#ffffff`) | `--card-patient: 0 0% 100%` | `bg-card-patient` | `FonoColors.card` | Cards de pacientes e formulários |
+| **Principal** | Azul Principal (`#004C94`) | `--primary: 209 100% 29%` | `bg-primary`, `text-primary` | `colorScheme.primary` | Botões primários, item ativo e base de gradientes |
+| **Hover / 3D Principal** | Azul Escuro (`#003970`) | `--primary-hover: 209 100% 22%` | `hover:bg-primary-hover` | `fonoExt.primaryHover` | Hover e borda inferior 3D de botões primários |
+| **Destaque** | Verde Destaque (`#45f55e`) | `--highlight: 129 90% 62%` | `bg-highlight`, `text-highlight` | `fonoExt.highlight` | Acentos de energia, indicadores ativos, CTAs de destaque |
+| **Destaque Texto** | Azul Ardósia Escuro (`#2D3F54`) | `--highlight-foreground: 212 30% 25%` | `text-highlight-foreground` | `fonoExt.highlightForeground` | Texto sobre `highlight` (contraste AAA) |
+| **Claro** | Azul Claro (`#3C93FA`) | `--brand-light: 213 95% 61%` | `bg-brand-light`, `text-brand-light` | `fonoExt.brandLight` (`colorScheme.secondary`) | Anéis de foco, fim do degradê hero, avatares e acentos |
+| **Escuro (Textos & Shell)** | Azul Ardósia Escuro (`#2D3F54`) | `--foreground: 212 30% 25%` | `text-foreground`, `bg-topbar`, `bg-sidebar` | `colorScheme.onSurface` / `fonoExt.topbarBg` | Títulos, textos principais, Topbar e Sidebar |
+| **Texto Secundário** | Ardósia Suave (`#5e7187`) | `--muted-foreground: 213 18% 45%` | `text-muted-foreground` | `colorScheme.onSurfaceVariant` | Subtítulos, metadados e rótulos auxiliares |
+| **Bordas & Inputs** | Mineral Frio (`#d5e0ec`) | `--border: 213 30% 87%` | `border-border` | `colorScheme.outline` | Bordas de cards, inputs e divisores |
+| **Topbar / Sidebar Texto** | Branco-Gelo (`#f7f9fc`) | `--topbar-foreground: 210 33% 98%` | `text-topbar-foreground` | `fonoExt.topbarForeground` | Texto e ícones sobre Topbar/Sidebar escura |
+| **Status Fácil / Positivo** | Verde Clínico (`#1cb533`) | `--status-easy: 129 78% 40%` | `text-status-easy`, `border-status-easy` | `fonoExt.statusEasy` | Nível fácil, sucesso e borda 3D do botão `highlight` |
+| **Status Médio** | Âmbar (`#b27c34`) | `--status-medium: 38 55% 45%` | `text-status-medium` | `fonoExt.statusMedium` | Nível médio / atenção |
+| **Status Difícil / Erro** | Vermelho (`#ef4444`) | `--destructive: 0 84.2% 60.2%` | `bg-destructive`, `text-destructive` | `colorScheme.error` | Erros de validação e ações destrutivas |
 
-| Papel Visual | Referência de Cor | Variável HSL (`index.css`) | Classe Tailwind | Onde Usar |
-| :--- | :--- | :--- | :--- | :--- |
-| **Fundo Geral** | Branco Puro (`#ffffff`) | `--background: 0 0% 100%` | `bg-background` | Fundo geral da página e workspace |
-| **Containers & Painéis** | Cinza-Gelo Suave (`#f8fafc`) | `--card: 210 20% 98%` | `bg-card` | Containers secundários, métricas e painéis |
-| **Prontuários & Clínico**| Branco Puro (`#ffffff`) | `--card-patient: 0 0% 100%` | `bg-card-patient` | Cards de prontuários e pacientes |
-| **Ações Principais** | Azul Petróleo / Ardósia (`#335c67`) | `--primary: 193 34% 30%` | `bg-primary`, `text-primary` | Botões primários, ícones de destaque |
-| **Hover & Foco Ativo** | Azul Petróleo Escuro (`#223e46`)| `--primary-hover: 193 38% 22%`| `hover:bg-primary-hover` | Hover de botões primários e itens ativos |
-| **Textos & Títulos** | Preto Grafite (`#1d232a`) | `--foreground: 220 20% 14%` | `text-foreground` | Títulos e textos com alto contraste |
-| **Destaque Secundário** | Ardósia Suave (`#64748b`) | `--muted-foreground: 215 16% 47%` | `text-muted-foreground` | Subtítulos, metadados e tags |
-| **Bordas & Divisórias** | Mineral Neutro (`#e2e8f0`)| `--border: 220 13% 91%` | `border-border` | Bordas e divisores sutis |
-| **Sidebar Base** | Preto Suave Grafite (`#181d24`)| `--sidebar-bg: 220 20% 12%` | `bg-sidebar` | Menu lateral escuro e elegante |
-| **Sidebar Texto** | Branco / Gelo (`#f8fafc`) | `--sidebar-foreground: 210 20% 98%`| `text-sidebar-foreground` | Rótulos e itens do menu |
-| **Sidebar Ativa** | Azul Petróleo (`#335c67`) | `--sidebar-active-bg: 193 34% 30%` | `bg-sidebar-active` | Pílula do item ativo |
+### Arquitetura de Shell & Banner de Energia
+- **Topbar (`AppTopbar` na Web / `AppBar` no Flutter)**: Barra superior em Azul Ardósia Escuro (`#2D3F54`) com texto Branco-Gelo (`#f7f9fc`) e acento da marca em Verde Destaque (`#45f55e`).
+- **Sidebar (Web) / NavigationBar (Mobile)**:
+  - Web: Sidebar escura (`#2D3F54`) com pílula ativa em Azul Principal (`#004C94`) e barra vertical em Verde Destaque (`#45f55e`).
+  - Mobile: `NavigationBar` clara (`#ffffff`) com borda superior `#d5e0ec`, indicador ativo suave em Azul Claro (`#e6f1fe`) e ícone/rótulo selecionado em Azul Principal (`#004C94`).
+- **Banner de Energia (Hero)**: Container `rounded-3xl` (`24px`) com degradê linear `Azul Principal (#004C94) → Azul Claro (#3C93FA)`, texto branco, pílula translúcida com ícone em Verde Destaque (`#45f55e`) e CTA tátil quando aplicável.
 
 ---
 
 ## 3. Sensação Tátil ("Juice" de UI) & Micro-interações Gamificadas
 
-A interface da FonoGames combina **conforto visual clínico** com **resposta tátil gamificada** (inspirada em experiências como Duolingo e Afinando o Cérebro), garantindo que cada ação transmita feedback imediato sem poluição visual:
+A interface da FonoGames combina **clareza clínica** com **resposta tátil gamificada**:
 
-* **Botões 3D Táteis (`Button variant="gamified"`):**
+* **Botões 3D Táteis (`Button variant="gamified"` na Web / `FonoGamifiedButton` no Flutter):**
   * Utilizar em CTAs primários, ações de início de jogo/sessão e botões de destaque.
-  * Estilo canônico: `bg-primary text-primary-foreground border-b-4 border-primary-hover` com resposta física ao clique `active:translate-y-[2px] active:border-b-2`.
-* **Entrada em Cascata (Stagger):**
-  * Ao montar o painel ou alternar abas, listas de cards (KPIs, pacientes e `GameCard`) entram em cascata suave com classe `animate-stagger-in` (`opacity: 0 → 1`, `translateY: 12px → 0`) e atraso incremental de `50ms` por item (`animationDelay: ${index * 50}ms`).
-* **Contadores Animados (`AnimatedCounter`):**
-  * Métricas numéricas de resumo (KPIs) devem animar suavemente de `0` até o valor final na montagem (`easeOutCubic`), reforçando dinamismo.
-* **Barras de Progresso com Vida (`AnimatedProgressBar`):**
-  * Barras de evolução terapêutica devem preencher suavemente a partir de `0%` na montagem e exibir um brilho sutil (`animate-progress-shimmer`) correndo sobre a barra preenchida, utilizando exclusivamente tokens semânticos.
-* **Hover em Cards de Jogos e Níveis (Foco no Botão de Ação):**
-  * **Evitar** borda colorida ao redor do card no hover (`hover:border-primary/...`); manter a borda neutra `border-border` com elevação e sombra suaves (`hover:-translate-y-1.5 hover:shadow-md`).
-  * Usar `group` no card para **expandir o botão de ação no hover**:
-    * No `GameCard`: o botão circular de Play (`w-9`) expande fluidamente para pílula com o rótulo **"Jogar"** (`group-hover:w-24`).
-    * Nos cards de seleção de nível (`LevelSelector`): o botão **"Iniciar Nível X"** expande suavemente (`group-hover:scale-[1.03]`, sombra e leve avanço no ícone de Play).
-* **Sincronização de Som de Conclusão:**
-  * O som de fase concluída (`playLevelComplete`) deve tocar **somente quando a tela de resumo/vitória (`GameSummaryCard` / `completedSummary`) for carregada e exibida**, com controle de idempotência por `summary.id` para não tocar duas vezes.
-* **Toasts Ricos (`sonner`), Confete (`canvas-confetti`) & Modal de Vitória:**
-  * Feedbacks de ações e troca de contexto devem usar `toast.success` / `toast.info` / `toast.error` do `sonner` (com ícone, tokens semânticos e barra de tempo animada na base), evitando banners estáticos soltos no layout.
-  * Conclusões de fase/meta disparam `triggerCelebrationConfetti()` e exibem o **Modal de Vitória** (`role="dialog" aria-modal="true"`) com estrelas aparecendo uma por uma (`animate-star-pop`), pílula de `+XP` animado e botão 3D `"Continuar"` (`variant="gamified"`).
-* **Respeito Obrigatório a `prefers-reduced-motion`:**
-  * Todas as micro-interações (stagger, count-up e shimmer) devem ser reduzidas ou desativadas automaticamente quando o usuário tiver `prefers-reduced-motion: reduce` ativo no sistema operacional.
+  * Estilo primário: fundo `Azul Principal (#004C94)`, texto branco, borda inferior `4px` em `Azul Escuro (#003970)` com deslocamento físico ao pressionar (`translateY(+2px)` e borda `2px`).
+  * Estilo energia (sobre fundo escuro/hero): fundo `Verde Destaque (#45f55e)`, texto `#2D3F54`, borda inferior `4px` em `Status Easy (#1cb533)`.
+* **Entrada em Cascata (Stagger):** Listas de cards entram em cascata suave (`50ms` por item), desativada automaticamente com `prefers-reduced-motion` / `MediaQuery.disableAnimations`.
+* **Contadores Animados & Barras de Progresso:** Métricas com `AnimatedCounter` e barras de evolução com `AnimatedProgressBar` (shimmer sutil usando tokens semânticos).
+* **Cards de Jogos (`GameCard`):** Contorno `rounded-3xl` (`24px`), borda neutra `#d5e0ec` com elevação suave no hover e botão de Play expansível (Web) ou toque amplo `>= 48dp` (Mobile), utilizando os 5 temas temáticos (`rose`, `emerald`, `purple`, `blue`, `amber`).
+* **Feedback Rico:** Toasts (`sonner` na Web / `SnackBar` estilizado no Flutter) com tokens semânticos e estados obrigatórios de **Loading** (`Skeleton`), **Empty** e **Error** (com ação de retry).
 
 ---
 
-## 4. Checklist de Validação do Design System
+## 4. Mapeamento Mobile Flutter (`apps/mobile`)
 
-- [ ] **ZERO HARDCODED COLORS NO JSX:** Nenhuma classe `bg-[#...]` ou hexadecimais no TSX. Somente tokens como `bg-background`, `bg-card`, `bg-card-patient`, `bg-primary`, `text-foreground`, `border-border`.
+Toda a identidade visual no app Flutter vive em `apps/mobile/lib/core/theme/app_theme.dart`:
+- **`FonoColors`**: única classe autorizada a declarar `Color(0xFF...)`, espelhando exatamente `packages/shared/src/theme/design-tokens.ts` e `apps/web/src/index.css`.
+- **`FonoThemeExtension`** (`ThemeExtension<FonoThemeExtension>`): expõe `primaryHover`, `highlight`, `highlightHover`, `highlightSubtle`, `highlightForeground`, `brandLight`, `brandLightSubtle`, `topbarBg`, `topbarForeground`, `topbarMuted`, `topbarBorder`, `statusEasy`, `statusMedium`, `statusHard` e os 5 pares de cores de jogos.
+- **`FonoTheme.light()`**: configura `ColorScheme.light`, `scaffoldBackgroundColor` (`#edf3fa`), `AppBarTheme` (`#2D3F54`), `CardThemeData` (`#ffffff`, borda `#d5e0ec`, raio `20-24px`), `NavigationBarThemeData`, `InputDecorationTheme` (borda `#d5e0ec`, foco `#3C93FA`, fundo `#ffffff`), `ElevatedButtonThemeData`, `OutlinedButtonThemeData`, `TextButtonThemeData` e `ChipThemeData`.
+- **Widgets compartilhados (`apps/mobile/lib/core/widgets/`)**:
+  - `FonoGamifiedButton`: botão tátil 3D (`>= 48dp` de altura, borda inferior `4px`, resposta tátil respeitando `MediaQuery.disableAnimations`).
+  - `FonoEnergyBanner`: banner hero em degradê `primary → brandLight` com pílula de status e acento `highlight`.
+
+---
+
+## 5. Checklist de Validação do Design System
+
+- [ ] **ZERO HARDCODED COLORS EM COMPONENTES:** Nenhuma classe `bg-[#...]` no TSX e nenhum `Color(0xFF...)` fora de `apps/mobile/lib/core/theme/app_theme.dart`.
 - [ ] **HIERARQUIA DE SUPERFÍCIES:**
-  - Fundo geral: `bg-background` (Branco gelo).
-  - Painéis, sidebar e métricas: `bg-card` (Bege linho).
-  - Prontuários e fichas clínicas: `bg-card-patient` (Branco puro) com `border-border`.
-- [ ] **TIPOGRAFIA:** Textos principais com `text-foreground` (Musgo suave), sem preto puro.
-- [ ] **INTERAÇÕES & HOVER:** Botões primários com `bg-primary` e `hover:bg-primary-hover`; CTAs principais e ações de jogo com variante tátil 3D (`gamified`).
-- [ ] **MICRO-INTERAÇÕES & ACESSIBILIDADE:** Cards com entrada em cascata (`animate-stagger-in`), KPIs com `AnimatedCounter`, barras de evolução com `AnimatedProgressBar` e suporte a `prefers-reduced-motion`.
-- [ ] **SEM ANÚNCIOS:** Nenhum texto ou botão de "no ads" ou "sem anúncios".
+  - Fundo geral: `bg-background` / `FonoColors.background` (Azul-Gelo Neutro `#edf3fa`).
+  - Cards, painéis e prontuários: `bg-card` / `FonoColors.card` (Branco Puro `#ffffff`) com `border-border` (`#d5e0ec`).
+  - Topbar e Sidebar: `bg-topbar` / `bg-sidebar` / `FonoColors.surfaceDark` (Azul Ardósia Escuro `#2D3F54`) com texto `#f7f9fc`.
+- [ ] **TIPOGRAFIA & CONTRASTE:** Textos principais em `#2D3F54`, secundários em `#5e7187`, contraste mínimo WCAG AA em todos os botões e badges.
+- [ ] **INTERAÇÕES & TATO:** Botões primários com `#004C94` / hover `#003970`; CTAs principais com variante 3D tátil (`gamified` / `FonoGamifiedButton`).
+- [ ] **ACESSIBILIDADE & REDUCED MOTION:** Alvos de toque `>= 48dp`, `Semantics`/`aria-*`, foco visível em `#3C93FA` e respeito a `prefers-reduced-motion` / `disableAnimations`.
+- [ ] **SEM ANÚNCIOS:** Nenhum texto ou botão mencionando "no ads" ou "sem anúncios".

@@ -1,0 +1,235 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/api/generated/api.dart';
+import '../data/auth_repository.dart';
+import '../domain/auth_error_mapper.dart';
+import '../domain/auth_state.dart';
+
+/// Controller central da sessão mobile.
+/// Garante que o PostgreSQL (`AuthSessionResponseDto`) seja a única fonte de verdade
+/// para `role`, `status`, `mustChangePassword` e `nextStep`.
+class AuthController extends Notifier<MobileAuthState> {
+  static const Duration inactivityTimeout = Duration(minutes: 30);
+
+  AuthController({
+    DateTime Function()? clock,
+    this._autoBootstrap = true,
+  }) : _clock = clock ?? (() => DateTime.now().toUtc());
+
+  final DateTime Function() _clock;
+  final bool _autoBootstrap;
+  bool _bootstrapped = false;
+
+  AuthRepository get _repository => ref.read(authRepositoryProvider);
+
+  @override
+  MobileAuthState build() {
+    if (_autoBootstrap && !_bootstrapped) {
+      _bootstrapped = true;
+      Future<void>.microtask(bootstrap);
+    }
+    return const AuthChecking();
+  }
+
+  /// Valida silenciosamente sessão persistida ao abrir o app.
+  Future<void> bootstrap() async {
+    state = const AuthChecking();
+    try {
+      final token = await _repository.readStoredToken();
+      if (token == null || token.isEmpty) {
+        state = const AuthUnauthenticated();
+        return;
+      }
+
+      final lastActivity = await _repository.readLastActivityUtc();
+      if (lastActivity != null &&
+          _clock().difference(lastActivity) >= inactivityTimeout) {
+        await _repository.logout(notifyBackend: false);
+        state = const AuthUnauthenticated(
+          noticeMessage: AuthErrorMapper.inactivityExpiredMessage,
+        );
+        return;
+      }
+
+      final session = await _repository.restoreSession();
+      await _repository.touchActivity();
+      await _applySession(session);
+    } catch (error) {
+      final failure = AuthErrorMapper.fromError(error);
+      if (failure.isNetworkError) {
+        state = AuthNetworkError(message: failure.message);
+        return;
+      }
+      await _repository.logout(notifyBackend: false);
+      state = AuthUnauthenticated(noticeMessage: failure.message);
+    }
+  }
+
+  /// Executa login Firebase + `POST /auth/sync` (ou retoma sync idempotente em retry).
+  Future<String?> login({
+    required String email,
+    required String password,
+  }) async {
+    try {
+      final session = await _repository.signInAndSync(
+        email: email,
+        password: password,
+      );
+      await _applySession(session);
+      return null;
+    } catch (error) {
+      final failure = AuthErrorMapper.fromError(error);
+      if (failure.shouldClearSession) {
+        await _repository.logout(notifyBackend: false);
+      }
+      return failure.message;
+    }
+  }
+
+  /// Retoma sincronização inicial interrompida de forma idempotente.
+  Future<String?> retryInitialSync() async {
+    try {
+      final session = await _repository.retrySyncOnly();
+      await _applySession(session);
+      return null;
+    } catch (error) {
+      final failure = AuthErrorMapper.fromError(error);
+      if (failure.shouldClearSession) {
+        await _repository.logout(notifyBackend: false);
+        state = AuthUnauthenticated(noticeMessage: failure.message);
+      }
+      return failure.message;
+    }
+  }
+
+  /// Conclui a troca obrigatória de senha no primeiro acesso (`US2`).
+  Future<String?> completeForcePasswordChange({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    try {
+      final session = await _repository.changePasswordAndConfirm(
+        currentPassword: currentPassword,
+        newPassword: newPassword,
+      );
+      await _applySession(session);
+      return null;
+    } catch (error) {
+      final failure = AuthErrorMapper.fromError(error);
+      if (failure.shouldClearSession) {
+        await _repository.logout(notifyBackend: false);
+        state = AuthUnauthenticated(noticeMessage: failure.message);
+      }
+      return failure.message;
+    }
+  }
+
+  Future<String?> resendEmailVerification() async {
+    try {
+      await _repository.resendEmailVerification();
+      return null;
+    } catch (error) {
+      return AuthErrorMapper.fromError(error).message;
+    }
+  }
+
+  Future<String?> checkEmailVerificationNow() async {
+    try {
+      final session = await _repository.reloadAndCheckSession();
+      await _applySession(session);
+      if (state is AuthRequiresEmailVerification) {
+        return 'Ainda não detectamos a confirmação do seu e-mail. Verifique sua caixa de entrada ou spam.';
+      }
+      return null;
+    } catch (error) {
+      final failure = AuthErrorMapper.fromError(error);
+      if (failure.shouldClearSession) {
+        await _repository.logout(notifyBackend: false);
+        state = AuthUnauthenticated(noticeMessage: failure.message);
+      }
+      return failure.message;
+    }
+  }
+
+  Future<String?> sendPasswordReset({required String email}) async {
+    try {
+      await _repository.sendPasswordReset(email: email);
+      return null;
+    } catch (error) {
+      return AuthErrorMapper.fromError(error).message;
+    }
+  }
+
+  Future<void> logout({String? noticeMessage, bool notifyBackend = true}) async {
+    await _repository.logout(notifyBackend: notifyBackend);
+    state = AuthUnauthenticated(noticeMessage: noticeMessage);
+  }
+
+  Future<void> handleInactivityTimeout() async {
+    if (!state.hasActiveSession) {
+      return;
+    }
+    await logout(
+      noticeMessage: AuthErrorMapper.inactivityExpiredMessage,
+      notifyBackend: false,
+    );
+  }
+
+  void returnToLogin() {
+    state = const AuthUnauthenticated();
+  }
+
+  Future<void> _applySession(AuthSessionResponseDto session) async {
+    final user = session.user;
+
+    // 1. Conta inativa -> revoga imediatamente
+    if (user.status != AuthSessionResponseDtoUserStatus.active) {
+      await _repository.logout(notifyBackend: false);
+      state = const AuthUnauthenticated(
+        noticeMessage: AuthErrorMapper.accountInactiveMessage,
+      );
+      return;
+    }
+
+    // 2. Restrição estrita de perfis permitidos no mobile (US3 / FR-003)
+    final isAllowedRole =
+        user.role == AuthSessionResponseDtoUserRole.paciente ||
+        user.role == AuthSessionResponseDtoUserRole.autonomo;
+    if (!isAllowedRole) {
+      await _repository.logout(notifyBackend: false);
+      state = AuthRoleBlocked(
+        role: user.role,
+        message: AuthErrorMapper.roleBlockedMessage,
+      );
+      return;
+    }
+
+    // 3. Verificação de e-mail pendente (FR-005)
+    if (session.nextStep == AuthSessionResponseDtoNextStep.verifyEmail) {
+      state = AuthRequiresEmailVerification(session: session);
+      return;
+    }
+
+    // 4. Troca obrigatória de senha no primeiro acesso (US2 / FR-004)
+    if (user.mustChangePassword ||
+        session.nextStep == AuthSessionResponseDtoNextStep.changePassword) {
+      state = AuthRequiresPasswordChange(session: session);
+      return;
+    }
+
+    // 5. MFA opcional ativo pela web -> bloqueio seguro orientativo
+    if (session.nextStep == AuthSessionResponseDtoNextStep.mfaSetup ||
+        session.nextStep == AuthSessionResponseDtoNextStep.mfaVerify) {
+      await _repository.logout(notifyBackend: false);
+      state = const AuthRequiresMfaUnsupported(
+        message: AuthErrorMapper.mfaUnsupportedMessage,
+      );
+      return;
+    }
+
+    // 6. Sessão pronta para o shell inicial
+    state = AuthAuthenticated(session: session);
+  }
+}
+
+final authControllerProvider =
+    NotifierProvider<AuthController, MobileAuthState>(AuthController.new);

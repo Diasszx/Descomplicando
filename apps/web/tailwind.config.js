@@ -16,7 +16,29 @@ export default {
           hover: 'hsl(var(--primary-hover))',
           foreground: 'hsl(var(--primary-foreground))',
         },
+        highlight: {
+          DEFAULT: 'hsl(var(--highlight))',
+          hover: 'hsl(var(--highlight-hover))',
+          subtle: 'hsl(var(--highlight-subtle))',
+          foreground: 'hsl(var(--highlight-foreground))',
+        },
+        surface: {
+          dark: 'hsl(var(--surface-dark))',
+          'dark-foreground': 'hsl(var(--surface-dark-foreground))',
+        },
+        topbar: {
+          DEFAULT: 'hsl(var(--topbar-bg))',
+          foreground: 'hsl(var(--topbar-foreground))',
+          muted: 'hsl(var(--topbar-muted))',
+          border: 'hsl(var(--topbar-border))',
+        },
         brand: {
+          light: {
+            DEFAULT: 'hsl(var(--brand-light))',
+            hover: 'hsl(var(--brand-light-hover))',
+            subtle: 'hsl(var(--brand-light-subtle))',
+            foreground: 'hsl(var(--brand-light-foreground))',
+          },
           teal: {
             DEFAULT: 'hsl(var(--brand-teal))',
             hover: 'hsl(var(--brand-teal-hover))',

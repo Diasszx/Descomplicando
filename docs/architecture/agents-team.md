@@ -23,7 +23,7 @@ Este documento consolida a estrutura, responsabilidades e os **guardrails de seg
 
 ## 2. Especialista Front-end (`fono-frontend-specialist`)
 * **Referência:** **Seção 6.1 do Manual Técnico** e Skill canônica [`fono-ui-design-system`](file:///.agents/skills/fono-ui-design-system/SKILL.md).
-* **Escopo:** `apps/web` (React + Vite) e `apps/mobile` (React Native).
+* **Escopo:** `apps/web` (React + Vite). *(O app mobile `apps/mobile` em Flutter passou para a responsabilidade do `fono-flutter-specialist` — Seção 6.)*
 * **Identidade Visual Oficial (Dashboard & Cards):**
   * **Estrutura Base (Layout Geral):** Fundo suave em off-white (`slate-50`), Sidebar com botões em formato de pílula arredondada (item ativo em tom pastel amarelo/âmbar suave), e cabeçalho com Overview, sininho de notificações e 4 cartões horizontais de métricas/KPIs (Em andamento, Concluídos, Categorias, Conquistas).
   * **Cards de Exercícios/Jogos (Padrão Banner Ilustrado + Hover Dinâmico):**
@@ -100,3 +100,21 @@ Este documento consolida a estrutura, responsabilidades e os **guardrails de seg
   * Segue integralmente o Design System oficial (`fono-ui-design-system`) — zero cores hardcoded no JSX.
   * Isola cada jogo em sua própria feature, sem alterar autenticação, RBAC, MFA ou banco de dados.
   * Exige validação automática de `typecheck` e testes unitários antes da entrega.
+  * **Handoff Obrigatório para Flutter:** Toda criação ou alteração de jogo **DEVE** ser registrada em [`docs/mobile-sync/pending-games.md`](file:///docs/mobile-sync/pending-games.md) e oferecer acionamento imediato do `/fono-flutter-specialist` para manter paridade de regras, níveis e telemetria no mobile.
+
+---
+
+## 6. Especialista Mobile Flutter (`fono-flutter-specialist` — comando `/fono-flutter-specialist`)
+* **Como invocar no Antigravity:** Digite `/fono-flutter-specialist` no chat (Skill de workspace em [`.agents/skills/fono-flutter-specialist/SKILL.md`](file:///.agents/skills/fono-flutter-specialist/SKILL.md)).
+* **Escopo:** Desenvolvimento e manutenção do app Android/iOS do paciente em `apps/mobile` (Flutter/Dart), substituindo a base anterior em Expo.
+* **Pilares Técnicos:**
+  * **Fonte de Verdade via OpenAPI:** `apps/api` (NestJS + `nestjs-zod`) expõe `openapi.json`, e o agente Flutter **executa obrigatoriamente** `pnpm openapi:generate` → `cd apps/mobile` → `dart run swagger_parser` → `dart run build_runner build` para manter `lib/core/api/generated/` (`dio` + `retrofit` + `json_serializable`) sempre atualizado.
+  * **Jogos & Paridade Web ↔ Mobile:** Consome e baixa a fila em [`docs/mobile-sync/pending-games.md`](file:///docs/mobile-sync/pending-games.md), usando Widgets nativos para jogos simples e **Flame** para jogos 2D com física/animação (ex: estilo Pou).
+  * **Notificações Estilo Duolingo:** Combina notificações locais (`flutter_local_notifications`) para lembretes diários offline com Push Remotas (`firebase_messaging` — FCM) disparadas pelo `apps/api`.
+  * **Identidade Visual:** Espelha os tokens semânticos de `fono-ui-design-system` em `lib/core/theme/app_theme.dart`.
+* **Guardrails Inegociáveis (Mobile):**
+  * ❌ **NUNCA** criar DTOs/models de API manualmente em Dart — exigir geração via `openapi.json`.
+  * ❌ **NUNCA** salvar tokens sensíveis em `SharedPreferences` — usar `flutter_secure_storage`.
+  * ❌ **NUNCA** espalhar `Color(0x...)` hardcoded nos widgets fora de `lib/core/theme/`.
+  * ❌ **NUNCA** incluir propagandas, anúncios ou menções a "sem anúncios".
+  * ✅ Sempre rodar `flutter analyze` e `flutter test` antes de concluir tarefas (quando o SDK Flutter estiver disponível no ambiente).

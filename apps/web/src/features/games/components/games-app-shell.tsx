@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Gamepad2, History, Home } from 'lucide-react';
+import { Gamepad2, History, Home, Users } from 'lucide-react';
 import { ROLE_HOME_ROUTES, type UserRole } from '@fono/shared';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { RoleHomeShell, type RoleNavItem } from '@/features/auth/components/role-home-shell';
@@ -12,8 +12,8 @@ const ROLE_LABELS: Record<UserRole, string> = {
 };
 
 export interface GamesAppShellProps {
-  pageTitle: string;
-  pageSubtitle: string;
+  pageTitle?: string | undefined;
+  pageSubtitle?: string | undefined;
   children: ReactNode;
 }
 
@@ -24,6 +24,9 @@ export function GamesAppShell({ pageTitle, pageSubtitle, children }: GamesAppShe
 
   const navItems: RoleNavItem[] = [
     { id: 'home', label: 'Início', icon: Home, to: homeRoute },
+    ...(role === 'PROFISSIONAL'
+      ? [{ id: 'patients', label: 'Meus Pacientes', icon: Users, to: '/pacientes' }]
+      : []),
     { id: 'games', label: 'Jogos', icon: Gamepad2, to: '/jogos' },
     { id: 'history', label: 'Histórico', icon: History, to: '/jogos/historico' },
   ];
@@ -31,8 +34,8 @@ export function GamesAppShell({ pageTitle, pageSubtitle, children }: GamesAppShe
   return (
     <RoleHomeShell
       roleLabel={ROLE_LABELS[role]}
-      pageTitle={pageTitle}
-      pageSubtitle={pageSubtitle}
+      {...(pageTitle ? { pageTitle } : {})}
+      {...(pageSubtitle ? { pageSubtitle } : {})}
       navItems={navItems}
       showOptionalMfaAction={role === 'PACIENTE' || role === 'AUTONOMO'}
     >

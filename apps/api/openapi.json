@@ -1,0 +1,1688 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "getHealth",
+        "summary": "Verifica saúde da API e banco de dados",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/auth/sync": {
+      "post": {
+        "operationId": "syncAuth",
+        "summary": "Sincroniza usuário Firebase com o PostgreSQL",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SyncAuthRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthSessionResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "auth"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "operationId": "getAuthMe",
+        "summary": "Retorna sessão e perfil atual do usuário",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthSessionResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "auth"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/auth/password-changed": {
+      "post": {
+        "operationId": "confirmPasswordChanged",
+        "summary": "Confirma troca de senha obrigatória",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthSessionResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "auth"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/auth/mfa/setup": {
+      "post": {
+        "operationId": "setupMfa",
+        "summary": "Inicia configuração de MFA TOTP",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MfaSetupResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "auth"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/auth/mfa/verify": {
+      "post": {
+        "operationId": "AuthController_verifyMfa",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "auth"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "operationId": "AuthController_logout",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "auth"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/auth/admin/users/{userId}/mfa/reset": {
+      "post": {
+        "operationId": "AuthController_adminResetMfa",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "auth"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/games": {
+      "get": {
+        "operationId": "listGamesCatalog",
+        "summary": "Lista catálogo de jogos disponíveis para o usuário",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameCatalogResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "games"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/games/sessions": {
+      "post": {
+        "operationId": "startGameSession",
+        "summary": "Inicia uma sessão de jogo",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartGameSessionRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StartGameSessionResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "games"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/games/sessions/history": {
+      "get": {
+        "operationId": "listGameSessionHistory",
+        "summary": "Lista histórico de sessões de jogo",
+        "parameters": [
+          {
+            "name": "patientId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameSessionHistoryResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "games"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/games/sessions/{sessionId}": {
+      "get": {
+        "operationId": "getGameSessionDetail",
+        "summary": "Obtém detalhes e tentativas de uma sessão",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameSessionDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "games"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/games/sessions/{sessionId}/attempts": {
+      "post": {
+        "operationId": "recordGameAttempt",
+        "summary": "Registra uma tentativa de rodada na sessão",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordGameAttemptRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameAttemptResponseDto"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameAttemptResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "games"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/games/sessions/{sessionId}/finish": {
+      "patch": {
+        "operationId": "finishGameSession",
+        "summary": "Encerra uma sessão de jogo e calcula telemetria",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinishGameSessionRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameSessionSummaryDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "games"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/games/{slug}": {
+      "get": {
+        "operationId": "getGameBySlug",
+        "summary": "Obtém detalhes e níveis de um jogo pelo slug",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "patientId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameDetailResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "games"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/admin/games": {
+      "post": {
+        "operationId": "AdminGamesController_upsertGame",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/admin/games/{gameId}/levels/{levelNumber}": {
+      "put": {
+        "operationId": "AdminGamesController_upsertGameLevel",
+        "parameters": [
+          {
+            "name": "gameId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "levelNumber",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/admin/plans/{planId}/games": {
+      "post": {
+        "operationId": "AdminGamesController_assignPlanGames",
+        "parameters": [
+          {
+            "name": "planId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/patients/context-options": {
+      "get": {
+        "operationId": "PatientsController_listContextOptions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    }
+  },
+  "info": {
+    "title": "FonoGames API",
+    "description": "Contrato oficial da API da FonoGames (fonte única de verdade para Web e Mobile Flutter).",
+    "version": "0.1.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http",
+        "description": "Token ID JWT emitido pelo Firebase Authentication"
+      }
+    },
+    "schemas": {
+      "HealthResponseDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "degraded"
+            ]
+          },
+          "service": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^\\d+\\.\\d+\\.\\d+.*$"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "database": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "service",
+          "version",
+          "timestamp"
+        ]
+      },
+      "SyncAuthRequestDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "AuthSessionResponseDto": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 254,
+                "format": "email"
+              },
+              "emailVerified": {
+                "type": "boolean"
+              },
+              "role": {
+                "type": "string",
+                "enum": [
+                  "ADMIN",
+                  "PROFISSIONAL",
+                  "PACIENTE",
+                  "AUTONOMO"
+                ]
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "ACTIVE",
+                  "INACTIVE"
+                ]
+              },
+              "mustChangePassword": {
+                "type": "boolean"
+              },
+              "mfaRequired": {
+                "type": "boolean"
+              },
+              "mfaEnabled": {
+                "type": "boolean"
+              },
+              "lastLoginAt": {
+                "type": "string",
+                "format": "date-time",
+                "nullable": true
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "email",
+              "emailVerified",
+              "role",
+              "status",
+              "mustChangePassword",
+              "mfaRequired",
+              "mfaEnabled",
+              "lastLoginAt"
+            ]
+          },
+          "nextStep": {
+            "type": "string",
+            "enum": [
+              "VERIFY_EMAIL",
+              "CHANGE_PASSWORD",
+              "MFA_SETUP",
+              "MFA_VERIFY",
+              "READY"
+            ]
+          },
+          "mfaVerifiedForCurrentLogin": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "user",
+          "nextStep",
+          "mfaVerifiedForCurrentLogin"
+        ]
+      },
+      "MfaSetupResponseDto": {
+        "type": "object",
+        "properties": {
+          "otpauthUri": {
+            "type": "string"
+          },
+          "manualEntryKey": {
+            "type": "string",
+            "minLength": 16
+          },
+          "issuer": {
+            "type": "string",
+            "enum": [
+              "FonoGames"
+            ]
+          },
+          "accountName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 254,
+            "format": "email"
+          }
+        },
+        "required": [
+          "otpauthUri",
+          "manualEntryKey",
+          "issuer",
+          "accountName"
+        ]
+      },
+      "GameCatalogResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "slug": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 150
+                },
+                "description": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "categoryLabel": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "theme": {
+                  "type": "string",
+                  "enum": [
+                    "ROSE",
+                    "EMERALD",
+                    "PURPLE",
+                    "BLUE",
+                    "AMBER"
+                  ]
+                },
+                "coverImagePath": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300,
+                  "nullable": true
+                },
+                "mechanicType": {
+                  "type": "string",
+                  "enum": [
+                    "ASSOCIACAO",
+                    "MEMORIA",
+                    "SEQUENCIA"
+                  ]
+                },
+                "runtimeType": {
+                  "type": "string",
+                  "enum": [
+                    "INTERNAL",
+                    "EXTERNAL_IFRAME"
+                  ]
+                },
+                "levelsCount": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "exclusiveMinimum": false
+                }
+              },
+              "required": [
+                "id",
+                "slug",
+                "name",
+                "description",
+                "categoryLabel",
+                "theme",
+                "coverImagePath",
+                "mechanicType",
+                "runtimeType",
+                "levelsCount"
+              ]
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "StartGameSessionRequestDto": {
+        "type": "object",
+        "properties": {
+          "gameId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "levelId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patientId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "gameId",
+          "levelId"
+        ]
+      },
+      "StartGameSessionResponseDto": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "gameId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "levelId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patientId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "CLINICA_PRESENCIAL",
+              "CASA_REMOTO",
+              "TESTE_PROFISSIONAL_AUTONOMO"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "IN_PROGRESS"
+            ]
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "sessionId",
+          "gameId",
+          "levelId",
+          "patientId",
+          "origin",
+          "status",
+          "startedAt"
+        ]
+      },
+      "GameSessionHistoryResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "gameId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "gameName": {
+                  "type": "string"
+                },
+                "gameSlug": {
+                  "type": "string"
+                },
+                "levelId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "levelNumber": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "exclusiveMinimum": false
+                },
+                "levelTitle": {
+                  "type": "string"
+                },
+                "patientId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "nullable": true
+                },
+                "patientName": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "origin": {
+                  "type": "string",
+                  "enum": [
+                    "CLINICA_PRESENCIAL",
+                    "CASA_REMOTO",
+                    "TESTE_PROFISSIONAL_AUTONOMO"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "IN_PROGRESS",
+                    "COMPLETED",
+                    "ABANDONED"
+                  ]
+                },
+                "startedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "endedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "nullable": true
+                },
+                "correctCount": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "exclusiveMinimum": false
+                },
+                "errorCount": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "exclusiveMinimum": false
+                },
+                "totalAttempts": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "exclusiveMinimum": false
+                },
+                "durationSeconds": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "exclusiveMinimum": false
+                },
+                "accuracyPercentage": {
+                  "type": "number",
+                  "minimum": 0,
+                  "exclusiveMinimum": false,
+                  "maximum": 100,
+                  "exclusiveMaximum": false
+                }
+              },
+              "required": [
+                "id",
+                "gameId",
+                "gameName",
+                "gameSlug",
+                "levelId",
+                "levelNumber",
+                "levelTitle",
+                "patientId",
+                "patientName",
+                "origin",
+                "status",
+                "startedAt",
+                "endedAt",
+                "correctCount",
+                "errorCount",
+                "totalAttempts",
+                "durationSeconds",
+                "accuracyPercentage"
+              ]
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "GameSessionDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "gameId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "gameName": {
+            "type": "string"
+          },
+          "gameSlug": {
+            "type": "string"
+          },
+          "levelId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "levelNumber": {
+            "type": "integer",
+            "minimum": 1,
+            "exclusiveMinimum": false
+          },
+          "levelTitle": {
+            "type": "string"
+          },
+          "patientId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "patientName": {
+            "type": "string",
+            "nullable": true
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "CLINICA_PRESENCIAL",
+              "CASA_REMOTO",
+              "TESTE_PROFISSIONAL_AUTONOMO"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "IN_PROGRESS",
+              "COMPLETED",
+              "ABANDONED"
+            ]
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "correctCount": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": false
+          },
+          "errorCount": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": false
+          },
+          "totalAttempts": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": false
+          },
+          "durationSeconds": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": false
+          },
+          "accuracyPercentage": {
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMinimum": false,
+            "maximum": 100,
+            "exclusiveMaximum": false
+          },
+          "attempts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "sequenceOrder": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "exclusiveMinimum": false
+                },
+                "roundNumber": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "exclusiveMinimum": false
+                },
+                "stimulusId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "stimulusLabel": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "selectedOptionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "selectedOptionLabel": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "isCorrect": {
+                  "type": "boolean"
+                },
+                "reactionTimeMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "exclusiveMinimum": false,
+                  "maximum": 300000,
+                  "exclusiveMaximum": false
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "sessionId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "sequenceOrder",
+                "roundNumber",
+                "stimulusId",
+                "stimulusLabel",
+                "selectedOptionId",
+                "selectedOptionLabel",
+                "isCorrect",
+                "reactionTimeMs",
+                "id",
+                "sessionId",
+                "createdAt"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "gameId",
+          "gameName",
+          "gameSlug",
+          "levelId",
+          "levelNumber",
+          "levelTitle",
+          "patientId",
+          "patientName",
+          "origin",
+          "status",
+          "startedAt",
+          "endedAt",
+          "correctCount",
+          "errorCount",
+          "totalAttempts",
+          "durationSeconds",
+          "accuracyPercentage",
+          "attempts"
+        ]
+      },
+      "RecordGameAttemptRequestDto": {
+        "type": "object",
+        "properties": {
+          "sequenceOrder": {
+            "type": "integer",
+            "minimum": 1,
+            "exclusiveMinimum": false
+          },
+          "roundNumber": {
+            "type": "integer",
+            "minimum": 1,
+            "exclusiveMinimum": false
+          },
+          "stimulusId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "stimulusLabel": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "selectedOptionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "selectedOptionLabel": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "isCorrect": {
+            "type": "boolean"
+          },
+          "reactionTimeMs": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": false,
+            "maximum": 300000,
+            "exclusiveMaximum": false
+          }
+        },
+        "required": [
+          "sequenceOrder",
+          "roundNumber",
+          "stimulusId",
+          "stimulusLabel",
+          "selectedOptionId",
+          "selectedOptionLabel",
+          "isCorrect",
+          "reactionTimeMs"
+        ]
+      },
+      "GameAttemptResponseDto": {
+        "type": "object",
+        "properties": {
+          "sequenceOrder": {
+            "type": "integer",
+            "minimum": 1,
+            "exclusiveMinimum": false
+          },
+          "roundNumber": {
+            "type": "integer",
+            "minimum": 1,
+            "exclusiveMinimum": false
+          },
+          "stimulusId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "stimulusLabel": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "selectedOptionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "selectedOptionLabel": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "isCorrect": {
+            "type": "boolean"
+          },
+          "reactionTimeMs": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": false,
+            "maximum": 300000,
+            "exclusiveMaximum": false
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sessionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "sequenceOrder",
+          "roundNumber",
+          "stimulusId",
+          "stimulusLabel",
+          "selectedOptionId",
+          "selectedOptionLabel",
+          "isCorrect",
+          "reactionTimeMs",
+          "id",
+          "sessionId",
+          "createdAt"
+        ]
+      },
+      "FinishGameSessionRequestDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "COMPLETED",
+              "ABANDONED"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "GameSessionSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "gameId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "gameName": {
+            "type": "string"
+          },
+          "gameSlug": {
+            "type": "string"
+          },
+          "levelId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "levelNumber": {
+            "type": "integer",
+            "minimum": 1,
+            "exclusiveMinimum": false
+          },
+          "levelTitle": {
+            "type": "string"
+          },
+          "patientId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "patientName": {
+            "type": "string",
+            "nullable": true
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "CLINICA_PRESENCIAL",
+              "CASA_REMOTO",
+              "TESTE_PROFISSIONAL_AUTONOMO"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "IN_PROGRESS",
+              "COMPLETED",
+              "ABANDONED"
+            ]
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "correctCount": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": false
+          },
+          "errorCount": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": false
+          },
+          "totalAttempts": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": false
+          },
+          "durationSeconds": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": false
+          },
+          "accuracyPercentage": {
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMinimum": false,
+            "maximum": 100,
+            "exclusiveMaximum": false
+          }
+        },
+        "required": [
+          "id",
+          "gameId",
+          "gameName",
+          "gameSlug",
+          "levelId",
+          "levelNumber",
+          "levelTitle",
+          "patientId",
+          "patientName",
+          "origin",
+          "status",
+          "startedAt",
+          "endedAt",
+          "correctCount",
+          "errorCount",
+          "totalAttempts",
+          "durationSeconds",
+          "accuracyPercentage"
+        ]
+      },
+      "GameDetailResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slug": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "categoryLabel": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "theme": {
+            "type": "string",
+            "enum": [
+              "ROSE",
+              "EMERALD",
+              "PURPLE",
+              "BLUE",
+              "AMBER"
+            ]
+          },
+          "coverImagePath": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "nullable": true
+          },
+          "mechanicType": {
+            "type": "string",
+            "enum": [
+              "ASSOCIACAO",
+              "MEMORIA",
+              "SEQUENCIA"
+            ]
+          },
+          "runtimeType": {
+            "type": "string",
+            "enum": [
+              "INTERNAL",
+              "EXTERNAL_IFRAME"
+            ]
+          },
+          "levelsCount": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": false
+          },
+          "externalUrl": {
+            "type": "string",
+            "format": "uri",
+            "nullable": true
+          },
+          "levels": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "levelNumber": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "exclusiveMinimum": false
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "difficultyLabel": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60
+                },
+                "config": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "mechanicType": {
+                          "type": "string",
+                          "enum": [
+                            "ASSOCIACAO"
+                          ]
+                        },
+                        "rounds": {
+                          "type": "array",
+                          "minItems": 1,
+                          "maxItems": 20,
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "stimulusId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "stimulusLabel": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 120
+                              },
+                              "audioPath": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 300
+                              },
+                              "correctOptionId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "options": {
+                                "type": "array",
+                                "minItems": 2,
+                                "maxItems": 4,
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "optionId": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 64
+                                    },
+                                    "label": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 120
+                                    },
+                                    "imagePath": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 300
+                                    },
+                                    "imageAlt": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 160
+                                    }
+                                  },
+                                  "required": [
+                                    "optionId",
+                                    "label",
+                                    "imagePath",
+                                    "imageAlt"
+                                  ]
+                                }
+                              }
+                            },
+                            "required": [
+                              "stimulusId",
+                              "stimulusLabel",
+                              "audioPath",
+                              "correctOptionId",
+                              "options"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "mechanicType",
+                        "rounds"
+                      ]
+                    }
+                  ]
+                },
+                "isUnlocked": {
+                  "type": "boolean"
+                },
+                "isCompleted": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "levelNumber",
+                "title",
+                "difficultyLabel",
+                "config",
+                "isUnlocked",
+                "isCompleted"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "description",
+          "categoryLabel",
+          "theme",
+          "coverImagePath",
+          "mechanicType",
+          "runtimeType",
+          "levelsCount",
+          "externalUrl",
+          "levels"
+        ]
+      }
+    }
+  }
+}
