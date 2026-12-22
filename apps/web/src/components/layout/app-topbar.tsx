@@ -140,7 +140,7 @@ export const AppTopbar: React.FC<AppTopbarProps> = ({
 
   return (
     <>
-      <header className="sticky top-0 z-40 w-full bg-shell-bar text-topbar-foreground border-b border-topbar-foreground/15 shadow-sm">
+      <header className="sticky top-0 z-40 w-full bg-topbar text-topbar-foreground border-b border-topbar-border shadow-sm">
         <div className="flex h-16 items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           {/* ESQUERDA: Menu mobile + Logo e nome do projeto */}
           <div className="flex items-center gap-3 min-w-0">
@@ -181,7 +181,7 @@ export const AppTopbar: React.FC<AppTopbarProps> = ({
                   />
                 </svg>
                 <span
-                  className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-highlight ring-2 ring-surface-dark/70"
+                  className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-highlight ring-2 ring-topbar"
                   aria-hidden="true"
                 />
               </div>
@@ -202,7 +202,7 @@ export const AppTopbar: React.FC<AppTopbarProps> = ({
             <div
               role="status"
               aria-live="polite"
-              className="hidden sm:inline-flex items-center gap-2 rounded-full border border-highlight/50 bg-surface-dark/40 px-3 py-1 text-xs text-topbar-foreground min-w-0"
+              className="hidden sm:inline-flex items-center gap-2 rounded-full border border-highlight/50 bg-primary-hover/80 px-3 py-1 text-xs text-topbar-foreground min-w-0"
             >
               <span className="h-2 w-2 shrink-0 rounded-full bg-highlight" aria-hidden="true" />
               <span className="hidden md:inline text-topbar-muted">Paciente:</span>
@@ -229,7 +229,7 @@ export const AppTopbar: React.FC<AppTopbarProps> = ({
                 )}
               >
                 {isSearchOpen ? (
-                  <div className="flex h-9 w-full items-center gap-2 rounded-xl border border-brand-light/60 bg-surface-dark/45 px-2.5 focus-within:ring-2 focus-within:ring-ring transition-all">
+                  <div className="flex h-9 w-full items-center gap-2 rounded-xl border border-brand-light/60 bg-primary-hover/80 px-2.5 focus-within:ring-2 focus-within:ring-ring transition-all">
                     <Search className="h-4 w-4 shrink-0 text-brand-light" aria-hidden="true" />
                     <input
                       ref={searchInputRef}
@@ -296,7 +296,7 @@ export const AppTopbar: React.FC<AppTopbarProps> = ({
                     )}
                   </span>
                   <span
-                    className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-highlight ring-2 ring-surface-dark/70"
+                    className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-highlight ring-2 ring-topbar"
                     aria-hidden="true"
                   />
                 </span>

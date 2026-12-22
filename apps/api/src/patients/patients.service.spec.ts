@@ -261,6 +261,13 @@ describe('PatientsService', () => {
     });
     const txPlanGamesDeleteMany = jest.fn().mockResolvedValue({ count: 1 });
     const txPlanGamesCreateMany = jest.fn().mockResolvedValue({ count: 1 });
+    const txWeeklyGoalUpsert = jest.fn().mockResolvedValue({
+      daysOfWeek: [1, 3, 5],
+      reminderTime: '18:00',
+      timezone: 'America/Sao_Paulo',
+      isEnabled: true,
+      patientNotificationsEnabled: true,
+    });
 
     const prisma = {
       professional: {
@@ -271,6 +278,7 @@ describe('PatientsService', () => {
           id: '44444444-4444-4444-8444-444444444444',
           userId: '33333333-3333-4333-8333-333333333333',
           user: { email: 'pedro@paciente.fonogames.com', lastLoginAt: null },
+          weeklyGoal: null,
           therapeuticPlans: [{ id: '66666666-6666-4666-8666-666666666666', status: 'ACTIVE' }],
         }),
       },
@@ -286,6 +294,9 @@ describe('PatientsService', () => {
           },
         ]),
       },
+      gameSession: {
+        findMany: jest.fn().mockResolvedValue([]),
+      },
       $transaction: jest
         .fn()
         .mockImplementation(async (callback: (tx: unknown) => Promise<unknown>) =>
@@ -295,6 +306,9 @@ describe('PatientsService', () => {
             therapeuticPlanGame: {
               deleteMany: txPlanGamesDeleteMany,
               createMany: txPlanGamesCreateMany,
+            },
+            patientWeeklyGoal: {
+              upsert: txWeeklyGoalUpsert,
             },
           }),
         ),
@@ -309,10 +323,17 @@ describe('PatientsService', () => {
         birthDate: '2019-05-15',
         ageGroup: 'Escolar (6-9)',
         gameIds: [REAL_GAME_ID],
+        weeklyGoal: {
+          daysOfWeek: [1, 3, 5],
+          reminderTime: '18:00',
+        },
       },
     );
 
     expect(result.patient.name).toBe('Pedro Atualizado');
+    expect(result.patient.weeklyGoal.targetDaysPerWeek).toBe(3);
+    expect(result.patient.weeklyGoal.reminderTime).toBe('18:00');
+    expect(txWeeklyGoalUpsert).toHaveBeenCalled();
     expect(txUserUpdate).toHaveBeenCalled();
     expect(txPlanGamesDeleteMany).toHaveBeenCalledWith({
       where: { planId: '66666666-6666-4666-8666-666666666666' },

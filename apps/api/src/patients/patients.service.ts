@@ -4,21 +4,27 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
-import type {
-  ClinicalPatientsContextResponse,
-  CreatePatientRequest,
-  CreatePatientResponse,
-  PatientReleasedGame,
-  PatientsListResponse,
-  PatientSummary,
-  UpdatePatientRequest,
-  UpdatePatientResponse,
+import {
+  DEFAULT_WEEKLY_GOAL_TIMEZONE,
+  type ClinicalPatientsContextResponse,
+  type CreatePatientRequest,
+  type CreatePatientResponse,
+  type PatientReleasedGame,
+  type PatientsListResponse,
+  type PatientSummary,
+  type UpdatePatientRequest,
+  type UpdatePatientResponse,
 } from '@fono/shared';
 import { PrismaService } from '../prisma/prisma.service';
 import { StructuredLoggerService } from '../common/logger/structured-logger.service';
 import { FirebaseAdminService } from '../auth/firebase-admin.service';
 import type { CurrentAuthUser } from '../auth/decorators/current-user.decorator';
+import {
+  WeeklyGoalProgressService,
+  type WeeklyGoalConfigRecord,
+} from '../notifications/weekly-goal-progress.service';
 
 function formatDateOnly(date: Date): string {
   return date.toISOString().slice(0, 10);
@@ -42,10 +48,16 @@ function isPrismaUniqueConstraintError(error: unknown): boolean {
 export class PatientsService {
   private readonly logger = new StructuredLoggerService();
 
+  private readonly weeklyGoalProgressService: WeeklyGoalProgressService;
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly firebaseAdminService: FirebaseAdminService,
-  ) {}
+    @Optional() weeklyGoalProgressService?: WeeklyGoalProgressService,
+  ) {
+    this.weeklyGoalProgressService =
+      weeklyGoalProgressService ?? new WeeklyGoalProgressService(prisma);
+  }
 
   private assertProfessional(actor: CurrentAuthUser, message: string): void {
     if (actor.role !== 'PROFISSIONAL' && actor.role !== 'AUTONOMO') {
@@ -152,6 +164,15 @@ export class PatientsService {
             lastLoginAt: true,
           },
         },
+        weeklyGoal: {
+          select: {
+            daysOfWeek: true,
+            reminderTime: true,
+            timezone: true,
+            isEnabled: true,
+            patientNotificationsEnabled: true,
+          },
+        },
         therapeuticPlans: {
           where: { deletedAt: null },
           orderBy: { createdAt: 'desc' },
@@ -188,6 +209,13 @@ export class PatientsService {
       },
     });
 
+    const progressMap = await this.weeklyGoalProgressService.getProgressMapForPatients(
+      patients.map((patient) => ({
+        id: patient.id,
+        weeklyGoal: patient.weeklyGoal ?? null,
+      })),
+    );
+
     return {
       items: patients.map((patient): PatientSummary => {
         const latestPlan = patient.therapeuticPlans[0];
@@ -202,6 +230,13 @@ export class PatientsService {
           }),
         );
 
+        const weeklyGoal =
+          progressMap.get(patient.id) ??
+          this.weeklyGoalProgressService.buildProgressFromCompletedDates(
+            patient.weeklyGoal ?? null,
+            [],
+          );
+
         return {
           id: patient.id,
           userId: patient.userId,
@@ -214,6 +249,7 @@ export class PatientsService {
           lastLoginAt: patient.user.lastLoginAt ? patient.user.lastLoginAt.toISOString() : null,
           createdAt: patient.createdAt.toISOString(),
           releasedGames,
+          weeklyGoal,
         };
       }),
     };
@@ -343,10 +379,34 @@ export class PatientsService {
           skipDuplicates: true,
         });
 
+        let createdWeeklyGoal: WeeklyGoalConfigRecord | null = null;
+        if (input.weeklyGoal) {
+          const isEnabled =
+            input.weeklyGoal.daysOfWeek.length > 0 && Boolean(input.weeklyGoal.reminderTime);
+          createdWeeklyGoal = await tx.patientWeeklyGoal.create({
+            data: {
+              patientId: createdPatient.id,
+              daysOfWeek: input.weeklyGoal.daysOfWeek,
+              reminderTime: isEnabled ? input.weeklyGoal.reminderTime : null,
+              timezone: DEFAULT_WEEKLY_GOAL_TIMEZONE,
+              isEnabled,
+              patientNotificationsEnabled: true,
+            },
+            select: {
+              daysOfWeek: true,
+              reminderTime: true,
+              timezone: true,
+              isEnabled: true,
+              patientNotificationsEnabled: true,
+            },
+          });
+        }
+
         return {
           user: createdUser,
           patient: createdPatient,
           plan: createdPlan,
+          weeklyGoal: createdWeeklyGoal,
         };
       });
 
@@ -358,6 +418,11 @@ export class PatientsService {
           releasedGamesCount: activeGames.length,
         },
         'PatientsService',
+      );
+
+      const weeklyGoalProgress = this.weeklyGoalProgressService.buildProgressFromCompletedDates(
+        created.weeklyGoal,
+        [],
       );
 
       return {
@@ -380,6 +445,7 @@ export class PatientsService {
             mechanicType: game.mechanicType,
             levelsCount: game._count.levels,
           })),
+          weeklyGoal: weeklyGoalProgress,
         },
       };
     } catch (error) {
@@ -424,6 +490,15 @@ export class PatientsService {
         id: true,
         userId: true,
         user: { select: { email: true, lastLoginAt: true } },
+        weeklyGoal: {
+          select: {
+            daysOfWeek: true,
+            reminderTime: true,
+            timezone: true,
+            isEnabled: true,
+            patientNotificationsEnabled: true,
+          },
+        },
         therapeuticPlans: {
           where: { deletedAt: null },
           orderBy: { createdAt: 'desc' },
@@ -525,7 +600,36 @@ export class PatientsService {
         skipDuplicates: true,
       });
 
-      return { patient: updatedPatient, planId, planStatus };
+      let updatedWeeklyGoal: WeeklyGoalConfigRecord | null = existingPatient.weeklyGoal ?? null;
+      if (input.weeklyGoal) {
+        const isEnabled =
+          input.weeklyGoal.daysOfWeek.length > 0 && Boolean(input.weeklyGoal.reminderTime);
+        updatedWeeklyGoal = await tx.patientWeeklyGoal.upsert({
+          where: { patientId: existingPatient.id },
+          update: {
+            daysOfWeek: input.weeklyGoal.daysOfWeek,
+            reminderTime: isEnabled ? input.weeklyGoal.reminderTime : null,
+            isEnabled,
+          },
+          create: {
+            patientId: existingPatient.id,
+            daysOfWeek: input.weeklyGoal.daysOfWeek,
+            reminderTime: isEnabled ? input.weeklyGoal.reminderTime : null,
+            timezone: DEFAULT_WEEKLY_GOAL_TIMEZONE,
+            isEnabled,
+            patientNotificationsEnabled: true,
+          },
+          select: {
+            daysOfWeek: true,
+            reminderTime: true,
+            timezone: true,
+            isEnabled: true,
+            patientNotificationsEnabled: true,
+          },
+        });
+      }
+
+      return { patient: updatedPatient, planId, planStatus, weeklyGoal: updatedWeeklyGoal };
     });
 
     this.logger.log(
@@ -536,6 +640,11 @@ export class PatientsService {
         releasedGamesCount: activeGames.length,
       },
       'PatientsService',
+    );
+
+    const weeklyGoalProgress = await this.weeklyGoalProgressService.getProgressForPatient(
+      updated.patient.id,
+      updated.weeklyGoal,
     );
 
     return {
@@ -560,6 +669,7 @@ export class PatientsService {
           mechanicType: game.mechanicType,
           levelsCount: game._count.levels,
         })),
+        weeklyGoal: weeklyGoalProgress,
       },
     };
   }

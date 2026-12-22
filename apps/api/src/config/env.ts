@@ -69,7 +69,33 @@ export const ApiEnvSchema = z
           'MFA_ENCRYPTION_KEY deve conter exatamente 32 bytes em hex (64 caracteres) ou base64',
         ),
     ),
+    NOTIFICATIONS_SCHEDULER_ENABLED: z.preprocess(
+      (value) => {
+        if (value === undefined || value === '') {
+          return undefined;
+        }
+        if (typeof value === 'boolean') {
+          return value;
+        }
+        if (typeof value === 'string') {
+          const normalized = value.trim().toLowerCase();
+          if (normalized === 'true' || normalized === '1') {
+            return true;
+          }
+          if (normalized === 'false' || normalized === '0') {
+            return false;
+          }
+        }
+        return value;
+      },
+      z.boolean().optional(),
+    ),
   })
+  .transform((data) => ({
+    ...data,
+    NOTIFICATIONS_SCHEDULER_ENABLED:
+      data.NOTIFICATIONS_SCHEDULER_ENABLED ?? data.NODE_ENV !== 'test',
+  }))
   .superRefine((data, ctx) => {
     const isProdLike = data.NODE_ENV === 'production' || data.NODE_ENV === 'staging';
 

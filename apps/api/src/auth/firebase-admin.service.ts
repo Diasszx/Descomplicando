@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { cert, getApps, initializeApp, type App } from 'firebase-admin/app';
 import { getAuth, type Auth } from 'firebase-admin/auth';
+import { getMessaging, type Messaging } from 'firebase-admin/messaging';
 import { env } from '../config/env';
 import { StructuredLoggerService } from '../common/logger/structured-logger.service';
 
@@ -79,6 +80,10 @@ export class FirebaseAdminService {
 
   private getAuth(): Auth {
     return getAuth(this.getApp());
+  }
+
+  getMessaging(): Messaging {
+    return getMessaging(this.getApp());
   }
 
   async verifyIdToken(idToken: string): Promise<VerifiedFirebaseToken> {

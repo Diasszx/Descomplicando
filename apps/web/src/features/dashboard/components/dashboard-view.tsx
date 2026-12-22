@@ -187,8 +187,8 @@ export const DashboardView: React.FC = () => {
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
           collapsed ? 'justify-center p-3' : 'gap-3 px-3.5 py-2.5',
           isSelected
-            ? 'bg-sidebar-foreground/15 text-sidebar-foreground shadow-xs ring-1 ring-sidebar-foreground/25 font-semibold'
-            : 'text-sidebar-foreground/80 hover:bg-sidebar-foreground/10 hover:text-sidebar-foreground',
+            ? 'bg-sidebar-active text-sidebar-active-foreground shadow-sm ring-1 ring-brand-light/35 font-semibold'
+            : 'text-sidebar-foreground/85 hover:bg-sidebar-foreground/10 hover:text-sidebar-foreground',
         );
 
         const activeIndicator = isSelected && (
@@ -245,7 +245,7 @@ export const DashboardView: React.FC = () => {
     !collapsed ? (
       <div className="space-y-3 animate-in fade-in duration-200">
         {user && !user.mfaEnabled && (
-          <div className="rounded-2xl bg-sidebar-foreground/10 border border-sidebar-foreground/20 p-4 space-y-2.5 shadow-xs">
+          <div className="rounded-2xl bg-sidebar-card border border-sidebar-card-border p-4 space-y-2.5 shadow-xs">
             <div className="flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-brand-light" aria-hidden="true" />
               <h4 className="font-bold text-xs text-sidebar-foreground">Proteção extra</h4>
@@ -363,8 +363,8 @@ export const DashboardView: React.FC = () => {
               key={patient.id}
               style={{ animationDelay: `${index * 50}ms` }}
               className={cn(
-                'animate-stagger-in bg-card-patient rounded-2xl border p-5 flex flex-col justify-between gap-4 shadow-md hover:-translate-y-0.5 hover:shadow-xl transition-all duration-200',
-                isSelected ? 'border-highlight ring-2 ring-highlight/50' : 'border-border',
+                'animate-stagger-in bg-card-patient rounded-2xl border p-5 flex flex-col justify-between gap-4 shadow-sm hover:-translate-y-0.5 hover:shadow-md transition-all duration-200',
+                isSelected ? 'border-primary ring-2 ring-primary/25' : 'border-border',
               )}
             >
               <div className="space-y-3.5">
@@ -494,7 +494,7 @@ export const DashboardView: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-app-gradient text-foreground flex flex-col font-sans antialiased">
+    <div className="min-h-screen bg-background text-foreground flex flex-col font-sans antialiased">
       <AppTopbar
         homeTo="/dashboard"
         subtitle="Uso Autônomo"
@@ -520,7 +520,7 @@ export const DashboardView: React.FC = () => {
           onClick={() => setIsMobileMenuOpen(false)}
         >
           <aside
-            className="w-72 max-w-[85vw] bg-surface-dark/95 backdrop-blur-lg text-sidebar-foreground border-r border-sidebar-foreground/15 flex flex-col justify-between p-5 shadow-2xl"
+            className="w-72 max-w-[85vw] bg-sidebar text-sidebar-foreground border-r border-sidebar-border flex flex-col justify-between p-5 shadow-2xl"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="space-y-5">
@@ -547,7 +547,7 @@ export const DashboardView: React.FC = () => {
       <div className="flex flex-1 min-h-0">
         <aside
           className={cn(
-            'bg-shell-bar text-sidebar-foreground border-r border-sidebar-foreground/15 flex-col justify-between shrink-0 hidden md:flex transition-all duration-300 ease-in-out',
+            'bg-sidebar text-sidebar-foreground border-r border-sidebar-border shadow-sm flex-col justify-between shrink-0 hidden md:flex transition-all duration-300 ease-in-out',
             isSidebarCollapsed ? 'w-20 p-3' : 'w-64 p-5',
           )}
         >
@@ -604,27 +604,27 @@ export const DashboardView: React.FC = () => {
           {/* Banner de boas-vindas */}
           <section
             aria-label="Boas-vindas"
-            className="relative overflow-hidden rounded-3xl bg-surface-dark border border-brand-light/30 p-6 sm:p-8 text-surface-dark-foreground shadow-xl"
+            className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-primary via-primary to-brand-light p-6 sm:p-8 text-primary-foreground shadow-md"
           >
             <div
               className="pointer-events-none absolute -right-12 -top-12 h-52 w-52 rounded-full bg-highlight/20 blur-2xl"
               aria-hidden="true"
             />
             <div
-              className="pointer-events-none absolute bottom-0 left-1/3 h-40 w-40 rounded-full bg-primary/45 blur-2xl"
+              className="pointer-events-none absolute bottom-0 left-1/3 h-40 w-40 rounded-full bg-brand-light/25 blur-2xl"
               aria-hidden="true"
             />
 
             <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-6">
               <div className="space-y-2.5 max-w-2xl">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-dark-foreground/10 border border-surface-dark-foreground/20 px-3 py-1 text-xs font-semibold text-surface-dark-foreground">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-topbar-foreground/15 border border-topbar-foreground/20 px-3 py-1 text-xs font-semibold text-primary-foreground">
                   <Sparkles className="h-3.5 w-3.5 text-highlight" aria-hidden="true" />
                   Painel Fonoaudiológico
                 </span>
                 <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
                   Bem-vindo(a), {firstName}!
                 </h1>
-                <p className="text-sm text-surface-dark-foreground/80">
+                <p className="text-sm text-primary-foreground/85">
                   Acompanhe seus pacientes e gerencie os atendimentos em um só lugar.
                 </p>
               </div>
@@ -633,7 +633,7 @@ export const DashboardView: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleOpenCreateModal}
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-highlight hover:bg-highlight-hover text-highlight-foreground font-bold text-sm px-5 border-b-4 border-status-easy active:translate-y-[2px] active:border-b-2 shadow-sm transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface-dark"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-highlight hover:bg-highlight-hover text-highlight-foreground font-bold text-sm px-5 border-b-4 border-status-easy active:translate-y-[2px] active:border-b-2 shadow-sm transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
                 >
                   <UserPlus className="h-4 w-4" aria-hidden="true" />
                   <span>Cadastrar pacientes</span>

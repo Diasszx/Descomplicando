@@ -9,6 +9,7 @@ import { HealthModule } from './health/health.module';
 import { AuthModule } from './auth/auth.module';
 import { GamesModule } from './games/games.module';
 import { PatientsModule } from './patients/patients.module';
+import { NotificationsModule } from './notifications/notifications.module';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { PatientsModule } from './patients/patients.module';
     AuthModule,
     GamesModule,
     PatientsModule,
+    NotificationsModule,
   ],
   providers: [
     StructuredLoggerService,
