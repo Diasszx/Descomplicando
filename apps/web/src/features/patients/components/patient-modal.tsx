@@ -1,142 +1,175 @@
 import * as React from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import axios from 'axios';
+import { toast } from 'sonner';
 import {
-  X,
-  UserPlus,
-  Mail,
-  Check,
   AlertCircle,
+  Check,
+  Gamepad2,
+  Loader2,
+  Mail,
+  RotateCcw,
+  UserPlus,
+  X,
 } from 'lucide-react';
 import {
-  AVAILABLE_GAMES_CATALOG,
-  type Patient,
-  type AssignedGame,
-  type AvailableGameCatalogItem,
-} from '../types';
+  CreatePatientRequestSchema,
+  PATIENT_AGE_GROUPS,
+  type CreatePatientFormInput,
+  type CreatePatientRequest,
+  type GameCatalogItem,
+  type PatientSummary,
+} from '@fono/shared';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useGamesCatalog } from '@/features/games/hooks/use-games-catalog';
+import { useCreatePatient } from '../hooks/use-create-patient';
+import { inferAgeGroupFromBirthDate, MECHANIC_LABELS } from '../types';
 
-interface PatientModalProps {
+export interface PatientModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSave: (patient: Patient) => void;
+  onCreated?: (patient: PatientSummary) => void;
+}
+
+function generateSuggestedEmail(fullName: string): string {
+  const slug = fullName
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '.')
+    .replace(/^\.+|\.+$/g, '');
+  return slug ? `${slug}@paciente.fonogames.com` : '';
+}
+
+function generateTemporaryPassword(): string {
+  return `Fono@${Math.floor(1000 + Math.random() * 9000)}`;
+}
+
+function extractApiErrorMessage(error: unknown): string {
+  if (axios.isAxiosError(error)) {
+    const data = error.response?.data as { message?: unknown } | undefined;
+    if (typeof data?.message === 'string' && data.message.trim().length > 0) {
+      return data.message;
+    }
+    if (Array.isArray(data?.message) && typeof data.message[0] === 'string') {
+      return data.message[0];
+    }
+  }
+  return 'Não foi possível cadastrar o paciente neste momento. Tente novamente.';
 }
 
 export const PatientModal: React.FC<PatientModalProps> = ({
   isOpen,
   onClose,
-  onSave,
+  onCreated,
 }) => {
-  const [nome, setNome] = React.useState('');
-  const [dataNascimento, setDataNascimento] = React.useState('');
-  const [faixaEtaria, setFaixaEtaria] = React.useState<Patient['faixa_etaria']>('Escolar (6-9)');
-  const [email, setEmail] = React.useState('');
-  const [senhaAcesso, setSenhaAcesso] = React.useState('');
-  const [telefoneResponsavel, setTelefoneResponsavel] = React.useState('');
-  const [areaTerapeutica, setAreaTerapeutica] = React.useState('Linguagem e Fala');
-  const [condicaoClinica, setCondicaoClinica] = React.useState('');
-  const [objetivoAtivo, setObjetivoAtivo] = React.useState('');
-  const [selectedGameIds, setSelectedGameIds] = React.useState<string[]>(['game-1']);
-  const [errors, setErrors] = React.useState<Record<string, string>>({});
+  const catalogQuery = useGamesCatalog();
+  const createPatientMutation = useCreatePatient();
+  const [submitError, setSubmitError] = React.useState<string | null>(null);
+  const [emailManuallyEdited, setEmailManuallyEdited] = React.useState(false);
 
-  // Auto-gera credenciais sugeridas com base no nome
+  const availableGames: GameCatalogItem[] = catalogQuery.data?.items ?? [];
+
+  const {
+    register,
+    handleSubmit,
+    watch,
+    setValue,
+    reset,
+    formState: { errors },
+  } = useForm<CreatePatientFormInput, unknown, CreatePatientRequest>({
+    resolver: zodResolver(CreatePatientRequestSchema),
+    defaultValues: {
+      name: '',
+      birthDate: '',
+      ageGroup: 'Escolar (6-9)',
+      email: '',
+      temporaryPassword: '',
+      gameIds: [],
+    },
+  });
+
+  const watchedName = watch('name');
+  const watchedBirthDate = watch('birthDate');
+  const watchedGameIds = watch('gameIds');
+  const watchedPassword = watch('temporaryPassword');
+
+  // Reseta o formulário ao abrir/fechar o modal
   React.useEffect(() => {
-    if (nome.trim().length > 3) {
-      const cleanName = nome
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .replace(/[^a-z0-9]/g, '.');
-      setEmail(`${cleanName}@paciente.fonogames.com`);
-      setSenhaAcesso((prev) => prev || `Fono@${Math.floor(1000 + Math.random() * 9000)}`);
+    if (isOpen) {
+      setSubmitError(null);
+      setEmailManuallyEdited(false);
+      reset({
+        name: '',
+        birthDate: '',
+        ageGroup: 'Escolar (6-9)',
+        email: '',
+        temporaryPassword: generateTemporaryPassword(),
+        gameIds: [],
+      });
     }
-  }, [nome]);
+  }, [isOpen, reset]);
 
-  // Calcula automaticamente a faixa etária ao informar data de nascimento
-  const handleDateChange = (val: string) => {
-    setDataNascimento(val);
-    if (!val) return;
-    const birth = new Date(val);
-    const now = new Date();
-    let age = now.getFullYear() - birth.getFullYear();
-    const m = now.getMonth() - birth.getMonth();
-    if (m < 0 || (m === 0 && now.getDate() < birth.getDate())) {
-      age--;
-    }
-    if (age <= 5) setFaixaEtaria('Infantil I (3-5)');
-    else if (age <= 9) setFaixaEtaria('Escolar (6-9)');
-    else if (age <= 14) setFaixaEtaria('Juvenil (10-14)');
-    else setFaixaEtaria('Adolescente/Adulto (15+)');
-  };
-
-  const toggleGame = (gameId: string) => {
-    setSelectedGameIds((prev) =>
-      prev.includes(gameId)
-        ? prev.filter((id) => id !== gameId)
-        : [...prev, gameId]
-    );
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const newErrors: Record<string, string> = {};
-
-    if (!nome.trim()) newErrors.nome = 'Nome do paciente é obrigatório';
-    if (!dataNascimento) newErrors.dataNascimento = 'Data de nascimento é obrigatória';
-    if (!email.trim()) newErrors.email = 'E-mail para login do paciente é obrigatório';
-    if (!senhaAcesso.trim()) newErrors.senhaAcesso = 'Senha temporária de acesso é obrigatória';
-    if (!condicaoClinica.trim()) newErrors.condicaoClinica = 'Diagnóstico ou queixa é obrigatório';
-    if (!objetivoAtivo.trim()) newErrors.objetivoAtivo = 'Objetivo clínico ativo é obrigatório';
-    if (selectedGameIds.length === 0) {
-      newErrors.games = 'Selecione pelo menos um jogo para liberar no plano terapêutico inicial';
-    }
-
-    if (Object.keys(newErrors).length > 0) {
-      setErrors(newErrors);
+  // Sugere e-mail automaticamente enquanto o profissional não editar manualmente
+  React.useEffect(() => {
+    if (!isOpen || emailManuallyEdited) {
       return;
     }
+    if (watchedName.trim().length >= 3) {
+      const suggested = generateSuggestedEmail(watchedName);
+      if (suggested) {
+        setValue('email', suggested, { shouldValidate: false });
+      }
+    }
+  }, [isOpen, emailManuallyEdited, watchedName, setValue]);
 
-    const assignedGames: AssignedGame[] = selectedGameIds.map((id) => {
-      const found = AVAILABLE_GAMES_CATALOG.find((g: AvailableGameCatalogItem) => g.id === id);
-      return {
-        id,
-        nome: found ? found.nome : 'Jogo Clínico',
-        categoria: found ? found.habilidade : 'Habilidade',
-        status: 'ATIVO',
-        fasesLiberadas: 3,
-      };
-    });
+  // Classifica faixa etária automaticamente ao preencher a data de nascimento
+  React.useEffect(() => {
+    if (!isOpen || !watchedBirthDate) {
+      return;
+    }
+    const inferred = inferAgeGroupFromBirthDate(watchedBirthDate);
+    setValue('ageGroup', inferred, { shouldValidate: true });
+  }, [isOpen, watchedBirthDate, setValue]);
 
-    const birth = new Date(dataNascimento);
-    const now = new Date();
-    const calculatedAge = now.getFullYear() - birth.getFullYear();
-
-    const newPatient: Patient = {
-      id: `p-${Date.now()}`,
-      usuario_id: `usr-${Date.now()}`,
-      nome: nome.trim(),
-      email: email.trim(),
-      telefoneResponsavel: telefoneResponsavel.trim() || undefined,
-      data_nascimento: dataNascimento,
-      idadeCalculada: `${calculatedAge} anos`,
-      faixa_etaria: faixaEtaria,
-      condicaoClinica: condicaoClinica.trim(),
-      objetivoAtivo: objetivoAtivo.trim(),
-      areaTerapeutica,
-      ultimoAtendimento: 'Recém cadastrado',
-      progressoPercent: 0,
-      jogosPrescritos: assignedGames,
-      statusPlano: 'ATIVO',
-    };
-
-    onSave(newPatient);
-    onClose();
+  const toggleGame = (gameId: string) => {
+    const current = watchedGameIds ?? [];
+    const next = current.includes(gameId)
+      ? current.filter((id) => id !== gameId)
+      : [...current, gameId];
+    setValue('gameIds', next, { shouldValidate: true });
   };
 
-  if (!isOpen) return null;
+  const onSubmit = async (data: CreatePatientRequest) => {
+    setSubmitError(null);
+    try {
+      const result = await createPatientMutation.mutateAsync(data);
+      toast.success(
+        `Paciente "${result.patient.name}" cadastrado com sucesso! Acesso liberado para ${result.patient.email}.`,
+      );
+      onCreated?.(result.patient);
+      onClose();
+    } catch (error) {
+      setSubmitError(extractApiErrorMessage(error));
+    }
+  };
+
+  if (!isOpen) {
+    return null;
+  }
+
+  const hasAvailableGames = availableGames.length > 0;
+  const isSubmitting = createPatientMutation.isPending;
 
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-labelledby="modal-title"
+      aria-labelledby="patient-modal-title"
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-foreground/40 backdrop-blur-xs animate-in fade-in duration-200"
     >
       <div className="bg-background border border-border w-full max-w-3xl max-h-[92vh] rounded-2xl shadow-xl flex flex-col overflow-hidden">
@@ -144,29 +177,41 @@ export const PatientModal: React.FC<PatientModalProps> = ({
         <div className="px-6 py-4 border-b border-border bg-card flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
-              <UserPlus className="w-5 h-5" />
+              <UserPlus className="w-5 h-5" aria-hidden="true" />
             </div>
             <div>
-              <h2 id="modal-title" className="text-base font-bold text-foreground">
-                Cadastrar Novo Paciente & Prescrição
+              <h2 id="patient-modal-title" className="text-base font-bold text-foreground">
+                Cadastrar Novo Paciente &amp; Prescrição
               </h2>
               <p className="text-xs text-muted-foreground">
-                Gere o prontuário, as credenciais de acesso remoto e libere os jogos iniciais.
+                Crie a conta de acesso do paciente e libere apenas os jogos ativos do catálogo.
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-background transition-colors"
+            disabled={isSubmitting}
+            className="p-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-background transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             aria-label="Fechar modal"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
-        {/* Form Body com scroll */}
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-6">
+        {/* Form Body */}
+        <form
+          id="create-patient-form"
+          onSubmit={handleSubmit(onSubmit)}
+          noValidate
+          className="flex-1 overflow-y-auto p-6 space-y-6"
+        >
+          {submitError && (
+            <Alert variant="destructive">
+              <AlertDescription>{submitError}</AlertDescription>
+            </Alert>
+          )}
+
           {/* Seção 1: Dados Pessoais */}
           <div className="space-y-4">
             <h3 className="text-xs font-bold text-primary uppercase tracking-wider">
@@ -174,70 +219,76 @@ export const PatientModal: React.FC<PatientModalProps> = ({
             </h3>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-semibold text-foreground mb-1">
+              <div className="md:col-span-2">
+                <label
+                  htmlFor="patient-name"
+                  className="block text-xs font-semibold text-foreground mb-1"
+                >
                   Nome Completo *
                 </label>
                 <input
+                  id="patient-name"
                   type="text"
-                  value={nome}
-                  onChange={(e) => setNome(e.target.value)}
+                  {...register('name')}
                   placeholder="Ex: Pedro Henrique de Souza"
+                  aria-invalid={Boolean(errors.name)}
                   className="w-full h-10 px-3 text-sm rounded-xl bg-card-patient border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 text-foreground"
                 />
-                {errors.nome && (
+                {errors.name && (
                   <p className="text-[11px] text-destructive mt-1 flex items-center gap-1">
-                    <AlertCircle className="w-3 h-3" /> {errors.nome}
+                    <AlertCircle className="w-3 h-3 shrink-0" aria-hidden="true" />
+                    {errors.name.message}
                   </p>
                 )}
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-foreground mb-1">
-                  Telefone / WhatsApp do Responsável
-                </label>
-                <input
-                  type="text"
-                  value={telefoneResponsavel}
-                  onChange={(e) => setTelefoneResponsavel(e.target.value)}
-                  placeholder="(00) 00000-0000"
-                  className="w-full h-10 px-3 text-sm rounded-xl bg-card-patient border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 text-foreground"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-foreground mb-1">
+                <label
+                  htmlFor="patient-birth-date"
+                  className="block text-xs font-semibold text-foreground mb-1"
+                >
                   Data de Nascimento *
                 </label>
-                <div className="relative">
-                  <input
-                    type="date"
-                    value={dataNascimento}
-                    onChange={(e) => handleDateChange(e.target.value)}
-                    className="w-full h-10 px-3 text-sm rounded-xl bg-card-patient border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 text-foreground"
-                  />
-                </div>
-                {errors.dataNascimento && (
+                <input
+                  id="patient-birth-date"
+                  type="date"
+                  {...register('birthDate')}
+                  aria-invalid={Boolean(errors.birthDate)}
+                  className="w-full h-10 px-3 text-sm rounded-xl bg-card-patient border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 text-foreground"
+                />
+                {errors.birthDate && (
                   <p className="text-[11px] text-destructive mt-1 flex items-center gap-1">
-                    <AlertCircle className="w-3 h-3" /> {errors.dataNascimento}
+                    <AlertCircle className="w-3 h-3 shrink-0" aria-hidden="true" />
+                    {errors.birthDate.message}
                   </p>
                 )}
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-foreground mb-1">
+                <label
+                  htmlFor="patient-age-group"
+                  className="block text-xs font-semibold text-foreground mb-1"
+                >
                   Faixa Etária (Classificação Automática)
                 </label>
                 <select
-                  value={faixaEtaria}
-                  onChange={(e) => setFaixaEtaria(e.target.value as Patient['faixa_etaria'])}
+                  id="patient-age-group"
+                  {...register('ageGroup')}
+                  aria-invalid={Boolean(errors.ageGroup)}
                   className="w-full h-10 px-3 text-sm rounded-xl bg-card border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 text-foreground font-medium"
                 >
-                  <option value="Infantil I (3-5)">Infantil I (3 a 5 anos)</option>
-                  <option value="Escolar (6-9)">Escolar (6 a 9 anos)</option>
-                  <option value="Juvenil (10-14)">Juvenil (10 a 14 anos)</option>
-                  <option value="Adolescente/Adulto (15+)">Adolescente/Adulto (15+)</option>
+                  {PATIENT_AGE_GROUPS.map((group) => (
+                    <option key={group} value={group}>
+                      {group}
+                    </option>
+                  ))}
                 </select>
+                {errors.ageGroup && (
+                  <p className="text-[11px] text-destructive mt-1 flex items-center gap-1">
+                    <AlertCircle className="w-3 h-3 shrink-0" aria-hidden="true" />
+                    {errors.ageGroup.message}
+                  </p>
+                )}
               </div>
             </div>
           </div>
@@ -245,198 +296,226 @@ export const PatientModal: React.FC<PatientModalProps> = ({
           {/* Seção 2: Credenciais de Acesso para Casa */}
           <div className="p-4 rounded-xl bg-card border border-border space-y-3">
             <h3 className="text-xs font-bold text-primary uppercase tracking-wider">
-              Credenciais de Acesso para Casa
+              Credenciais de Acesso do Paciente
             </h3>
             <p className="text-[11px] text-muted-foreground">
-              O paciente ou responsável utilizará estas credenciais para fazer login no portal do paciente e jogar em casa.
+              O paciente ou responsável utilizará estas credenciais para fazer login na web ou no
+              aplicativo. Uma troca de senha será solicitada no primeiro acesso.
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-foreground mb-1">
-                  E-mail de Acesso Gerado *
+                <label
+                  htmlFor="patient-email"
+                  className="block text-xs font-semibold text-foreground mb-1"
+                >
+                  E-mail de Acesso *
                 </label>
                 <div className="relative flex items-center">
-                  <Mail className="w-4 h-4 text-muted-foreground absolute left-3 pointer-events-none" />
+                  <Mail
+                    className="w-4 h-4 text-muted-foreground absolute left-3 pointer-events-none"
+                    aria-hidden="true"
+                  />
                   <input
+                    id="patient-email"
                     type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    {...register('email', {
+                      onChange: () => setEmailManuallyEdited(true),
+                    })}
                     placeholder="paciente@paciente.fonogames.com"
-                    className="w-full h-10 pl-9 pr-3 text-sm rounded-xl bg-card-patient border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 text-foreground font-mono text-xs"
+                    aria-invalid={Boolean(errors.email)}
+                    className="w-full h-10 pl-9 pr-3 rounded-xl bg-card-patient border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 text-foreground font-mono text-xs"
                   />
                 </div>
                 {errors.email && (
                   <p className="text-[11px] text-destructive mt-1 flex items-center gap-1">
-                    <AlertCircle className="w-3 h-3" /> {errors.email}
+                    <AlertCircle className="w-3 h-3 shrink-0" aria-hidden="true" />
+                    {errors.email.message}
                   </p>
                 )}
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-foreground mb-1">
-                  Senha Temporária de Acesso *
-                </label>
+                <div className="flex items-center justify-between mb-1">
+                  <label
+                    htmlFor="patient-temp-password"
+                    className="block text-xs font-semibold text-foreground"
+                  >
+                    Senha Temporária de Acesso *
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setValue('temporaryPassword', generateTemporaryPassword(), {
+                        shouldValidate: true,
+                      })
+                    }
+                    className="text-[11px] font-semibold text-primary hover:underline"
+                  >
+                    Gerar outra
+                  </button>
+                </div>
                 <input
+                  id="patient-temp-password"
                   type="text"
-                  value={senhaAcesso}
-                  onChange={(e) => setSenhaAcesso(e.target.value)}
-                  placeholder="Senha do paciente"
-                  className="w-full h-10 px-3 text-sm rounded-xl bg-card-patient border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 text-foreground font-mono text-xs"
+                  {...register('temporaryPassword')}
+                  placeholder="Mínimo 8 caracteres (Aa)"
+                  aria-invalid={Boolean(errors.temporaryPassword)}
+                  className="w-full h-10 px-3 rounded-xl bg-card-patient border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 text-foreground font-mono text-xs"
                 />
-                {errors.senhaAcesso && (
+                {errors.temporaryPassword ? (
                   <p className="text-[11px] text-destructive mt-1 flex items-center gap-1">
-                    <AlertCircle className="w-3 h-3" /> {errors.senhaAcesso}
+                    <AlertCircle className="w-3 h-3 shrink-0" aria-hidden="true" />
+                    {errors.temporaryPassword.message}
                   </p>
+                ) : (
+                  watchedPassword && (
+                    <p className="text-[10px] text-muted-foreground mt-1">
+                      Anote ou compartilhe esta senha com o responsável pelo paciente.
+                    </p>
+                  )
                 )}
               </div>
             </div>
           </div>
 
-          {/* Seção 3: Diagnóstico e Objetivo Clínico */}
-          <div className="space-y-4">
-            <h3 className="text-xs font-bold text-primary uppercase tracking-wider">
-              Diagnóstico e Objetivo Clínico
-            </h3>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-semibold text-foreground mb-1">
-                  Área Terapêutica de Foco
-                </label>
-                <select
-                  value={areaTerapeutica}
-                  onChange={(e) => setAreaTerapeutica(e.target.value)}
-                  className="w-full h-10 px-3 text-sm rounded-xl bg-card border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 text-foreground"
-                >
-                  <option value="Linguagem e Fala">Linguagem e Fala</option>
-                  <option value="Audição e PAC">Audição e Processamento Auditivo (PAC)</option>
-                  <option value="Motricidade Orofacial & Voz">Motricidade Orofacial & Voz</option>
-                  <option value="Fluência">Fluência e Gagueira</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-foreground mb-1">
-                  Diagnóstico / Queixa Clínica *
-                </label>
-                <input
-                  type="text"
-                  value={condicaoClinica}
-                  onChange={(e) => setCondicaoClinica(e.target.value)}
-                  placeholder="Ex: Troca articulatória (/r/ e /l/), desvio fonológico"
-                  className="w-full h-10 px-3 text-sm rounded-xl bg-card-patient border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 text-foreground"
-                />
-                {errors.condicaoClinica && (
-                  <p className="text-[11px] text-destructive mt-1 flex items-center gap-1">
-                    <AlertCircle className="w-3 h-3" /> {errors.condicaoClinica}
-                  </p>
-                )}
-              </div>
-
-              <div className="md:col-span-2">
-                <label className="block text-xs font-semibold text-foreground mb-1">
-                  Objetivo Clínico Ativo (Meta Mensurável) *
-                </label>
-                <input
-                  type="text"
-                  value={objetivoAtivo}
-                  onChange={(e) => setObjetivoAtivo(e.target.value)}
-                  placeholder="Ex: Trabalhar discriminação auditiva e evocação correta do arquifonema /S/"
-                  className="w-full h-10 px-3 text-sm rounded-xl bg-card-patient border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 text-foreground"
-                />
-                {errors.objetivoAtivo && (
-                  <p className="text-[11px] text-destructive mt-1 flex items-center gap-1">
-                    <AlertCircle className="w-3 h-3" /> {errors.objetivoAtivo}
-                  </p>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Seção 4: Jogos Liberados no Plano Terapêutico */}
+          {/* Seção 3: Jogos Reais Liberados no Plano Terapêutico */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-bold text-primary uppercase tracking-wider">
-                Jogos Liberados no Plano Terapêutico
+                Jogos Liberados no Plano Terapêutico *
               </h3>
               <span className="text-xs text-muted-foreground font-semibold">
-                {selectedGameIds.length} selecionado(s)
+                {watchedGameIds.length} selecionado(s)
               </span>
             </div>
             <p className="text-[11px] text-muted-foreground">
-              Selecione quais jogos estarão desbloqueados para o paciente executar no consultório e em casa.
+              Apenas jogos reais e ativos do catálogo oficial são exibidos abaixo.
             </p>
 
-            {errors.games && (
+            {errors.gameIds && (
               <p className="text-[11px] text-destructive flex items-center gap-1">
-                <AlertCircle className="w-3 h-3" /> {errors.games}
+                <AlertCircle className="w-3 h-3 shrink-0" aria-hidden="true" />
+                {errors.gameIds.message}
               </p>
             )}
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
-              {AVAILABLE_GAMES_CATALOG.map((game: AvailableGameCatalogItem) => {
-                const isSelected = selectedGameIds.includes(game.id);
-                return (
-                  <button
-                    key={game.id}
+            {catalogQuery.isLoading ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1" aria-busy="true">
+                <Skeleton className="h-20 w-full rounded-xl" />
+                <Skeleton className="h-20 w-full rounded-xl" />
+              </div>
+            ) : catalogQuery.isError ? (
+              <Alert variant="destructive">
+                <AlertDescription className="flex flex-wrap items-center justify-between gap-3 w-full">
+                  <span>Não foi possível carregar os jogos disponíveis do catálogo.</span>
+                  <Button
                     type="button"
-                    onClick={() => toggleGame(game.id)}
-                    className={`p-3 rounded-xl border text-left transition-all flex items-start gap-3 ${
-                      isSelected
-                        ? 'bg-primary/10 border-primary shadow-xs'
-                        : 'bg-card border-border hover:border-border/80'
-                    }`}
+                    size="sm"
+                    variant="outline"
+                    onClick={() => void catalogQuery.refetch()}
                   >
-                    <div
-                      className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
+                    <RotateCcw className="w-3.5 h-3.5 mr-1.5" aria-hidden="true" />
+                    Tentar novamente
+                  </Button>
+                </AlertDescription>
+              </Alert>
+            ) : !hasAvailableGames ? (
+              <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-border bg-card p-6 text-center">
+                <Gamepad2 className="w-7 h-7 text-muted-foreground" aria-hidden="true" />
+                <p className="text-xs font-bold text-foreground">
+                  Nenhum jogo ativo disponível no catálogo
+                </p>
+                <p className="text-[11px] text-muted-foreground max-w-md">
+                  É necessário ter ao menos um jogo ativo cadastrado na plataforma para liberar no
+                  plano terapêutico inicial do paciente.
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                {availableGames.map((game) => {
+                  const isSelected = watchedGameIds.includes(game.id);
+                  return (
+                    <button
+                      key={game.id}
+                      type="button"
+                      role="checkbox"
+                      aria-checked={isSelected}
+                      onClick={() => toggleGame(game.id)}
+                      className={`p-3 rounded-xl border text-left transition-all flex items-start gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                         isSelected
-                          ? 'bg-primary text-primary-foreground'
-                          : 'border border-border bg-card-patient text-transparent'
+                          ? 'bg-primary/10 border-primary shadow-xs'
+                          : 'bg-card border-border hover:border-primary/40'
                       }`}
                     >
-                      <Check className="w-4 h-4" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between gap-1">
-                        <h4 className="text-xs font-bold text-foreground truncate">
-                          {game.nome}
-                        </h4>
-                        <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-background border border-border text-muted-foreground shrink-0 font-medium">
-                          {game.mecanica}
-                        </span>
+                      <div
+                        className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
+                          isSelected
+                            ? 'bg-primary text-primary-foreground'
+                            : 'border border-border bg-card-patient text-transparent'
+                        }`}
+                      >
+                        <Check className="w-4 h-4" aria-hidden="true" />
                       </div>
-                      <p className="text-[11px] text-primary-hover font-semibold mt-0.5">
-                        {game.habilidade}
-                      </p>
-                      <p className="text-[11px] text-muted-foreground line-clamp-1 mt-0.5">
-                        {game.descricao}
-                      </p>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center justify-between gap-1.5">
+                          <h4 className="text-xs font-bold text-foreground truncate">
+                            {game.name}
+                          </h4>
+                          <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-background border border-border text-muted-foreground shrink-0 font-medium">
+                            {MECHANIC_LABELS[game.mechanicType]}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-primary-hover font-semibold mt-0.5">
+                          {game.categoryLabel} • {game.levelsCount}{' '}
+                          {game.levelsCount === 1 ? 'nível' : 'níveis'}
+                        </p>
+                        {game.description && (
+                          <p className="text-[11px] text-muted-foreground line-clamp-1 mt-0.5">
+                            {game.description}
+                          </p>
+                        )}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </form>
 
-        {/* Footer com botões */}
-        <div className="px-6 py-4 border-t border-border bg-card flex items-center justify-between">
-          <button
+        {/* Footer */}
+        <div className="px-6 py-4 border-t border-border bg-card flex items-center justify-between gap-3">
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             onClick={onClose}
-            className="px-4 py-2 text-xs font-semibold text-foreground hover:bg-background rounded-xl border border-border transition-colors"
+            disabled={isSubmitting}
+            className="rounded-xl"
           >
             Cancelar
-          </button>
-          <button
-            type="button"
-            onClick={handleSubmit}
-            className="px-5 py-2 text-xs font-bold text-primary-foreground bg-primary hover:bg-primary-hover rounded-xl shadow-xs transition-colors flex items-center gap-2"
+          </Button>
+          <Button
+            type="submit"
+            form="create-patient-form"
+            variant="gamified"
+            size="sm"
+            disabled={isSubmitting || catalogQuery.isLoading || !hasAvailableGames}
+            className="rounded-xl px-5 flex items-center gap-2"
           >
-            <UserPlus className="w-4 h-4" />
-            <span>Salvar Prontuário & Liberar Jogos</span>
-          </button>
+            {isSubmitting ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                <span>Salvando...</span>
+              </>
+            ) : (
+              <>
+                <UserPlus className="w-4 h-4" aria-hidden="true" />
+                <span>Salvar Paciente &amp; Liberar Jogos</span>
+              </>
+            )}
+          </Button>
         </div>
       </div>
     </div>

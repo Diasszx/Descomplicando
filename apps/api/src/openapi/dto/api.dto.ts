@@ -1,6 +1,8 @@
 import { createZodDto } from 'nestjs-zod';
 import {
   AuthSessionResponseSchema,
+  CreatePatientRequestSchema,
+  CreatePatientResponseSchema,
   FinishGameSessionRequestSchema,
   GameAttemptResponseSchema,
   GameCatalogResponseSchema,
@@ -10,6 +12,7 @@ import {
   GameSessionSummarySchema,
   HealthResponseSchema,
   MfaSetupResponseSchema,
+  PatientsListResponseSchema,
   RecordGameAttemptRequestSchema,
   StartGameSessionRequestSchema,
   StartGameSessionResponseSchema,
@@ -36,3 +39,7 @@ export class GameSessionHistoryResponseDto extends createZodDto(
   GameSessionHistoryResponseSchema,
 ) {}
 export class GameSessionDetailDto extends createZodDto(GameSessionDetailSchema) {}
+
+export class CreatePatientRequestDto extends createZodDto(CreatePatientRequestSchema) {}
+export class CreatePatientResponseDto extends createZodDto(CreatePatientResponseSchema) {}
+export class PatientsListResponseDto extends createZodDto(PatientsListResponseSchema) {}

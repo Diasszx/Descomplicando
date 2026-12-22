@@ -1,4 +1,9 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { cert, getApps, initializeApp, type App } from 'firebase-admin/app';
 import { getAuth, type Auth } from 'firebase-admin/auth';
 import { env } from '../config/env';
@@ -155,5 +160,65 @@ export class FirebaseAdminService {
 
   async revokeRefreshTokens(uid: string): Promise<void> {
     await this.getAuth().revokeRefreshTokens(uid);
+  }
+
+  async createUser(input: {
+    email: string;
+    password: string;
+    displayName: string;
+    emailVerified?: boolean;
+  }): Promise<{ uid: string }> {
+    try {
+      const record = await this.getAuth().createUser({
+        email: input.email,
+        password: input.password,
+        displayName: input.displayName,
+        emailVerified: input.emailVerified ?? true,
+        disabled: false,
+      });
+      return { uid: record.uid };
+    } catch (error) {
+      const errorCode = extractFirebaseErrorCode(error);
+      this.logger.warn(
+        {
+          event: 'firebase_create_user_failed',
+          errorCode: errorCode ?? 'unknown',
+        },
+        'FirebaseAdminService',
+      );
+
+      if (errorCode === 'auth/email-already-exists') {
+        throw new ConflictException({
+          statusCode: 409,
+          code: 'EMAIL_ALREADY_REGISTERED',
+          message: 'Já existe uma conta cadastrada com este e-mail.',
+        });
+      }
+
+      if (errorCode === 'auth/invalid-password' || errorCode === 'auth/invalid-email') {
+        throw new BadRequestException({
+          statusCode: 400,
+          code: 'INVALID_CREDENTIALS_DATA',
+          message: 'Os dados de e-mail ou senha informados para o paciente são inválidos.',
+        });
+      }
+
+      throw error;
+    }
+  }
+
+  async deleteUser(uid: string): Promise<void> {
+    try {
+      await this.getAuth().deleteUser(uid);
+    } catch (error) {
+      const errorCode = extractFirebaseErrorCode(error);
+      this.logger.warn(
+        {
+          event: 'firebase_delete_user_failed',
+          errorCode: errorCode ?? 'unknown',
+        },
+        'FirebaseAdminService',
+      );
+    }
   }
 }

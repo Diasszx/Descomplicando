@@ -24,6 +24,7 @@ import {
 import { GamesCatalogPage } from '@/features/games/pages/games-catalog-page';
 import { GamePlayPage } from '@/features/games/pages/game-play-page';
 import { GameHistoryPage } from '@/features/games/pages/game-history-page';
+import { PatientsPage } from '@/features/patients/pages/patients-page';
 
 export function App() {
   return (
@@ -101,6 +102,14 @@ export function App() {
               element={
                 <RoleRouteGuard allowedRoles={['PROFISSIONAL']}>
                   <ProfissionalHomePage />
+                </RoleRouteGuard>
+              }
+            />
+            <Route
+              path="/pacientes"
+              element={
+                <RoleRouteGuard allowedRoles={['PROFISSIONAL']}>
+                  <PatientsPage />
                 </RoleRouteGuard>
               }
             />
