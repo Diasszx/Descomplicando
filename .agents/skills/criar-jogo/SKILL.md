@@ -79,7 +79,7 @@ apps/web/src/features/games/<slug>/
 
 ---
 
-### Etapa 4 — Validação Obrigatória Antes de Entregar
+### Etapa 4 — Validação Obrigatória e Handoff Flutter
 
 Antes de finalizar, execute e confirme:
 
@@ -89,9 +89,14 @@ Antes de finalizar, execute e confirme:
    pnpm --filter @fono/web typecheck
    pnpm --filter @fono/web test
    ```
-3. **Resumo final claro** com:
+3. **Handoff Obrigatório para o Agente Flutter (`/fono-flutter-specialist`):**
+   - Sempre que criar um jogo novo **ou** alterar regras pedagógicas, níveis, pontuação, critérios de estrela, áudio ou telemetria de um jogo existente:
+     1. Registre a mudança em **`docs/mobile-sync/pending-games.md`** seguindo o formato padrão (slug, o que mudou, arquivos web afetados e se houve impacto no `openapi.json` da API).
+     2. Ao final da resposta, **avise explicitamente o usuário** e ofereça acionar **`/fono-flutter-specialist`** agora mesmo para espelhar a alteração no `apps/mobile` (ou manter na fila para sincronizar depois).
+4. **Resumo final claro** com:
    - Arquivos criados/alterados (com links clicáveis).
    - Status do `tasks.md` (todas as tarefas marcadas `[x]`).
+   - Status do handoff em `docs/mobile-sync/pending-games.md`.
    - Como abrir e testar o jogo no navegador.
    - Como adicionar novos níveis editando apenas `levels.ts`.
 
@@ -104,3 +109,4 @@ Antes de finalizar, execute e confirme:
 - ❌ **NUNCA** use `any` no TypeScript.
 - ❌ **NUNCA** faça `fetch`/`axios` direto dentro de componentes React — use a camada `services` + TanStack Query quando houver persistência na API.
 - ❌ **NUNCA** inclua propagandas, anúncios ou menções a "sem anúncios".
+- ❌ **NUNCA** finalize a criação ou alteração de um jogo sem registrar o handoff correspondente em `docs/mobile-sync/pending-games.md` para o agente Flutter.

@@ -1,23 +1,19 @@
 <!--
 Sync Impact Report:
-- Version change: 2.2.0 → 2.3.0 (MINOR: consolidação oficial da especificação canônica da FonoGames,
-  incorporando a arquitetura dos dois modelos de utilização — Modelo Fonoaudiológico e Modelo Autônomo —,
-  a especificação dos 4 perfis de usuário com comutação de contexto clínico no fonoaudiólogo, e a
-  formalização detalhada dos requisitos de Segurança, Banco de Dados, Backend, Frontend, Stack Oficial
-  e Guardrails de Agentes).
+- Version change: 2.3.0 → 2.4.0 (MINOR: migração oficial de apps/mobile para Flutter/Dart,
+  adoção de apps/api/openapi.json -> swagger_parser como contrato único do mobile, atualização
+  do pipeline CI/CD mobile e dos guardrails do agente fono-flutter-specialist com fila de paridade
+  de jogos em docs/mobile-sync/pending-games.md).
 - Modified principles:
-  - III. Segurança em Profundidade e Menor Privilégio: expansão dos requisitos de segurança de rede
-    (HTTPS + helmet), MFA por perfil, sanitização de inputs, prevenção estrita de SQLi, política de
-    segredos e DRP (RPO 24h, RTO 4h).
-  - V. Frontend Feature-based, Identidade Visual e Zero Anúncios: incorporação dos requisitos de interface
-    para ambos os modelos de uso, estados visuais obrigatórios e diretriz estrita de zero publicidade.
-  - VI. Integridade de Dados, Migrations e Backups: formalização da separação Firebase Auth vs PostgreSQL,
-    sincronização via POST /auth/sync e proibição de comandos destrutivos.
-- Added sections:
-  - Modelos de Utilização e Perfis de Acesso (Visão Geral, Modelo Fonoaudiológico vs Autônomo,
-    e detalhamento de ADMIN, PROFISSIONAL, PACIENTE e AUTONOMO).
-  - Princípio VII: Observabilidade e Monitoramento Seguro (NestJS Observe + Axiom).
-- Removed sections: N/A
+  - I. Monorepo e Contratos Compartilhados: apps/mobile oficializado em Flutter/Dart consumindo
+    contratos gerados automaticamente a partir de apps/api/openapi.json (derivado dos schemas
+    Zod de packages/shared via @nestjs/swagger + nestjs-zod).
+  - IV. Test-First e Qualidade Automatizada (CI/CD): pipeline mobile atualizado para
+    flutter pub get, flutter analyze e flutter test.
+  - Stack Tecnológica Oficial & Guardrails de Agentes (Mobile): atualizados para Flutter/Dart,
+    Riverpod, Dio/Retrofit, swagger_parser, Flame, flutter_secure_storage e Semantics.
+- Added sections: N/A
+- Removed sections: referências legadas a React Native/Expo/expo-secure-store em apps/mobile.
 - Follow-up TODOs: nenhum.
 -->
 
@@ -54,13 +50,16 @@ estrito de ponta a ponta.
 ### I. Monorepo e Contratos Compartilhados (Single Source of Truth)
 O repositório MUST seguir a arquitetura monorepo padronizada:
 - `apps/web`: Frontend Web em React + Vite + Tailwind CSS + shadcn/ui.
-- `apps/api`: Backend REST em Node.js + NestJS + Prisma ORM.
-- `apps/mobile`: Frontend Mobile em React Native + Expo + Expo Router.
-- `packages/shared`: contratos, DTOs e schemas **Zod** compartilhados entre Web, API e Mobile.
+- `apps/api`: Backend REST em Node.js + NestJS + Prisma ORM + `@nestjs/swagger` (`nestjs-zod`).
+- `apps/mobile`: Frontend Mobile (Android e iOS) em **Flutter + Dart** (app do paciente/autônomo).
+- `packages/shared`: contratos, DTOs e schemas **Zod** compartilhados entre `apps/web` e `apps/api`.
 
 Todo contrato de dados (payloads de requisição, respostas, DTOs e validações) MUST ser definido em
-`packages/shared` e consumido pelas aplicações clientes e pelo backend. É PROIBIDO duplicar schemas
-ou tipos em `apps/web`, `apps/api` ou `apps/mobile`. Apps MUST NOT importar código diretamente entre si.
+`packages/shared` (fonte única de verdade TypeScript) e exportado pelo `apps/api` em `apps/api/openapi.json`
+via `@nestjs/swagger` + `nestjs-zod`. O app Flutter (`apps/mobile`) MUST consumir exclusivamente models e
+clients gerados automaticamente em `lib/core/api/generated/` via `pnpm openapi:generate` → `dart run swagger_parser`
+→ `dart run build_runner build`. É PROIBIDO duplicar schemas/tipos manualmente em `apps/web`, `apps/api` ou
+`apps/mobile` (zero DTOs manuais em Dart). Apps MUST NOT importar código diretamente entre si.
 
 ### II. Tipagem Estrita de Ponta a Ponta (TypeScript Zero-Any)
 O uso de `any` é PROIBIDO em todos os pacotes e aplicações. Props, parâmetros, retornos de função,
@@ -104,10 +103,10 @@ validação Zod em tempo de execução ou type guards explícitos.
 ### IV. Test-First e Qualidade Automatizada (CI/CD)
 Regras de negócio, contratos Zod e checagens de autorização MUST ser desenvolvidos acompanhados de
 testes automatizados. Todo Pull Request MUST passar pelas 4 etapas obrigatórias do GitHub Actions:
-1. `lint`: ESLint e checagem de tipos TypeScript (`tsc --noEmit`) em todos os workspaces.
-2. `build`: Compilação de `packages/shared`, `apps/api`, `apps/web` e typecheck/export de `apps/mobile`.
-3. `test`: Vitest/Jest para Services, DTOs e componentes; Supertest para testes de integração HTTP
-   validando respostas `403 Forbidden` em tentativas de acesso indevido ou cruzado.
+1. `lint`: ESLint e checagem de tipos TypeScript (`tsc --noEmit`) nos workspaces JS/TS; `flutter analyze` em `apps/mobile`.
+2. `build`: Compilação de `packages/shared`, `apps/api`, `apps/web` e resolução/análise de `apps/mobile`.
+3. `test`: Vitest/Jest para Services, DTOs e componentes web/API; Supertest para testes de integração HTTP
+   validando respostas `403 Forbidden` em tentativas de acesso indevido ou cruzado; `flutter test` em `apps/mobile`.
 4. `migrations`: Validação e verificação de integridade das migrations do Prisma (`prisma migrate deploy`).
 
 Nenhum merge MUST ser realizado caso qualquer etapa do pipeline falhe.
@@ -162,10 +161,13 @@ Nenhum merge MUST ser realizado caso qualquer etapa do pipeline falhe.
 - **Arquitetura de Repositório:** Monorepo (Turborepo + pnpm workspaces).
 - **Frontend Web (`apps/web`):** React 18+, TypeScript estrito, Vite, Tailwind CSS, shadcn/ui (Radix UI),
   React Router, React Hook Form + Zod, TanStack Query, Axios, Lucide Icons, Vitest, ESLint.
-- **Frontend Mobile (`apps/mobile`):** React Native, Expo, Expo Router, TypeScript estrito, TanStack Query,
-  Axios, Lucide Icons (`lucide-react-native`), `jest-expo`, ESLint.
+- **Frontend Mobile (`apps/mobile`):** Flutter (channel stable), Dart, `flutter_riverpod`, `dio`,
+  `retrofit`, `json_serializable`, `swagger_parser` (geração a partir de `apps/api/openapi.json`),
+  `flutter_secure_storage`, **Flame** (jogos 2D e física), `flutter_local_notifications` +
+  `firebase_messaging` (FCM), `flutter analyze` e `flutter test`.
 - **Backend API (`apps/api`):** Node.js 22+, TypeScript estrito, NestJS, Prisma ORM, `nestjs-zod`,
-  Firebase Admin SDK, `@nestjs/throttler`, `helmet`, Vitest/Jest, Supertest.
+  `@nestjs/swagger` (geração de `openapi.json`), Firebase Admin SDK, `@nestjs/throttler`, `helmet`,
+  Vitest/Jest, Supertest.
 - **Banco de Dados:** PostgreSQL (gerenciado em nuvem) + Prisma ORM.
 - **Observabilidade:** NestJS Observe + Axiom.
 - **CI/CD:** GitHub Actions (lint, build, test, migrations).
@@ -183,11 +185,13 @@ Nenhum merge MUST ser realizado caso qualquer etapa do pipeline falhe.
 - ❌ **NUNCA** hardcodar cores com valores hexadecimais (`#...`), RGB soltos ou classes arbitrárias (`bg-[#...]`) no JSX/Tailwind — utilizar obrigatoriamente os tokens semânticos do Design System (`bg-background`, `bg-card`, `bg-sidebar`, `bg-brand-teal`, `from-game-*-from`, etc.).
 - ❌ **NUNCA** incluir anúncios, propagandas ou textos do tipo "sem anúncios" / "remover propagandas" na interface.
 
-### Agente Frontend Mobile (`apps/mobile`)
-- ❌ **NUNCA** armazenar tokens de sessão ou chaves privadas em `AsyncStorage` comum — usar `expo-secure-store`.
-- ❌ **NUNCA** realizar chamadas HTTP diretas em componentes visuais.
-- ❌ **NUNCA** omitir acessibilidade nativa (`accessible={true}`, `accessibilityLabel`, `accessibilityRole`).
-- ❌ **NUNCA** importar código diretamente de `apps/web` ou `apps/api`.
+### Agente Frontend Mobile (`apps/mobile` — `/fono-flutter-specialist`)
+- ❌ **NUNCA** criar DTOs ou models de API manualmente em Dart — sincronizar obrigatoriamente via `pnpm openapi:generate` → `dart run swagger_parser` → `dart run build_runner build` consumindo `apps/api/openapi.json`.
+- ❌ **NUNCA** armazenar tokens de sessão ou chaves privadas em `SharedPreferences` — usar `flutter_secure_storage`.
+- ❌ **NUNCA** realizar chamadas HTTP diretas dentro de widgets visuais — isolar nos clients gerados e providers/repositories Riverpod.
+- ❌ **NUNCA** espalhar cores hexadecimais (`Color(0xFF...)`) diretamente nos widgets de feature — consumir os tokens semânticos de `lib/core/theme/app_theme.dart`.
+- ❌ **NUNCA** omitir acessibilidade nativa (`Semantics`, alvos de toque >= `48x48dp` e respeito a `MediaQuery.disableAnimations`).
+- ❌ **NUNCA** importar código diretamente de `apps/web` ou `apps/api`, nem deixar pendências de paridade de jogos sem baixa em `docs/mobile-sync/pending-games.md`.
 
 ### Agente Backend & Database (`apps/api` e `packages/shared`)
 - ❌ **NUNCA** executar comandos SQL destrutivos (`DROP TABLE`, `DROP COLUMN`, `TRUNCATE`) ou comandos CLI perigosos (`prisma migrate reset`, `prisma db push --force-reset`).
@@ -209,4 +213,4 @@ Esta Constituição é a autoridade suprema de engenharia, arquitetura e seguran
    * **PATCH:** Refinamento de redação, correções tipográficas e esclarecimentos não-semânticos.
 4. **Revisão de Conformidade:** Todos os agentes automatizados e desenvolvedores MUST aderir integralmente aos Guardrails de Agentes.
 
-**Version**: 2.3.0 | **Ratified**: 2026-10-19 | **Last Amended**: 2026-11-11
+**Version**: 2.4.0 | **Ratified**: 2026-10-19 | **Last Amended**: 2026-12-22

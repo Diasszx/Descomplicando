@@ -66,6 +66,7 @@ O `plan.md` deve obrigatoriamente definir:
 - **Contratos TypeScript + Zod** alinhados a `.agents/skills/criar-jogo/references/game-blueprint.md` (proibido `any`).
 - **Mapeamento de UI & Design System:** quais componentes de `apps/web/src/components/ui/` (`GameCard`, `Button`, `Badge`, `Card`, etc.) e quais tokens semânticos de `apps/web/src/index.css` serão usados.
 - **Integração Segura:** como o jogo entra no catálogo sem tocar em autenticação, RBAC, MFA ou banco de dados.
+- **Paridade Mobile (Flutter):** como o jogo será adaptado em `apps/mobile` pelo `/fono-flutter-specialist` (Widgets nativos vs Flame para física/animação 2D, controles por toque, áudio/TTS e confirmação de que todos os campos usados estão no `openapi.json` do `apps/api`).
 - **Estratégia de Testes:** cenários unitários da engine e cálculo de telemetria com Vitest + Testing Library.
 
 ---
@@ -79,6 +80,7 @@ Siga as diretrizes de `.agents/skills/speckit-tasks/SKILL.md` para criar `specs/
 - Inclua obrigatoriamente nas tarefas finais:
   - Auditoria de zero cores hardcoded no JSX.
   - Execução de `pnpm --filter @fono/web typecheck` e `pnpm --filter @fono/web test`.
+  - Registro do jogo no manifesto de paridade `docs/mobile-sync/pending-games.md` para o agente `/fono-flutter-specialist`.
 
 ---
 
