@@ -45,7 +45,7 @@ export class PatientsService {
   ) {}
 
   private assertProfessional(actor: CurrentAuthUser, message: string): void {
-    if (actor.role !== 'PROFISSIONAL') {
+    if (actor.role !== 'PROFISSIONAL' && actor.role !== 'AUTONOMO') {
       throw new ForbiddenException(message);
     }
   }

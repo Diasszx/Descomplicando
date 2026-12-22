@@ -44,7 +44,7 @@ export class PatientsController {
   constructor(private readonly patientsService: PatientsService) {}
 
   @Get()
-  @Roles('PROFISSIONAL')
+  @Roles('PROFISSIONAL', 'AUTONOMO')
   @ApiOperation({
     operationId: 'listPatients',
     summary: 'Lista os pacientes ativos da carteira do profissional autenticado',
@@ -61,7 +61,7 @@ export class PatientsController {
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  @Roles('PROFISSIONAL')
+  @Roles('PROFISSIONAL', 'AUTONOMO')
   @ApiOperation({
     operationId: 'createPatient',
     summary: 'Cadastra um novo paciente com credenciais e jogos reais liberados',
@@ -79,7 +79,7 @@ export class PatientsController {
   }
 
   @Get('context-options')
-  @Roles('PROFISSIONAL')
+  @Roles('PROFISSIONAL', 'AUTONOMO')
   @ApiOperation({
     operationId: 'listPatientContextOptions',
     summary: 'Lista opções resumidas de pacientes para alternância de contexto clínico',

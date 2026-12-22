@@ -25,9 +25,16 @@ const PROFESSIONAL_ACTOR: CurrentAuthUser = {
   lastLoginAt: null,
 };
 
-const AUTONOMO_ACTOR: CurrentAuthUser = {
+const PACIENTE_ACTOR: CurrentAuthUser = {
   ...PROFESSIONAL_ACTOR,
   id: '22222222-2222-4222-8222-222222222222',
+  role: 'PACIENTE',
+  mfaRequired: false,
+};
+
+const AUTONOMO_ACTOR: CurrentAuthUser = {
+  ...PROFESSIONAL_ACTOR,
+  id: '88888888-8888-4888-8888-888888888888',
   role: 'AUTONOMO',
   mfaRequired: false,
 };
@@ -35,14 +42,14 @@ const AUTONOMO_ACTOR: CurrentAuthUser = {
 const REAL_GAME_ID = '550e8400-e29b-41d4-a716-446655440000';
 
 describe('PatientsService', () => {
-  it('bloqueia acesso de perfil não profissional ao listar ou cadastrar pacientes', async () => {
+  it('bloqueia acesso de perfil não autorizado ao listar ou cadastrar pacientes', async () => {
     const prisma = {} as unknown as PrismaService;
     const firebaseAdmin = {} as unknown as FirebaseAdminService;
     const service = new PatientsService(prisma, firebaseAdmin);
 
-    await expect(service.listPatients(AUTONOMO_ACTOR)).rejects.toThrow(ForbiddenException);
+    await expect(service.listPatients(PACIENTE_ACTOR)).rejects.toThrow(ForbiddenException);
     await expect(
-      service.createPatient(AUTONOMO_ACTOR, {
+      service.createPatient(PACIENTE_ACTOR, {
         name: 'Pedro Henrique',
         birthDate: '2019-05-15',
         ageGroup: 'Escolar (6-9)',
@@ -51,6 +58,17 @@ describe('PatientsService', () => {
         gameIds: [REAL_GAME_ID],
       }),
     ).rejects.toThrow(ForbiddenException);
+  });
+
+  it('permite que usuário AUTONOMO liste pacientes retornando vazio quando ainda não possui perfil profissional', async () => {
+    const prisma = {
+      professional: { findFirst: jest.fn().mockResolvedValue(null) },
+    } as unknown as PrismaService;
+    const firebaseAdmin = {} as unknown as FirebaseAdminService;
+    const service = new PatientsService(prisma, firebaseAdmin);
+
+    const response = await service.listPatients(AUTONOMO_ACTOR);
+    expect(response).toEqual({ items: [] });
   });
 
   it('rejeita cadastro quando um ou mais jogos não existem ou estão inativos sem criar usuário no Firebase', async () => {
