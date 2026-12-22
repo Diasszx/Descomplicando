@@ -13,6 +13,7 @@ Gera o APK release do aplicativo Flutter em `apps/mobile` configurado para o amb
 ## Configuração do Ambiente
 
 - **API Base URL (Staging):** `https://descomplicando.onrender.com`
+- **Media Base URL (Supabase Storage):** `https://emajaxiaiorhsyedbekw.supabase.co/storage/v1/object/public/fonogames-media/fonogames-media`
 - **Diretório:** `apps/mobile`
 - **Padrão de build:** `--release --split-per-abi` (gera APKs menores por arquitetura; o principal para celulares Android modernos é `app-arm64-v8a-release.apk`).
   - Se o usuário pedir explicitamente *"universal"*, omitir `--split-per-abi`.
@@ -22,7 +23,7 @@ Gera o APK release do aplicativo Flutter em `apps/mobile` configurado para o amb
 1. Execute na pasta `apps/mobile`:
    ```powershell
    Set-Location apps/mobile
-   flutter build apk --release --split-per-abi --dart-define=API_BASE_URL=https://descomplicando.onrender.com --suppress-analytics
+   flutter build apk --release --split-per-abi --dart-define=API_BASE_URL=https://descomplicando.onrender.com --dart-define=MEDIA_BASE_URL=https://emajaxiaiorhsyedbekw.supabase.co/storage/v1/object/public/fonogames-media/fonogames-media --suppress-analytics
    ```
    *(Se o usuário pedir APK universal, remova `--split-per-abi`.)*
 

@@ -2,31 +2,46 @@ import * as React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import {
-  Home,
-  BookOpen,
-  Gamepad2,
-  History,
+  AlertTriangle,
   Bell,
-  Sparkles,
-  ShieldCheck,
   ChevronLeft,
   ChevronRight,
+  Clock,
+  Gamepad2,
+  History,
+  Home,
+  Loader2,
+  LogIn,
+  Mail,
+  Pencil,
   RotateCcw,
+  ShieldCheck,
+  Sparkles,
+  Trash2,
+  UserCheck,
+  UserPlus,
+  Users,
   X,
   type LucideIcon,
 } from 'lucide-react';
-import type { GameThemeVariant } from '@fono/shared';
+import type { PatientSummary } from '@fono/shared';
 import { AppTopbar } from '@/components/layout/app-topbar';
 import { useSidebarCollapsed } from '@/components/layout/use-sidebar-collapsed';
-import { GamesFeaturedBanner } from '@/features/games/components/games-featured-banner';
-import { GameCard, type GameCategoryTheme } from '@/components/ui/game-card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { useUserProfile } from '@/features/auth/hooks/use-user-profile';
-import { useGamesCatalog } from '@/features/games/hooks/use-games-catalog';
-import { resolveGameMediaUrl } from '@/lib/media-url';
+import { useClinicalContext } from '@/features/patients/context/clinical-context';
+import { PatientModal } from '@/features/patients/components/patient-modal';
+import { PatientAccessHistoryModal } from '@/features/patients/components/patient-access-history-modal';
+import { usePatients } from '@/features/patients/hooks/use-patients';
+import { useDeletePatient } from '@/features/patients/hooks/use-delete-patient';
+import {
+  formatPatientAgeLabel,
+  formatPatientLastLogin,
+  PLAN_STATUS_LABELS,
+} from '@/features/patients/types';
 import { cn } from '@/lib/utils';
 
 interface NavItem {
@@ -40,29 +55,40 @@ const NAV_ITEMS: NavItem[] = [
   { id: 'home', label: 'Início', icon: Home },
   { id: 'games', label: 'Jogos', icon: Gamepad2, to: '/jogos' },
   { id: 'history', label: 'Histórico', icon: History, to: '/jogos/historico' },
-  { id: 'lessons', label: 'Catálogo', icon: BookOpen },
 ];
 
-const GAME_THEME_MAP: Record<GameThemeVariant, GameCategoryTheme> = {
-  ROSE: 'rose',
-  EMERALD: 'emerald',
-  PURPLE: 'purple',
-  BLUE: 'blue',
-  AMBER: 'amber',
-};
+function getPatientInitials(name: string): string {
+  const parts = name
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (parts.length === 0) return 'P';
+  if (parts.length === 1) return (parts[0] ?? 'P').slice(0, 2).toUpperCase();
+  const first = parts[0]?.[0] ?? '';
+  const last = parts[parts.length - 1]?.[0] ?? '';
+  return `${first}${last}`.toUpperCase();
+}
 
 export const DashboardView: React.FC = () => {
   const navigate = useNavigate();
   const { session, firebaseUser, sessionError, retrySessionSync } = useAuth();
-  const catalogQuery = useGamesCatalog();
-  const catalogGames = React.useMemo(
-    () => catalogQuery.data?.items ?? [],
-    [catalogQuery.data?.items],
+  const { selectedPatient, selectPatient, clearPatient } = useClinicalContext();
+  const patientsQuery = usePatients(true);
+  const deletePatientMutation = useDeletePatient();
+
+  const patients = React.useMemo(
+    () => patientsQuery.data?.items ?? [],
+    [patientsQuery.data?.items],
   );
-  const [activeNav, setActiveNav] = React.useState('home');
+
   const [isSidebarCollapsed, toggleSidebarCollapsed] = useSidebarCollapsed();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
   const [searchQuery, setSearchQuery] = React.useState('');
+
+  const [isPatientModalOpen, setIsPatientModalOpen] = React.useState(false);
+  const [editingPatient, setEditingPatient] = React.useState<PatientSummary | null>(null);
+  const [historyPatient, setHistoryPatient] = React.useState<PatientSummary | null>(null);
+  const [deletingPatient, setDeletingPatient] = React.useState<PatientSummary | null>(null);
 
   const user = session?.user;
   const { displayName } = useUserProfile(
@@ -72,34 +98,97 @@ export const DashboardView: React.FC = () => {
   );
   const firstName = displayName.trim().split(/\s+/)[0] || 'Usuário';
 
-  const filteredGames = React.useMemo(() => {
+  const filteredPatients = React.useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-    if (!query) return catalogGames;
-    return catalogGames.filter(
-      (game) =>
-        game.name.toLowerCase().includes(query) ||
-        game.categoryLabel.toLowerCase().includes(query) ||
-        (game.description?.toLowerCase().includes(query) ?? false),
+    if (!query) return patients;
+    return patients.filter(
+      (patient) =>
+        patient.name.toLowerCase().includes(query) ||
+        patient.email.toLowerCase().includes(query) ||
+        patient.ageGroup.toLowerCase().includes(query) ||
+        patient.releasedGames.some((game) => game.name.toLowerCase().includes(query)),
     );
-  }, [catalogGames, searchQuery]);
+  }, [patients, searchQuery]);
 
-  const handleNavClick = (itemId: string) => {
-    setActiveNav(itemId);
-    setIsMobileMenuOpen(false);
+  const handleOpenCreateModal = () => {
+    setEditingPatient(null);
+    setIsPatientModalOpen(true);
+  };
+
+  const handleOpenEditModal = (patient: PatientSummary) => {
+    setEditingPatient(patient);
+    setIsPatientModalOpen(true);
+  };
+
+  const handleClosePatientModal = () => {
+    setIsPatientModalOpen(false);
+    setEditingPatient(null);
+  };
+
+  const handlePatientUpdated = (updated: PatientSummary) => {
+    if (selectedPatient?.id === updated.id) {
+      selectPatient({
+        id: updated.id,
+        name: updated.name,
+        ageGroup: updated.ageGroup,
+      });
+    }
+  };
+
+  const handleToggleSelectPatient = (patient: PatientSummary) => {
+    if (selectedPatient?.id === patient.id) {
+      clearPatient();
+      toast.info('Paciente desmarcado. Jogos e histórico voltaram ao seu perfil.');
+      return;
+    }
+
+    selectPatient({
+      id: patient.id,
+      name: patient.name,
+      ageGroup: patient.ageGroup,
+    });
+    toast.success(
+      `${patient.name} selecionado(a). Os jogos e a sessão Histórico agora estão filtrados para este paciente.`,
+    );
+  };
+
+  const handleOpenFullHistory = (patient: PatientSummary) => {
+    selectPatient({
+      id: patient.id,
+      name: patient.name,
+      ageGroup: patient.ageGroup,
+    });
+    setHistoryPatient(null);
+    navigate('/jogos/historico');
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deletingPatient) return;
+    const target = deletingPatient;
+    try {
+      await deletePatientMutation.mutateAsync(target.id);
+      if (selectedPatient?.id === target.id) {
+        clearPatient();
+      }
+      toast.success(`Paciente "${target.name}" excluído com sucesso.`);
+      setDeletingPatient(null);
+    } catch {
+      toast.error('Não foi possível excluir este paciente no momento. Tente novamente.');
+    }
   };
 
   const renderNavItems = (collapsed: boolean) => (
     <nav className="space-y-1.5" aria-label="Menu principal">
       {NAV_ITEMS.map((item) => {
         const Icon = item.icon;
-        const isSelected = activeNav === item.id;
+        const isSelected = item.id === 'home';
         const itemClasses = cn(
           'relative w-full flex items-center rounded-xl text-sm font-medium transition-all duration-200',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
           collapsed ? 'justify-center p-3' : 'gap-3 px-3.5 py-2.5',
           isSelected
-            ? 'bg-sidebar-active text-sidebar-active-foreground shadow-sm ring-1 ring-brand-light/40 font-semibold'
-            : 'text-sidebar-foreground/80 hover:bg-sidebar-card hover:text-sidebar-foreground',
+            ? 'bg-sidebar-foreground/15 text-sidebar-foreground shadow-xs ring-1 ring-sidebar-foreground/25 font-semibold'
+            : 'text-sidebar-foreground/80 hover:bg-sidebar-foreground/10 hover:text-sidebar-foreground',
         );
 
         const activeIndicator = isSelected && (
@@ -134,7 +223,7 @@ export const DashboardView: React.FC = () => {
           <button
             key={item.id}
             type="button"
-            onClick={() => handleNavClick(item.id)}
+            onClick={() => setIsMobileMenuOpen(false)}
             title={collapsed ? item.label : undefined}
             className={itemClasses}
           >
@@ -156,7 +245,7 @@ export const DashboardView: React.FC = () => {
     !collapsed ? (
       <div className="space-y-3 animate-in fade-in duration-200">
         {user && !user.mfaEnabled && (
-          <div className="rounded-2xl bg-sidebar-card border border-sidebar-card-border p-4 space-y-2.5 shadow-xs">
+          <div className="rounded-2xl bg-sidebar-foreground/10 border border-sidebar-foreground/20 p-4 space-y-2.5 shadow-xs">
             <div className="flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-brand-light" aria-hidden="true" />
               <h4 className="font-bold text-xs text-sidebar-foreground">Proteção extra</h4>
@@ -176,11 +265,11 @@ export const DashboardView: React.FC = () => {
       </div>
     ) : null;
 
-  const renderGamesGrid = () => {
-    if (catalogQuery.isLoading) {
+  const renderPatientsGrid = () => {
+    if (patientsQuery.isLoading) {
       return (
         <div
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"
           aria-busy="true"
         >
           <Skeleton className="h-64 w-full rounded-2xl" />
@@ -190,16 +279,16 @@ export const DashboardView: React.FC = () => {
       );
     }
 
-    if (catalogQuery.isError) {
+    if (patientsQuery.isError) {
       return (
         <Alert variant="destructive">
           <AlertDescription className="flex flex-wrap items-center justify-between gap-3 w-full">
-            <span>Não foi possível carregar o catálogo de jogos neste momento.</span>
+            <span>Não foi possível carregar sua carteira de pacientes neste momento.</span>
             <Button
               type="button"
               size="sm"
               variant="outline"
-              onClick={() => void catalogQuery.refetch()}
+              onClick={() => void patientsQuery.refetch()}
             >
               <RotateCcw className="w-3.5 h-3.5 mr-1.5" aria-hidden="true" />
               Tentar novamente
@@ -209,63 +298,209 @@ export const DashboardView: React.FC = () => {
       );
     }
 
-    if (filteredGames.length === 0) {
+    if (patients.length === 0) {
       return (
-        <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-border bg-card p-10 text-center">
-          <Gamepad2 className="w-9 h-9 text-muted-foreground" aria-hidden="true" />
-          <h2 className="text-base font-bold text-foreground">
-            Nenhum jogo disponível no momento
-          </h2>
-          <p className="text-xs text-muted-foreground max-w-md">
-            {searchQuery
-              ? 'Nenhum jogo corresponde à sua busca. Tente outro termo.'
-              : 'Ainda não há jogos ativos cadastrados no catálogo da plataforma.'}
-          </p>
-          {searchQuery && (
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={() => setSearchQuery('')}
-              className="rounded-xl mt-1"
-            >
-              Limpar busca
-            </Button>
-          )}
+        <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-card-patient p-10 text-center shadow-xs">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+            <Users className="w-6 h-6" aria-hidden="true" />
+          </div>
+          <div className="space-y-1 max-w-md">
+            <h3 className="text-base font-bold text-foreground">
+              Nenhum paciente cadastrado ainda
+            </h3>
+            <p className="text-xs text-muted-foreground">
+              Cadastre seu primeiro paciente para gerar as credenciais de acesso e acompanhar os
+              últimos logins.
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="gamified"
+            size="sm"
+            onClick={handleOpenCreateModal}
+            className="rounded-xl mt-1 inline-flex items-center gap-2"
+          >
+            <UserPlus className="w-4 h-4" aria-hidden="true" />
+            <span>Cadastrar pacientes</span>
+          </Button>
+        </div>
+      );
+    }
+
+    if (filteredPatients.length === 0) {
+      return (
+        <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-card-patient p-10 text-center shadow-xs">
+          <Users className="w-8 h-8 text-muted-foreground" aria-hidden="true" />
+          <div className="space-y-1">
+            <h3 className="text-sm font-bold text-foreground">Nenhum paciente encontrado</h3>
+            <p className="text-xs text-muted-foreground">
+              Tente buscar por outro nome ou limpe o filtro de pesquisa.
+            </p>
+          </div>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => setSearchQuery('')}
+            className="rounded-xl"
+          >
+            Limpar busca
+          </Button>
         </div>
       );
     }
 
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-        {filteredGames.map((game, index) => (
-          <GameCard
-            key={game.id}
-            id={game.id}
-            title={game.name}
-            itemsCount={game.levelsCount}
-            unitLabel={game.levelsCount === 1 ? 'Nível' : 'Níveis'}
-            category={game.categoryLabel}
-            theme={GAME_THEME_MAP[game.theme]}
-            {...(game.coverImagePath ? { imageUrl: resolveGameMediaUrl(game.coverImagePath) } : {})}
-            imageAlt={`Capa do jogo ${game.name}`}
-            style={{ animationDelay: `${index * 50}ms` }}
-            className="animate-stagger-in"
-            onPlay={() => navigate(`/jogos/${game.slug}`)}
-          />
-        ))}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {filteredPatients.map((patient, index) => {
+          const isSelected = selectedPatient?.id === patient.id;
+          const planStatusLabel = patient.activePlanStatus
+            ? PLAN_STATUS_LABELS[patient.activePlanStatus]
+            : 'Sem plano';
+
+          return (
+            <article
+              key={patient.id}
+              style={{ animationDelay: `${index * 50}ms` }}
+              className={cn(
+                'animate-stagger-in bg-card-patient rounded-2xl border p-5 flex flex-col justify-between gap-4 shadow-md hover:-translate-y-0.5 hover:shadow-xl transition-all duration-200',
+                isSelected ? 'border-highlight ring-2 ring-highlight/50' : 'border-border',
+              )}
+            >
+              <div className="space-y-3.5">
+                {/* Topo: Avatar + Nome + Ações rápidas */}
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-start gap-3 min-w-0 flex-1">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-light-subtle text-primary font-extrabold text-sm ring-2 ring-brand-light/25">
+                      <span aria-hidden="true">{getPatientInitials(patient.name)}</span>
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <h3 className="font-bold text-sm text-foreground leading-tight truncate">
+                          {patient.name}
+                        </h3>
+                        {isSelected && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-highlight px-2 py-0.5 text-[10px] font-bold text-highlight-foreground shrink-0">
+                            Selecionado
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[11px] text-muted-foreground mt-0.5 font-medium">
+                        {formatPatientAgeLabel(patient.birthDate)} • {patient.ageGroup}
+                      </p>
+                      <span className="inline-block mt-1 text-[10px] px-2 py-0.5 rounded-full bg-secondary text-secondary-foreground font-semibold">
+                        Plano {planStatusLabel}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Ícones-botões: Editar, Histórico de acessos, Excluir */}
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => handleOpenEditModal(patient)}
+                      aria-label={`Editar ${patient.name}`}
+                      title="Editar informações"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground hover:border-primary/40 hover:bg-primary/10 hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setHistoryPatient(patient)}
+                      aria-label={`Ver histórico de acessos de ${patient.name}`}
+                      title="Ver histórico de acessos"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground hover:border-brand-light/50 hover:bg-brand-light-subtle hover:text-brand-light transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <History className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeletingPatient(patient)}
+                      aria-label={`Excluir ${patient.name}`}
+                      title="Excluir paciente"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* E-mail */}
+                <div className="flex items-center gap-2 rounded-xl bg-background px-3 py-2 border border-border/70 min-w-0">
+                  <Mail className="w-3.5 h-3.5 text-muted-foreground shrink-0" aria-hidden="true" />
+                  <span className="truncate font-mono text-[11px] text-foreground">
+                    {patient.email}
+                  </span>
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                {/* Último login */}
+                <div className="flex items-center justify-between gap-2 rounded-xl bg-background px-3.5 py-2.5 border border-border/70">
+                  <div className="flex items-center gap-2 min-w-0">
+                    {patient.lastLoginAt ? (
+                      <LogIn className="h-4 w-4 shrink-0 text-status-easy" aria-hidden="true" />
+                    ) : (
+                      <Clock className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                    )}
+                    <div className="min-w-0">
+                      <span className="block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                        Último login
+                      </span>
+                      <span className="block truncate text-xs font-bold text-foreground tabular-nums">
+                        {formatPatientLastLogin(patient.lastLoginAt)}
+                      </span>
+                    </div>
+                  </div>
+                  {patient.releasedGames.length > 0 && (
+                    <span className="shrink-0 rounded-full bg-secondary px-2 py-0.5 text-[10px] font-semibold text-secondary-foreground">
+                      {patient.releasedGames.length}{' '}
+                      {patient.releasedGames.length === 1 ? 'jogo' : 'jogos'}
+                    </span>
+                  )}
+                </div>
+
+                {/* Botão selecionar/desmarcar paciente */}
+                <div className="pt-2 border-t border-border">
+                  {isSelected ? (
+                    <button
+                      type="button"
+                      onClick={() => handleToggleSelectPatient(patient)}
+                      className="w-full h-9 rounded-xl bg-surface-dark text-surface-dark-foreground hover:bg-surface-dark/90 text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <UserCheck className="w-3.5 h-3.5 text-highlight" aria-hidden="true" />
+                      <span>Desmarcar paciente</span>
+                    </button>
+                  ) : (
+                    <Button
+                      type="button"
+                      variant="gamified"
+                      size="sm"
+                      onClick={() => handleToggleSelectPatient(patient)}
+                      className="w-full h-9 rounded-xl text-xs flex items-center justify-center gap-1.5"
+                    >
+                      <UserCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Selecionar paciente</span>
+                    </Button>
+                  )}
+                </div>
+              </div>
+            </article>
+          );
+        })}
       </div>
     );
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col font-sans antialiased">
+    <div className="min-h-screen bg-app-gradient text-foreground flex flex-col font-sans antialiased">
       <AppTopbar
         homeTo="/dashboard"
         subtitle="Uso Autônomo"
         searchValue={searchQuery}
         onSearchChange={setSearchQuery}
-        searchPlaceholder="Buscar jogo..."
+        searchPlaceholder="Buscar paciente..."
         onOpenMobileMenu={() => setIsMobileMenuOpen(true)}
         rightSlot={
           <button
@@ -285,7 +520,7 @@ export const DashboardView: React.FC = () => {
           onClick={() => setIsMobileMenuOpen(false)}
         >
           <aside
-            className="w-72 max-w-[85vw] bg-sidebar text-sidebar-foreground border-r border-sidebar-border flex flex-col justify-between p-5 shadow-2xl"
+            className="w-72 max-w-[85vw] bg-surface-dark/95 backdrop-blur-lg text-sidebar-foreground border-r border-sidebar-foreground/15 flex flex-col justify-between p-5 shadow-2xl"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="space-y-5">
@@ -297,7 +532,7 @@ export const DashboardView: React.FC = () => {
                   type="button"
                   onClick={() => setIsMobileMenuOpen(false)}
                   aria-label="Fechar menu de navegação"
-                  className="p-1.5 rounded-lg border border-sidebar-card-border bg-sidebar-card text-sidebar-foreground/80 hover:text-sidebar-foreground transition-colors"
+                  className="p-1.5 rounded-lg border border-sidebar-foreground/20 bg-sidebar-foreground/10 text-sidebar-foreground/80 hover:text-sidebar-foreground transition-colors"
                 >
                   <X className="w-4 h-4" aria-hidden="true" />
                 </button>
@@ -312,7 +547,7 @@ export const DashboardView: React.FC = () => {
       <div className="flex flex-1 min-h-0">
         <aside
           className={cn(
-            'bg-sidebar text-sidebar-foreground border-r border-sidebar-border flex-col justify-between shrink-0 hidden md:flex transition-all duration-300 ease-in-out',
+            'bg-shell-bar text-sidebar-foreground border-r border-sidebar-foreground/15 flex-col justify-between shrink-0 hidden md:flex transition-all duration-300 ease-in-out',
             isSidebarCollapsed ? 'w-20 p-3' : 'w-64 p-5',
           )}
         >
@@ -333,7 +568,7 @@ export const DashboardView: React.FC = () => {
                 onClick={toggleSidebarCollapsed}
                 aria-label={isSidebarCollapsed ? 'Expandir barra lateral' : 'Recolher barra lateral'}
                 title={isSidebarCollapsed ? 'Expandir barra lateral' : 'Recolher barra lateral'}
-                className="p-1.5 rounded-lg border border-sidebar-card-border bg-sidebar-card text-sidebar-foreground/80 hover:text-sidebar-foreground hover:bg-sidebar-card/80 transition-colors shrink-0 shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="p-1.5 rounded-lg border border-sidebar-foreground/20 bg-sidebar-foreground/10 text-sidebar-foreground/80 hover:text-sidebar-foreground hover:bg-sidebar-foreground/20 transition-colors shrink-0 shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {isSidebarCollapsed ? (
                   <ChevronRight className="w-4 h-4" />
@@ -349,7 +584,7 @@ export const DashboardView: React.FC = () => {
           {renderSidebarCards(isSidebarCollapsed)}
         </aside>
 
-        <main className="flex-1 flex flex-col p-6 lg:p-10 space-y-8 overflow-y-auto">
+        <main className="flex-1 flex flex-col p-6 lg:p-10 space-y-6 overflow-y-auto">
           {sessionError && (
             <Alert variant="destructive">
               <AlertDescription className="flex items-center justify-between gap-4 w-full">
@@ -366,78 +601,131 @@ export const DashboardView: React.FC = () => {
             </Alert>
           )}
 
-          {activeNav === 'home' && (
-            <div key="tab-home" className="space-y-8">
-              <section
-                aria-label="Boas-vindas"
-                className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-primary via-primary to-brand-light p-6 sm:p-8 text-primary-foreground shadow-md"
-              >
-                <div
-                  className="pointer-events-none absolute -right-12 -top-12 h-52 w-52 rounded-full bg-highlight/20 blur-2xl"
-                  aria-hidden="true"
-                />
-                <div
-                  className="pointer-events-none absolute bottom-0 left-1/3 h-40 w-40 rounded-full bg-brand-light/25 blur-2xl"
-                  aria-hidden="true"
-                />
+          {/* Banner de boas-vindas */}
+          <section
+            aria-label="Boas-vindas"
+            className="relative overflow-hidden rounded-3xl bg-surface-dark border border-brand-light/30 p-6 sm:p-8 text-surface-dark-foreground shadow-xl"
+          >
+            <div
+              className="pointer-events-none absolute -right-12 -top-12 h-52 w-52 rounded-full bg-highlight/20 blur-2xl"
+              aria-hidden="true"
+            />
+            <div
+              className="pointer-events-none absolute bottom-0 left-1/3 h-40 w-40 rounded-full bg-primary/45 blur-2xl"
+              aria-hidden="true"
+            />
 
-                <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-6">
-                  <div className="space-y-2.5 max-w-2xl">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-topbar-foreground/15 border border-topbar-foreground/20 px-3 py-1 text-xs font-semibold text-primary-foreground">
-                      <Sparkles className="h-3.5 w-3.5 text-highlight" aria-hidden="true" />
-                      Meu Espaço FonoGames
-                    </span>
-                    <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
-                      Bem-vindo(a), {firstName}!
-                    </h1>
-                    <p className="text-sm text-primary-foreground/85">
-                      Explore os jogos fonoaudiológicos ativos e acompanhe sua evolução pessoal.
-                    </p>
-                  </div>
-
-                  <div className="shrink-0">
-                    <Link
-                      to="/jogos"
-                      className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-highlight hover:bg-highlight-hover text-highlight-foreground font-bold text-sm px-5 border-b-4 border-status-easy active:translate-y-[2px] active:border-b-2 shadow-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
-                    >
-                      <Gamepad2 className="h-4 w-4" aria-hidden="true" />
-                      <span>Explorar jogos</span>
-                    </Link>
-                  </div>
-                </div>
-              </section>
-
-              <section aria-label="Jogos disponíveis" className="space-y-4">
-                <div>
-                  <h2 className="text-lg font-bold text-foreground">Jogos Disponíveis</h2>
-                  <p className="text-xs text-muted-foreground">
-                    Atividades ativas disponíveis no catálogo oficial.
-                  </p>
-                </div>
-                {renderGamesGrid()}
-              </section>
-            </div>
-          )}
-
-          {activeNav === 'lessons' && (
-            <div key="tab-lessons" className="space-y-6">
-              <GamesFeaturedBanner
-                games={catalogGames}
-                onPlayGame={(slug) => navigate(`/jogos/${slug}`)}
-              />
-
-              <div>
-                <h1 className="text-xl font-bold text-foreground">Catálogo de Jogos</h1>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  Escolha um jogo ativo abaixo para iniciar sua prática.
+            <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-6">
+              <div className="space-y-2.5 max-w-2xl">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-dark-foreground/10 border border-surface-dark-foreground/20 px-3 py-1 text-xs font-semibold text-surface-dark-foreground">
+                  <Sparkles className="h-3.5 w-3.5 text-highlight" aria-hidden="true" />
+                  Painel Fonoaudiológico
+                </span>
+                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
+                  Bem-vindo(a), {firstName}!
+                </h1>
+                <p className="text-sm text-surface-dark-foreground/80">
+                  Acompanhe seus pacientes e gerencie os atendimentos em um só lugar.
                 </p>
               </div>
 
-              {renderGamesGrid()}
+              <div className="shrink-0">
+                <button
+                  type="button"
+                  onClick={handleOpenCreateModal}
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-highlight hover:bg-highlight-hover text-highlight-foreground font-bold text-sm px-5 border-b-4 border-status-easy active:translate-y-[2px] active:border-b-2 shadow-sm transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface-dark"
+                >
+                  <UserPlus className="h-4 w-4" aria-hidden="true" />
+                  <span>Cadastrar pacientes</span>
+                </button>
+              </div>
             </div>
-          )}
+          </section>
+
+          {/* Apenas os cartões dos pacientes */}
+          <section aria-label="Pacientes">{renderPatientsGrid()}</section>
         </main>
       </div>
+
+      {/* Modal de Cadastro / Edição */}
+      <PatientModal
+        isOpen={isPatientModalOpen}
+        onClose={handleClosePatientModal}
+        initialPatient={editingPatient}
+        onUpdated={handlePatientUpdated}
+      />
+
+      {/* Modal de Histórico de Acessos do Paciente */}
+      <PatientAccessHistoryModal
+        patient={historyPatient}
+        onClose={() => setHistoryPatient(null)}
+        onOpenFullHistory={handleOpenFullHistory}
+      />
+
+      {/* Modal de Confirmação de Exclusão */}
+      {deletingPatient && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-surface-dark/60 p-4 backdrop-blur-xs"
+          onClick={() => {
+            if (!deletePatientMutation.isPending) setDeletingPatient(null);
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-patient-modal-title"
+            className="animate-modal-in w-full max-w-md rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-xl space-y-4"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
+                <AlertTriangle className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <div className="space-y-1">
+                <h2 id="delete-patient-modal-title" className="text-base font-bold text-foreground">
+                  Excluir paciente
+                </h2>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  Tem certeza que deseja excluir{' '}
+                  <strong className="text-foreground">{deletingPatient.name}</strong>? O acesso e o
+                  plano terapêutico ativo deste paciente serão desativados.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2.5 border-t border-border pt-4">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={deletePatientMutation.isPending}
+                onClick={() => setDeletingPatient(null)}
+                className="rounded-xl"
+              >
+                Cancelar
+              </Button>
+              <button
+                type="button"
+                disabled={deletePatientMutation.isPending}
+                onClick={() => void handleConfirmDelete()}
+                className="inline-flex h-8 items-center justify-center gap-1.5 rounded-xl bg-destructive px-4 text-xs font-bold text-destructive-foreground hover:bg-destructive/90 transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {deletePatientMutation.isPending ? (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                    <span>Excluindo...</span>
+                  </>
+                ) : (
+                  <>
+                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Excluir</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

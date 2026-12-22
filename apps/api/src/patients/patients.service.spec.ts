@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
+  NotFoundException,
 } from '@nestjs/common';
 import type { CurrentAuthUser } from '../auth/decorators/current-user.decorator';
 import type { FirebaseAdminService } from '../auth/firebase-admin.service';
@@ -25,9 +26,16 @@ const PROFESSIONAL_ACTOR: CurrentAuthUser = {
   lastLoginAt: null,
 };
 
-const AUTONOMO_ACTOR: CurrentAuthUser = {
+const PACIENTE_ACTOR: CurrentAuthUser = {
   ...PROFESSIONAL_ACTOR,
   id: '22222222-2222-4222-8222-222222222222',
+  role: 'PACIENTE',
+  mfaRequired: false,
+};
+
+const AUTONOMO_ACTOR: CurrentAuthUser = {
+  ...PROFESSIONAL_ACTOR,
+  id: '88888888-8888-4888-8888-888888888888',
   role: 'AUTONOMO',
   mfaRequired: false,
 };
@@ -35,14 +43,14 @@ const AUTONOMO_ACTOR: CurrentAuthUser = {
 const REAL_GAME_ID = '550e8400-e29b-41d4-a716-446655440000';
 
 describe('PatientsService', () => {
-  it('bloqueia acesso de perfil não profissional ao listar ou cadastrar pacientes', async () => {
+  it('bloqueia acesso de perfil não autorizado ao listar ou cadastrar pacientes', async () => {
     const prisma = {} as unknown as PrismaService;
     const firebaseAdmin = {} as unknown as FirebaseAdminService;
     const service = new PatientsService(prisma, firebaseAdmin);
 
-    await expect(service.listPatients(AUTONOMO_ACTOR)).rejects.toThrow(ForbiddenException);
+    await expect(service.listPatients(PACIENTE_ACTOR)).rejects.toThrow(ForbiddenException);
     await expect(
-      service.createPatient(AUTONOMO_ACTOR, {
+      service.createPatient(PACIENTE_ACTOR, {
         name: 'Pedro Henrique',
         birthDate: '2019-05-15',
         ageGroup: 'Escolar (6-9)',
@@ -51,6 +59,17 @@ describe('PatientsService', () => {
         gameIds: [REAL_GAME_ID],
       }),
     ).rejects.toThrow(ForbiddenException);
+  });
+
+  it('permite que usuário AUTONOMO liste pacientes retornando vazio quando ainda não possui perfil profissional', async () => {
+    const prisma = {
+      professional: { findFirst: jest.fn().mockResolvedValue(null) },
+    } as unknown as PrismaService;
+    const firebaseAdmin = {} as unknown as FirebaseAdminService;
+    const service = new PatientsService(prisma, firebaseAdmin);
+
+    const response = await service.listPatients(AUTONOMO_ACTOR);
+    expect(response).toEqual({ items: [] });
   });
 
   it('rejeita cadastro quando um ou mais jogos não existem ou estão inativos sem criar usuário no Firebase', async () => {
@@ -228,5 +247,131 @@ describe('PatientsService', () => {
     ).rejects.toThrow('DB connection lost');
 
     expect(deleteUserMock).toHaveBeenCalledWith('fb-orphan-uid');
+  });
+
+  it('atualiza dados e jogos liberados de um paciente da carteira', async () => {
+    const txUserUpdate = jest.fn().mockResolvedValue({});
+    const txPatientUpdate = jest.fn().mockResolvedValue({
+      id: '44444444-4444-4444-8444-444444444444',
+      userId: '33333333-3333-4333-8333-333333333333',
+      name: 'Pedro Atualizado',
+      birthDate: new Date(Date.UTC(2019, 4, 15)),
+      ageGroup: 'Escolar (6-9)',
+      createdAt: new Date('2026-12-22T14:00:00.000Z'),
+    });
+    const txPlanGamesDeleteMany = jest.fn().mockResolvedValue({ count: 1 });
+    const txPlanGamesCreateMany = jest.fn().mockResolvedValue({ count: 1 });
+
+    const prisma = {
+      professional: {
+        findFirst: jest.fn().mockResolvedValue({ id: '77777777-7777-4777-8777-777777777777' }),
+      },
+      patient: {
+        findFirst: jest.fn().mockResolvedValue({
+          id: '44444444-4444-4444-8444-444444444444',
+          userId: '33333333-3333-4333-8333-333333333333',
+          user: { email: 'pedro@paciente.fonogames.com', lastLoginAt: null },
+          therapeuticPlans: [{ id: '66666666-6666-4666-8666-666666666666', status: 'ACTIVE' }],
+        }),
+      },
+      game: {
+        findMany: jest.fn().mockResolvedValue([
+          {
+            id: REAL_GAME_ID,
+            slug: 'associacao-som-imagem',
+            name: 'Associação Som-Imagem',
+            categoryLabel: 'Discriminação Auditiva',
+            mechanicType: 'ASSOCIACAO',
+            _count: { levels: 3 },
+          },
+        ]),
+      },
+      $transaction: jest
+        .fn()
+        .mockImplementation(async (callback: (tx: unknown) => Promise<unknown>) =>
+          callback({
+            user: { update: txUserUpdate },
+            patient: { update: txPatientUpdate },
+            therapeuticPlanGame: {
+              deleteMany: txPlanGamesDeleteMany,
+              createMany: txPlanGamesCreateMany,
+            },
+          }),
+        ),
+    } as unknown as PrismaService;
+
+    const service = new PatientsService(prisma, {} as FirebaseAdminService);
+    const result = await service.updatePatient(
+      AUTONOMO_ACTOR,
+      '44444444-4444-4444-8444-444444444444',
+      {
+        name: 'Pedro Atualizado',
+        birthDate: '2019-05-15',
+        ageGroup: 'Escolar (6-9)',
+        gameIds: [REAL_GAME_ID],
+      },
+    );
+
+    expect(result.patient.name).toBe('Pedro Atualizado');
+    expect(txUserUpdate).toHaveBeenCalled();
+    expect(txPlanGamesDeleteMany).toHaveBeenCalledWith({
+      where: { planId: '66666666-6666-4666-8666-666666666666' },
+    });
+    expect(txPlanGamesCreateMany).toHaveBeenCalled();
+  });
+
+  it('realiza soft-delete do paciente e inativa o usuário associado', async () => {
+    const txPlanUpdateMany = jest.fn().mockResolvedValue({ count: 1 });
+    const txPatientUpdate = jest.fn().mockResolvedValue({});
+    const txUserUpdate = jest.fn().mockResolvedValue({});
+
+    const prisma = {
+      professional: {
+        findFirst: jest.fn().mockResolvedValue({ id: '77777777-7777-4777-8777-777777777777' }),
+      },
+      patient: {
+        findFirst: jest.fn().mockResolvedValue({
+          id: '44444444-4444-4444-8444-444444444444',
+          userId: '33333333-3333-4333-8333-333333333333',
+        }),
+      },
+      $transaction: jest
+        .fn()
+        .mockImplementation(async (callback: (tx: unknown) => Promise<unknown>) =>
+          callback({
+            therapeuticPlan: { updateMany: txPlanUpdateMany },
+            patient: { update: txPatientUpdate },
+            user: { update: txUserUpdate },
+          }),
+        ),
+    } as unknown as PrismaService;
+
+    const service = new PatientsService(prisma, {} as FirebaseAdminService);
+    await service.deletePatient(AUTONOMO_ACTOR, '44444444-4444-4444-8444-444444444444');
+
+    expect(txPlanUpdateMany).toHaveBeenCalled();
+    expect(txPatientUpdate).toHaveBeenCalled();
+    expect(txUserUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: '33333333-3333-4333-8333-333333333333' },
+        data: expect.objectContaining({ status: 'INACTIVE' }),
+      }),
+    );
+  });
+
+  it('lança NotFoundException ao tentar excluir paciente fora da carteira', async () => {
+    const prisma = {
+      professional: {
+        findFirst: jest.fn().mockResolvedValue({ id: '77777777-7777-4777-8777-777777777777' }),
+      },
+      patient: {
+        findFirst: jest.fn().mockResolvedValue(null),
+      },
+    } as unknown as PrismaService;
+
+    const service = new PatientsService(prisma, {} as FirebaseAdminService);
+    await expect(
+      service.deletePatient(AUTONOMO_ACTOR, '99999999-9999-4999-8999-999999999999'),
+    ).rejects.toThrow(NotFoundException);
   });
 });

@@ -22,8 +22,10 @@ Este arquivo é o **manifesto oficial de handoff** entre o agente de jogos web (
 
 ## Pendências Atuais
 
-- [ ] **sound-image** (`sound-image`) — `EXISTENTE (Baseline)` em `2026-12-22`
+- [x] **sound-image** (`006-mobile-games-sync`) — `SINCRONIZADO` em `2026-12-22`
+  - **Spec:** `specs/006-mobile-games-sync/spec.md`
   - **Origem (Web):** `apps/web/src/features/games/engines/sound-image`
-  - **O que mudou:** Engine de jogo já existente na web antes da migração de `apps/mobile` para Flutter. Precisa ser portada para `apps/mobile/lib/features/games/sound_image/` mantendo paridade de regras, níveis e telemetria (`CASA_REMOTO`).
-  - **Impacto no contrato da API (`openapi.json`):** Verificar/expor endpoints de jogos, níveis e sessões no Swagger do `apps/api`.
-  - **Status Flutter:** Pendente (aguardando inicialização do projeto Flutter em `apps/mobile`).
+  - **O que mudou:** Portado para Flutter com paridade integral de regras pedagógicas (embaralhamento de rodadas/opções, reprodução automática + repetição ilimitada do áudio do estímulo, alternativa visual acessível, regra "tentar até acertar", feedback acolhedor e telemetria `CASA_REMOTO`), catálogo real respeitando plano terapêutico do `PACIENTE`, seleção de níveis com desbloqueio sequencial, saída segura (`PopScope`) e histórico na aba Progresso.
+  - **Arquivos Dart:** `lib/core/config/media_url.dart`, `lib/core/audio/game_audio_player.dart`, `lib/core/audio/feedback_sounds_service.dart`, `lib/core/widgets/fono_game_card.dart`, `lib/features/games/data/games_repository.dart`, `lib/features/games/application/{games_providers,game_session_controller}.dart`, `lib/features/games/engines/{game_engine_registry.dart,sound_image/sound_image_shuffle.dart,sound_image/sound_image_game_widget.dart}`, `lib/features/games/presentation/{pages/game_detail_page.dart,pages/game_play_page.dart,widgets/*}`, `lib/features/shell/presentation/tabs/{games_tab,progress_tab}.dart`.
+  - **Impacto no contrato da API (`openapi.json`):** `Não` (consumo estrito do `GamesClient` gerado em `lib/core/api/generated/games/`).
+  - **Status Flutter:** Concluído (`flutter analyze` sem issues e 46/46 testes passando em `flutter test`).

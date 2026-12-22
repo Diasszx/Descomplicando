@@ -95,23 +95,25 @@ export const PlanModal: React.FC<PlanModalProps> = ({ isOpen, onClose, user }) =
         onClick={(event) => event.stopPropagation()}
       >
         {/* Cabeçalho do modal */}
-        <div className="flex items-center justify-between gap-3 bg-topbar px-6 py-4 text-topbar-foreground">
+        <div className="flex items-center justify-between gap-3 bg-surface-dark px-6 py-4 text-surface-dark-foreground">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-topbar-foreground/15 text-highlight">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-surface-dark-foreground/15 text-highlight">
               <CreditCard className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
               <h2 id="plan-modal-title" className="text-base font-bold tracking-tight">
                 Meu plano
               </h2>
-              <p className="text-xs text-topbar-muted">Detalhes da sua assinatura atual.</p>
+              <p className="text-xs text-surface-dark-foreground/75">
+                Detalhes da sua assinatura atual.
+              </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Fechar detalhes do plano"
-            className="rounded-lg p-1.5 text-topbar-foreground/80 hover:bg-topbar-foreground/15 hover:text-topbar-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="rounded-lg p-1.5 text-surface-dark-foreground/80 hover:bg-surface-dark-foreground/15 hover:text-surface-dark-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>

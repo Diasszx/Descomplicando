@@ -5,6 +5,8 @@ import {
   browserLocalPersistence,
   connectAuthEmulator,
   signInWithEmailAndPassword,
+  signInWithPopup,
+  GoogleAuthProvider,
   createUserWithEmailAndPassword,
   updateProfile,
   sendEmailVerification,
@@ -91,6 +93,27 @@ export async function signInWithEmail(email: string, password: string): Promise<
   const auth = getFirebaseAuth();
   const credential = await signInWithEmailAndPassword(auth, email, password);
   return credential.user;
+}
+
+export async function signInWithGooglePopup(): Promise<FirebaseUser | null> {
+  const auth = getFirebaseAuth();
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+  try {
+    const credential = await signInWithPopup(auth, provider);
+    return credential.user;
+  } catch (error) {
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      (error.code === 'auth/popup-closed-by-user' ||
+        error.code === 'auth/cancelled-popup-request')
+    ) {
+      return null;
+    }
+    throw error;
+  }
 }
 
 export async function registerWithEmail(

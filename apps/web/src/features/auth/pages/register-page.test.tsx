@@ -24,6 +24,7 @@ function buildAuthValue(overrides: Partial<AuthContextValue> = {}): AuthContextV
     isAuthenticated: false,
     sessionError: null,
     signIn: vi.fn(),
+    signInWithGoogle: vi.fn(),
     registerAutonomous: vi.fn(),
     requestPasswordReset: vi.fn(),
     completeForcedPasswordChange: vi.fn(),

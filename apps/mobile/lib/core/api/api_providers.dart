@@ -21,3 +21,7 @@ final apiProvider = Provider<Api>((ref) {
 final authClientProvider = Provider<AuthClient>((ref) {
   return ref.watch(apiProvider).auth;
 });
+
+final gamesClientProvider = Provider<GamesClient>((ref) {
+  return ref.watch(apiProvider).games;
+});

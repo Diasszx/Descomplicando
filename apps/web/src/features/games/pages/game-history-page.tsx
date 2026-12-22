@@ -17,7 +17,11 @@ export function GameHistoryPage() {
   return (
     <GamesAppShell
       pageTitle="Histórico de Sessões"
-      pageSubtitle="Consulte partidas concluídas, abandonadas e o detalhamento de cada tentativa por estímulo."
+      pageSubtitle={
+        selectedPatient
+          ? `Exibindo apenas as sessões registradas para ${selectedPatient.name}.`
+          : 'Consulte suas partidas concluídas, abandonadas e o detalhamento de cada tentativa por estímulo.'
+      }
     >
       <div className="space-y-6">
         <ActivePatientBanner showSelectorWhenEmpty />

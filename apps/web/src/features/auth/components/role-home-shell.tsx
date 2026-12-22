@@ -61,8 +61,8 @@ export function RoleHomeShell({
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
           collapsed ? 'justify-center p-3' : 'gap-3 px-3.5 py-2.5',
           isSelected
-            ? 'bg-sidebar-active text-sidebar-active-foreground shadow-sm ring-1 ring-brand-light/40 font-semibold'
-            : 'text-sidebar-foreground/80 hover:bg-sidebar-card hover:text-sidebar-foreground',
+            ? 'bg-sidebar-foreground/15 text-sidebar-foreground shadow-xs ring-1 ring-sidebar-foreground/25 font-semibold'
+            : 'text-sidebar-foreground/80 hover:bg-sidebar-foreground/10 hover:text-sidebar-foreground',
         );
 
         const activeIndicator = isSelected && (
@@ -122,13 +122,13 @@ export function RoleHomeShell({
             to="/mfa/configurar"
             title="Configurar autenticação em 2 etapas (MFA)"
             aria-label="Configurar autenticação em 2 etapas (MFA)"
-            className="p-2.5 rounded-xl bg-sidebar-card border border-sidebar-card-border text-brand-light hover:bg-sidebar-card/80 transition-colors shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="p-2.5 rounded-xl bg-sidebar-foreground/10 border border-sidebar-foreground/20 text-brand-light hover:bg-sidebar-foreground/20 transition-colors shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <ShieldCheck className="w-5 h-5" aria-hidden="true" />
           </Link>
         </div>
       ) : (
-        <div className="rounded-2xl bg-sidebar-card border border-sidebar-card-border p-4 space-y-2.5">
+        <div className="rounded-2xl bg-sidebar-foreground/10 border border-sidebar-foreground/20 p-4 space-y-2.5">
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-brand-light" aria-hidden="true" />
             <h4 className="font-bold text-xs text-sidebar-foreground">Segurança adicional</h4>
@@ -148,7 +148,7 @@ export function RoleHomeShell({
     ) : null;
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col font-sans antialiased">
+    <div className="min-h-screen bg-app-gradient text-foreground flex flex-col font-sans antialiased">
       <AppTopbar
         homeTo={homeTo}
         subtitle={roleLabel}
@@ -161,7 +161,7 @@ export function RoleHomeShell({
           onClick={() => setIsMobileMenuOpen(false)}
         >
           <aside
-            className="w-72 max-w-[85vw] bg-sidebar text-sidebar-foreground border-r border-sidebar-border flex flex-col justify-between p-5 shadow-2xl"
+            className="w-72 max-w-[85vw] bg-surface-dark/95 backdrop-blur-lg text-sidebar-foreground border-r border-sidebar-foreground/15 flex flex-col justify-between p-5 shadow-2xl"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="space-y-5">
@@ -173,7 +173,7 @@ export function RoleHomeShell({
                   type="button"
                   onClick={() => setIsMobileMenuOpen(false)}
                   aria-label="Fechar menu de navegação"
-                  className="p-1.5 rounded-lg border border-sidebar-card-border bg-sidebar-card text-sidebar-foreground/80 hover:text-sidebar-foreground transition-colors"
+                  className="p-1.5 rounded-lg border border-sidebar-foreground/20 bg-sidebar-foreground/10 text-sidebar-foreground/80 hover:text-sidebar-foreground transition-colors"
                 >
                   <X className="w-4 h-4" aria-hidden="true" />
                 </button>
@@ -188,7 +188,7 @@ export function RoleHomeShell({
       <div className="flex flex-1 min-h-0">
         <aside
           className={cn(
-            'bg-sidebar text-sidebar-foreground border-r border-sidebar-border hidden md:flex flex-col justify-between shrink-0 transition-all duration-300 ease-in-out',
+            'bg-shell-bar text-sidebar-foreground border-r border-sidebar-foreground/15 hidden md:flex flex-col justify-between shrink-0 transition-all duration-300 ease-in-out',
             isSidebarCollapsed ? 'w-20 p-3' : 'w-64 p-5',
           )}
         >
@@ -209,7 +209,7 @@ export function RoleHomeShell({
                 onClick={toggleSidebarCollapsed}
                 aria-label={isSidebarCollapsed ? 'Expandir barra lateral' : 'Recolher barra lateral'}
                 title={isSidebarCollapsed ? 'Expandir barra lateral' : 'Recolher barra lateral'}
-                className="p-1.5 rounded-lg border border-sidebar-card-border bg-sidebar-card text-sidebar-foreground/80 hover:text-sidebar-foreground hover:bg-sidebar-card/80 transition-colors shrink-0 shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="p-1.5 rounded-lg border border-sidebar-foreground/20 bg-sidebar-foreground/10 text-sidebar-foreground/80 hover:text-sidebar-foreground hover:bg-sidebar-foreground/20 transition-colors shrink-0 shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {isSidebarCollapsed ? (
                   <ChevronRight className="w-4 h-4" />
@@ -228,12 +228,12 @@ export function RoleHomeShell({
           {(pageTitle || pageSubtitle) && (
             <header>
               {pageTitle && (
-                <h1 className="text-2xl lg:text-3xl font-extrabold text-foreground tracking-tight">
+                <h1 className="text-2xl lg:text-3xl font-extrabold text-canvas-foreground tracking-tight drop-shadow-xs">
                   {pageTitle}
                 </h1>
               )}
               {pageSubtitle && (
-                <p className="text-sm text-muted-foreground mt-0.5">{pageSubtitle}</p>
+                <p className="text-sm text-canvas-muted mt-0.5">{pageSubtitle}</p>
               )}
             </header>
           )}

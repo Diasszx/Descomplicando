@@ -14,6 +14,7 @@ import { ROLE_HOME_ROUTES, type UserRole } from '@fono/shared';
 import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { useUserProfile } from '@/features/auth/hooks/use-user-profile';
+import { useOptionalClinicalContext } from '@/features/patients/context/clinical-context';
 import { cn } from '@/lib/utils';
 import { ProfileEditModal } from './profile-edit-modal';
 import { PlanModal } from './plan-modal';
@@ -63,6 +64,8 @@ export const AppTopbar: React.FC<AppTopbarProps> = ({
   showSearch = true,
 }) => {
   const { session, firebaseUser, logout } = useAuth();
+  const clinicalContext = useOptionalClinicalContext();
+  const selectedPatient = clinicalContext?.selectedPatient ?? null;
   const user = session?.user;
 
   const { displayName, photoUrl, phone, registration, saveProfile } = useUserProfile(
@@ -137,7 +140,7 @@ export const AppTopbar: React.FC<AppTopbarProps> = ({
 
   return (
     <>
-      <header className="sticky top-0 z-40 w-full bg-topbar text-topbar-foreground border-b border-topbar-border shadow-md">
+      <header className="sticky top-0 z-40 w-full bg-shell-bar text-topbar-foreground border-b border-topbar-foreground/15 shadow-sm">
         <div className="flex h-16 items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           {/* ESQUERDA: Menu mobile + Logo e nome do projeto */}
           <div className="flex items-center gap-3 min-w-0">
@@ -157,7 +160,7 @@ export const AppTopbar: React.FC<AppTopbarProps> = ({
               className="flex items-center gap-3 rounded-xl py-1 pr-2 min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {/* Logo vetorial exclusiva FonoGames (bolha de fala + ondas sonoras) */}
-              <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-topbar-foreground/15 border border-brand-light/40 shadow-xs">
+              <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-topbar-foreground/15 text-topbar-foreground border border-topbar-foreground/25 shadow-xs">
                 <svg
                   viewBox="0 0 28 28"
                   className="h-6 w-6 text-topbar-foreground"
@@ -178,7 +181,7 @@ export const AppTopbar: React.FC<AppTopbarProps> = ({
                   />
                 </svg>
                 <span
-                  className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-highlight ring-2 ring-topbar"
+                  className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-highlight ring-2 ring-surface-dark/70"
                   aria-hidden="true"
                 />
               </div>
@@ -194,6 +197,28 @@ export const AppTopbar: React.FC<AppTopbarProps> = ({
             </Link>
           </div>
 
+          {/* CENTRO: Informativo discreto do paciente selecionado */}
+          {selectedPatient && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="hidden sm:inline-flex items-center gap-2 rounded-full border border-highlight/50 bg-surface-dark/40 px-3 py-1 text-xs text-topbar-foreground min-w-0"
+            >
+              <span className="h-2 w-2 shrink-0 rounded-full bg-highlight" aria-hidden="true" />
+              <span className="hidden md:inline text-topbar-muted">Paciente:</span>
+              <span className="max-w-[160px] truncate font-semibold">{selectedPatient.name}</span>
+              <button
+                type="button"
+                onClick={() => clinicalContext?.clearPatient()}
+                aria-label="Desmarcar paciente selecionado"
+                title="Desmarcar paciente"
+                className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-topbar-muted hover:bg-topbar-foreground/20 hover:text-topbar-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <X className="h-3 w-3" aria-hidden="true" />
+              </button>
+            </div>
+          )}
+
           {/* DIREITA: Pesquisa expansível + Ações extras + Foto de perfil com dropdown */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             {showSearch && (
@@ -204,7 +229,7 @@ export const AppTopbar: React.FC<AppTopbarProps> = ({
                 )}
               >
                 {isSearchOpen ? (
-                  <div className="flex h-9 w-full items-center gap-2 rounded-xl border border-brand-light/50 bg-topbar-foreground/15 px-2.5 focus-within:ring-2 focus-within:ring-ring transition-all">
+                  <div className="flex h-9 w-full items-center gap-2 rounded-xl border border-brand-light/60 bg-surface-dark/45 px-2.5 focus-within:ring-2 focus-within:ring-ring transition-all">
                     <Search className="h-4 w-4 shrink-0 text-brand-light" aria-hidden="true" />
                     <input
                       ref={searchInputRef}
@@ -256,7 +281,7 @@ export const AppTopbar: React.FC<AppTopbarProps> = ({
                 aria-haspopup="menu"
                 aria-expanded={isMenuOpen}
                 aria-label="Menu do perfil do usuário"
-                className="flex items-center gap-2.5 rounded-full py-1 pl-1 pr-2.5 bg-topbar-foreground/10 hover:bg-topbar-foreground/20 border border-topbar-foreground/15 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex items-center gap-2.5 rounded-full py-1 pl-1 pr-2.5 bg-topbar-foreground/10 hover:bg-topbar-foreground/20 border border-topbar-foreground/20 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-light text-brand-light-foreground text-xs font-extrabold ring-2 ring-brand-light/70">
                   <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full">
@@ -271,7 +296,7 @@ export const AppTopbar: React.FC<AppTopbarProps> = ({
                     )}
                   </span>
                   <span
-                    className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-highlight ring-2 ring-topbar"
+                    className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-highlight ring-2 ring-surface-dark/70"
                     aria-hidden="true"
                   />
                 </span>

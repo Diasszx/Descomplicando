@@ -2,9 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fono_mobile/core/api/api_providers.dart';
+import 'package:fono_mobile/core/security/biometric_enrollment_storage.dart';
 import 'package:fono_mobile/features/auth/data/auth_repository.dart';
+import 'package:fono_mobile/features/auth/data/biometric_auth_gateway.dart';
+import 'package:fono_mobile/features/games/data/games_repository.dart';
 import 'package:fono_mobile/main.dart';
 import '../auth/auth_test_fakes.dart';
+import '../games/games_test_fakes.dart';
 
 void main() {
   testWidgets('US4: exibe saudação, 3 abas (Jogos, Progresso, Perfil) e realiza logout seguro', (tester) async {
@@ -14,6 +18,7 @@ void main() {
     final firebaseGateway = FakeFirebaseAuthGateway();
     final authClient = FakeAuthClient()
       ..meResponse = buildSessionDto(name: 'Maria Clara');
+    final gamesRepo = FakeGamesRepository();
 
     await tester.pumpWidget(
       ProviderScope(
@@ -21,6 +26,11 @@ void main() {
           sessionStorageProvider.overrideWithValue(storage),
           firebaseAuthGatewayProvider.overrideWithValue(firebaseGateway),
           authClientProvider.overrideWithValue(authClient),
+          gamesRepositoryProvider.overrideWithValue(gamesRepo),
+          biometricAuthGatewayProvider
+              .overrideWithValue(FakeBiometricAuthGateway()..available = false),
+          biometricEnrollmentStorageProvider
+              .overrideWithValue(InMemoryBiometricEnrollmentStorage()),
         ],
         child: const FonoGamesApp(),
       ),

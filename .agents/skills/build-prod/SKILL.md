@@ -14,10 +14,11 @@ Executa validação de qualidade e gera o build release do aplicativo Flutter em
 ## Configuração do Ambiente
 
 - **API Base URL (Produção):** `https://fono-api-liaw.onrender.com`
+- **Media Base URL (Supabase Storage):** `https://emajaxiaiorhsyedbekw.supabase.co/storage/v1/object/public/fonogames-media/fonogames-media`
 - **Diretório:** `apps/mobile`
 - **Padrão de build:** `--release --split-per-abi` (gera APKs leves por arquitetura; o principal para celulares modernos é `app-arm64-v8a-release.apk`).
   - Se o usuário pedir *"universal"*, omita `--split-per-abi`.
-  - Se o usuário pedir *"Play Store"* ou *"aab"*, execute `flutter build appbundle --release --dart-define=API_BASE_URL=https://fono-api-liaw.onrender.com`.
+  - Se o usuário pedir *"Play Store"* ou *"aab"*, execute `flutter build appbundle --release --dart-define=API_BASE_URL=https://fono-api-liaw.onrender.com --dart-define=MEDIA_BASE_URL=https://emajaxiaiorhsyedbekw.supabase.co/storage/v1/object/public/fonogames-media/fonogames-media`.
 
 ## Fluxo Obrigatório
 
@@ -32,7 +33,7 @@ Executa validação de qualidade e gera o build release do aplicativo Flutter em
 2. **Gerar build release de produção:**
    ```powershell
    Set-Location apps/mobile
-   flutter build apk --release --split-per-abi --dart-define=API_BASE_URL=https://fono-api-liaw.onrender.com --suppress-analytics
+   flutter build apk --release --split-per-abi --dart-define=API_BASE_URL=https://fono-api-liaw.onrender.com --dart-define=MEDIA_BASE_URL=https://emajaxiaiorhsyedbekw.supabase.co/storage/v1/object/public/fonogames-media/fonogames-media --suppress-analytics
    ```
 
 3. Liste os artefatos gerados em `apps/mobile/build/app/outputs/flutter-apk/` (ou `bundle/release/` para `.aab`) com tamanho em MB.

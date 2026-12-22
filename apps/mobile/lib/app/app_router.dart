@@ -9,6 +9,8 @@ import '../features/auth/presentation/pages/login_page.dart';
 import '../features/auth/presentation/pages/role_blocked_page.dart';
 import '../features/auth/presentation/pages/splash_auth_page.dart';
 import '../features/auth/presentation/pages/verify_email_page.dart';
+import '../features/games/presentation/pages/game_detail_page.dart';
+import '../features/games/presentation/pages/game_play_page.dart';
 import '../features/shell/presentation/pages/patient_shell_page.dart';
 
 class _AuthRouterRefreshNotifier extends ChangeNotifier {
@@ -45,7 +47,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           location == '/verify-email' ? null : '/verify-email',
         AuthRequiresPasswordChange() =>
           location == '/change-password' ? null : '/change-password',
-        AuthAuthenticated() => location == '/shell' ? null : '/shell',
+        AuthAuthenticated() =>
+          (location == '/shell' || location.startsWith('/games/'))
+              ? null
+              : '/shell',
       };
     },
     routes: [
@@ -76,6 +81,28 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/shell',
         builder: (context, state) => const PatientShellPage(),
+      ),
+      GoRoute(
+        path: '/games/:slug',
+        builder: (context, state) {
+          final slug = state.pathParameters['slug'] ?? '';
+          return GameDetailPage(slug: slug);
+        },
+      ),
+      GoRoute(
+        path: '/games/:slug/play',
+        builder: (context, state) {
+          final slug = state.pathParameters['slug'] ?? '';
+          final levelId = state.uri.queryParameters['levelId'];
+          final args = state.extra is GamePlayRouteArgs
+              ? state.extra! as GamePlayRouteArgs
+              : null;
+          return GamePlayPage(
+            slug: slug,
+            levelId: levelId,
+            routeArgs: args,
+          );
+        },
       ),
     ],
   );

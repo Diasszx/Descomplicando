@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   BookOpen,
   ClipboardList,
@@ -6,11 +6,26 @@ import {
   History,
   Home,
   LayoutGrid,
+  RotateCcw,
   Shield,
   Users,
 } from 'lucide-react';
-import { GameCard } from '@/components/ui/game-card';
+import type { GameThemeVariant } from '@fono/shared';
+import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { GameCard, type GameCategoryTheme } from '@/components/ui/game-card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { resolveGameMediaUrl } from '@/lib/media-url';
+import { useGamesCatalog } from '@/features/games/hooks/use-games-catalog';
 import { RoleHomeShell } from '../components/role-home-shell';
+
+const GAME_THEME_MAP: Record<GameThemeVariant, GameCategoryTheme> = {
+  ROSE: 'rose',
+  EMERALD: 'emerald',
+  PURPLE: 'purple',
+  BLUE: 'blue',
+  AMBER: 'amber',
+};
 
 export function AdminHomePage() {
   return (
@@ -140,6 +155,10 @@ export function ProfissionalHomePage() {
 }
 
 export function PacienteHomePage() {
+  const navigate = useNavigate();
+  const catalogQuery = useGamesCatalog();
+  const games = catalogQuery.data?.items ?? [];
+
   return (
     <RoleHomeShell
       roleLabel="Meu Plano"
@@ -148,7 +167,7 @@ export function PacienteHomePage() {
       showOptionalMfaAction
       navItems={[
         { id: 'overview', label: 'Jogos', icon: Gamepad2, to: '/jogos' },
-        { id: 'lessons', label: 'Plano Terapêutico', icon: BookOpen },
+        { id: 'lessons', label: 'Plano Terapêutico', icon: BookOpen, to: '/paciente' },
       ]}
     >
       <section aria-label="Jogos liberados no plano terapêutico" className="space-y-4">
@@ -177,29 +196,62 @@ export function PacienteHomePage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-6">
-          <GameCard
-            title="A-E-I-O-U (Vogais)"
-            itemsCount={10}
-            unitLabel="Exercícios"
-            theme="rose"
-            difficultyBadge="Nível Fácil"
-          />
-          <GameCard
-            title="Consciência Fonológica dos Animais"
-            itemsCount={9}
-            unitLabel="Práticas"
-            theme="emerald"
-            difficultyBadge="Nível Fácil"
-          />
-          <GameCard
-            title="Raciocínio & Números Sonoros"
-            itemsCount={12}
-            unitLabel="Desafios"
-            theme="blue"
-            difficultyBadge="Nível Médio"
-          />
-        </div>
+        {catalogQuery.isLoading ? (
+          <div
+            className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-6"
+            aria-busy="true"
+            aria-label="Carregando jogos liberados"
+          >
+            <Skeleton className="h-64 w-full rounded-2xl" />
+            <Skeleton className="h-64 w-full rounded-2xl" />
+            <Skeleton className="h-64 w-full rounded-2xl" />
+          </div>
+        ) : catalogQuery.isError ? (
+          <Alert variant="destructive">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm">
+                Não foi possível carregar os jogos liberados no seu plano terapêutico.
+              </p>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => void catalogQuery.refetch()}
+              >
+                <RotateCcw className="mr-1.5 h-4 w-4" aria-hidden="true" />
+                Tentar novamente
+              </Button>
+            </div>
+          </Alert>
+        ) : games.length === 0 ? (
+          <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-card p-10 text-center">
+            <Gamepad2 className="h-10 w-10 text-muted-foreground" aria-hidden="true" />
+            <h3 className="text-lg font-bold text-foreground">Nenhum jogo liberado no momento</h3>
+            <p className="max-w-md text-sm text-muted-foreground">
+              Seu fonoaudiólogo ainda não liberou jogos no seu plano terapêutico ativo. Assim que um
+              jogo for prescrito, ele aparecerá aqui.
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-6">
+            {games.map((game) => (
+              <GameCard
+                key={game.id}
+                id={game.id}
+                title={game.name}
+                category={game.categoryLabel}
+                itemsCount={game.levelsCount}
+                unitLabel={game.levelsCount === 1 ? 'Nível' : 'Níveis'}
+                theme={GAME_THEME_MAP[game.theme]}
+                {...(game.coverImagePath
+                  ? { imageUrl: resolveGameMediaUrl(game.coverImagePath) }
+                  : {})}
+                imageAlt={`Capa do jogo ${game.name}`}
+                onPlay={() => navigate(`/jogos/${game.slug}`)}
+              />
+            ))}
+          </div>
+        )}
       </section>
     </RoleHomeShell>
   );

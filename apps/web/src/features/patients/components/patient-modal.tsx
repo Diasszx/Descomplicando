@@ -16,6 +16,7 @@ import {
 import {
   CreatePatientRequestSchema,
   PATIENT_AGE_GROUPS,
+  UpdatePatientRequestSchema,
   type CreatePatientFormInput,
   type CreatePatientRequest,
   type GameCatalogItem,
@@ -26,12 +27,15 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useGamesCatalog } from '@/features/games/hooks/use-games-catalog';
 import { useCreatePatient } from '../hooks/use-create-patient';
+import { useUpdatePatient } from '../hooks/use-update-patient';
 import { inferAgeGroupFromBirthDate, MECHANIC_LABELS } from '../types';
 
 export interface PatientModalProps {
   isOpen: boolean;
   onClose: () => void;
   onCreated?: (patient: PatientSummary) => void;
+  initialPatient?: PatientSummary | null | undefined;
+  onUpdated?: ((patient: PatientSummary) => void) | undefined;
 }
 
 function generateSuggestedEmail(fullName: string): string {
@@ -66,9 +70,13 @@ export const PatientModal: React.FC<PatientModalProps> = ({
   isOpen,
   onClose,
   onCreated,
+  initialPatient = null,
+  onUpdated,
 }) => {
+  const isEditing = Boolean(initialPatient);
   const catalogQuery = useGamesCatalog();
   const createPatientMutation = useCreatePatient();
+  const updatePatientMutation = useUpdatePatient();
   const [submitError, setSubmitError] = React.useState<string | null>(null);
   const [emailManuallyEdited, setEmailManuallyEdited] = React.useState(false);
 
@@ -98,25 +106,42 @@ export const PatientModal: React.FC<PatientModalProps> = ({
   const watchedGameIds = watch('gameIds');
   const watchedPassword = watch('temporaryPassword');
 
-  // Reseta o formulário ao abrir/fechar o modal
+  // Reseta o formulário ao abrir/fechar o modal (criação ou edição)
   React.useEffect(() => {
-    if (isOpen) {
-      setSubmitError(null);
-      setEmailManuallyEdited(false);
+    if (!isOpen) return;
+    setSubmitError(null);
+
+    if (initialPatient) {
+      setEmailManuallyEdited(true);
       reset({
-        name: '',
-        birthDate: '',
-        ageGroup: 'Escolar (6-9)',
-        email: '',
-        temporaryPassword: generateTemporaryPassword(),
-        gameIds: [],
+        name: initialPatient.name,
+        birthDate: initialPatient.birthDate,
+        ageGroup: PATIENT_AGE_GROUPS.includes(
+          initialPatient.ageGroup as (typeof PATIENT_AGE_GROUPS)[number],
+        )
+          ? (initialPatient.ageGroup as (typeof PATIENT_AGE_GROUPS)[number])
+          : inferAgeGroupFromBirthDate(initialPatient.birthDate),
+        email: initialPatient.email,
+        temporaryPassword: 'TempEdit@1234',
+        gameIds: initialPatient.releasedGames.map((game) => game.id),
       });
+      return;
     }
-  }, [isOpen, reset]);
+
+    setEmailManuallyEdited(false);
+    reset({
+      name: '',
+      birthDate: '',
+      ageGroup: 'Escolar (6-9)',
+      email: '',
+      temporaryPassword: generateTemporaryPassword(),
+      gameIds: [],
+    });
+  }, [isOpen, initialPatient, reset]);
 
   // Sugere e-mail automaticamente enquanto o profissional não editar manualmente
   React.useEffect(() => {
-    if (!isOpen || emailManuallyEdited) {
+    if (!isOpen || isEditing || emailManuallyEdited) {
       return;
     }
     if (watchedName.trim().length >= 3) {
@@ -125,7 +150,7 @@ export const PatientModal: React.FC<PatientModalProps> = ({
         setValue('email', suggested, { shouldValidate: false });
       }
     }
-  }, [isOpen, emailManuallyEdited, watchedName, setValue]);
+  }, [isOpen, isEditing, emailManuallyEdited, watchedName, setValue]);
 
   // Classifica faixa etária automaticamente ao preencher a data de nascimento
   React.useEffect(() => {
@@ -147,6 +172,23 @@ export const PatientModal: React.FC<PatientModalProps> = ({
   const onSubmit = async (data: CreatePatientRequest) => {
     setSubmitError(null);
     try {
+      if (initialPatient) {
+        const parsedUpdate = UpdatePatientRequestSchema.parse({
+          name: data.name,
+          birthDate: data.birthDate,
+          ageGroup: data.ageGroup,
+          gameIds: data.gameIds,
+        });
+        const result = await updatePatientMutation.mutateAsync({
+          patientId: initialPatient.id,
+          data: parsedUpdate,
+        });
+        toast.success(`Dados de "${result.patient.name}" atualizados com sucesso!`);
+        onUpdated?.(result.patient);
+        onClose();
+        return;
+      }
+
       const result = await createPatientMutation.mutateAsync(data);
       toast.success(
         `Paciente "${result.patient.name}" cadastrado com sucesso! Acesso liberado para ${result.patient.email}.`,
@@ -163,7 +205,7 @@ export const PatientModal: React.FC<PatientModalProps> = ({
   }
 
   const hasAvailableGames = availableGames.length > 0;
-  const isSubmitting = createPatientMutation.isPending;
+  const isSubmitting = createPatientMutation.isPending || updatePatientMutation.isPending;
 
   return (
     <div
@@ -181,10 +223,12 @@ export const PatientModal: React.FC<PatientModalProps> = ({
             </div>
             <div>
               <h2 id="patient-modal-title" className="text-base font-bold text-foreground">
-                Cadastrar Novo Paciente &amp; Prescrição
+                {isEditing ? 'Editar Paciente' : 'Cadastrar Novo Paciente & Prescrição'}
               </h2>
               <p className="text-xs text-muted-foreground">
-                Crie a conta de acesso do paciente e libere apenas os jogos ativos do catálogo.
+                {isEditing
+                  ? 'Atualize os dados cadastrais e os jogos liberados no plano terapêutico.'
+                  : 'Crie a conta de acesso do paciente e libere apenas os jogos ativos do catálogo.'}
               </p>
             </div>
           </div>
@@ -299,12 +343,13 @@ export const PatientModal: React.FC<PatientModalProps> = ({
               Credenciais de Acesso do Paciente
             </h3>
             <p className="text-[11px] text-muted-foreground">
-              O paciente ou responsável utilizará estas credenciais para fazer login na web ou no
-              aplicativo. Uma troca de senha será solicitada no primeiro acesso.
+              {isEditing
+                ? 'O e-mail de acesso é vinculado à conta do paciente e não pode ser alterado por aqui.'
+                : 'O paciente ou responsável utilizará estas credenciais para fazer login na web ou no aplicativo. Uma troca de senha será solicitada no primeiro acesso.'}
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
+              <div className={isEditing ? 'md:col-span-2' : undefined}>
                 <label
                   htmlFor="patient-email"
                   className="block text-xs font-semibold text-foreground mb-1"
@@ -319,12 +364,13 @@ export const PatientModal: React.FC<PatientModalProps> = ({
                   <input
                     id="patient-email"
                     type="email"
+                    disabled={isEditing}
                     {...register('email', {
                       onChange: () => setEmailManuallyEdited(true),
                     })}
                     placeholder="paciente@paciente.fonogames.com"
                     aria-invalid={Boolean(errors.email)}
-                    className="w-full h-10 pl-9 pr-3 rounded-xl bg-card-patient border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 text-foreground font-mono text-xs"
+                    className="w-full h-10 pl-9 pr-3 rounded-xl bg-card-patient border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 text-foreground font-mono text-xs disabled:opacity-60 disabled:cursor-not-allowed"
                   />
                 </div>
                 {errors.email && (
@@ -335,47 +381,49 @@ export const PatientModal: React.FC<PatientModalProps> = ({
                 )}
               </div>
 
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label
-                    htmlFor="patient-temp-password"
-                    className="block text-xs font-semibold text-foreground"
-                  >
-                    Senha Temporária de Acesso *
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setValue('temporaryPassword', generateTemporaryPassword(), {
-                        shouldValidate: true,
-                      })
-                    }
-                    className="text-[11px] font-semibold text-primary hover:underline"
-                  >
-                    Gerar outra
-                  </button>
-                </div>
-                <input
-                  id="patient-temp-password"
-                  type="text"
-                  {...register('temporaryPassword')}
-                  placeholder="Mínimo 8 caracteres (Aa)"
-                  aria-invalid={Boolean(errors.temporaryPassword)}
-                  className="w-full h-10 px-3 rounded-xl bg-card-patient border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 text-foreground font-mono text-xs"
-                />
-                {errors.temporaryPassword ? (
-                  <p className="text-[11px] text-destructive mt-1 flex items-center gap-1">
-                    <AlertCircle className="w-3 h-3 shrink-0" aria-hidden="true" />
-                    {errors.temporaryPassword.message}
-                  </p>
-                ) : (
-                  watchedPassword && (
-                    <p className="text-[10px] text-muted-foreground mt-1">
-                      Anote ou compartilhe esta senha com o responsável pelo paciente.
+              {!isEditing && (
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <label
+                      htmlFor="patient-temp-password"
+                      className="block text-xs font-semibold text-foreground"
+                    >
+                      Senha Temporária de Acesso *
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setValue('temporaryPassword', generateTemporaryPassword(), {
+                          shouldValidate: true,
+                        })
+                      }
+                      className="text-[11px] font-semibold text-primary hover:underline"
+                    >
+                      Gerar outra
+                    </button>
+                  </div>
+                  <input
+                    id="patient-temp-password"
+                    type="text"
+                    {...register('temporaryPassword')}
+                    placeholder="Mínimo 8 caracteres (Aa)"
+                    aria-invalid={Boolean(errors.temporaryPassword)}
+                    className="w-full h-10 px-3 rounded-xl bg-card-patient border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 text-foreground font-mono text-xs"
+                  />
+                  {errors.temporaryPassword ? (
+                    <p className="text-[11px] text-destructive mt-1 flex items-center gap-1">
+                      <AlertCircle className="w-3 h-3 shrink-0" aria-hidden="true" />
+                      {errors.temporaryPassword.message}
                     </p>
-                  )
-                )}
-              </div>
+                  ) : (
+                    watchedPassword && (
+                      <p className="text-[10px] text-muted-foreground mt-1">
+                        Anote ou compartilhe esta senha com o responsável pelo paciente.
+                      </p>
+                    )
+                  )}
+                </div>
+              )}
             </div>
           </div>
 
@@ -512,7 +560,7 @@ export const PatientModal: React.FC<PatientModalProps> = ({
             ) : (
               <>
                 <UserPlus className="w-4 h-4" aria-hidden="true" />
-                <span>Salvar Paciente &amp; Liberar Jogos</span>
+                <span>{isEditing ? 'Salvar alterações' : 'Salvar Paciente & Liberar Jogos'}</span>
               </>
             )}
           </Button>

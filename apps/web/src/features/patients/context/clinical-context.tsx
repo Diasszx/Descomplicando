@@ -31,9 +31,9 @@ export function ClinicalContextProvider({ children }: ClinicalContextProviderPro
   const { session } = useAuth();
   const [selectedPatient, setSelectedPatient] = useState<SelectedClinicalPatient | null>(null);
 
-  // Limpa contexto clínico automaticamente se o usuário sair ou não for PROFISSIONAL
+  // Limpa contexto clínico automaticamente se o usuário sair ou não puder gerenciar pacientes
   useEffect(() => {
-    if (!session || session.user.role !== 'PROFISSIONAL') {
+    if (!session || (session.user.role !== 'PROFISSIONAL' && session.user.role !== 'AUTONOMO')) {
       setSelectedPatient(null);
     }
   }, [session]);
@@ -64,4 +64,8 @@ export function useClinicalContext(): ClinicalContextValue {
     throw new Error('useClinicalContext deve ser usado dentro de ClinicalContextProvider.');
   }
   return ctx;
+}
+
+export function useOptionalClinicalContext(): ClinicalContextValue | null {
+  return useContext(ClinicalContext) ?? null;
 }

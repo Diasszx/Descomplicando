@@ -95,7 +95,7 @@ export class GameSessionsService {
 
       resolvedPatientId = patient.id;
       resolvedOrigin = 'CASA_REMOTO';
-    } else if (actor.role === 'PROFISSIONAL') {
+    } else if (actor.role === 'PROFISSIONAL' || actor.role === 'AUTONOMO') {
       if (input.patientId) {
         await this.gamesService.assertPatientBelongsToProfessional(actor.id, input.patientId);
         resolvedPatientId = input.patientId;
@@ -104,7 +104,7 @@ export class GameSessionsService {
         resolvedPatientId = null;
         resolvedOrigin = 'TESTE_PROFISSIONAL_AUTONOMO';
       }
-    } else if (actor.role === 'AUTONOMO' || actor.role === 'ADMIN') {
+    } else if (actor.role === 'ADMIN') {
       if (input.patientId) {
         throw new ForbiddenException('Este perfil não pode gravar sessões vinculadas a pacientes.');
       }
@@ -275,7 +275,7 @@ export class GameSessionsService {
       origin?: GameSessionOrigin;
     };
 
-    if (actor.role === 'PROFISSIONAL') {
+    if (actor.role === 'PROFISSIONAL' || actor.role === 'AUTONOMO') {
       if (patientIdQuery) {
         await this.gamesService.assertPatientBelongsToProfessional(actor.id, patientIdQuery);
         whereFilter = { deletedAt: null, patientId: patientIdQuery };
@@ -299,7 +299,7 @@ export class GameSessionsService {
         throw new ForbiddenException('Acesso negado ao histórico de outro paciente.');
       }
       whereFilter = { deletedAt: null, patientId: patient.id };
-    } else if (actor.role === 'AUTONOMO' || actor.role === 'ADMIN') {
+    } else if (actor.role === 'ADMIN') {
       if (patientIdQuery) {
         throw new ForbiddenException('Este perfil não acessa histórico clínico de pacientes.');
       }
@@ -340,7 +340,8 @@ export class GameSessionsService {
     const isOwner = session.executedByUserId === actor.id;
     const isPatientOwner = actor.role === 'PACIENTE' && session.patient?.userId === actor.id;
     const isResponsibleProfessional =
-      actor.role === 'PROFISSIONAL' && session.patient?.professional.userId === actor.id;
+      (actor.role === 'PROFISSIONAL' || actor.role === 'AUTONOMO') &&
+      session.patient?.professional.userId === actor.id;
 
     if (!isOwner && !isPatientOwner && !isResponsibleProfessional) {
       throw new ForbiddenException('Você não possui permissão para visualizar esta sessão.');

@@ -108,7 +108,7 @@ export function App() {
             <Route
               path="/pacientes"
               element={
-                <RoleRouteGuard allowedRoles={['PROFISSIONAL']}>
+                <RoleRouteGuard allowedRoles={['PROFISSIONAL', 'AUTONOMO']}>
                   <PatientsPage />
                 </RoleRouteGuard>
               }

@@ -3,6 +3,7 @@ import {
   ConflictException,
   ForbiddenException,
   Injectable,
+  NotFoundException,
 } from '@nestjs/common';
 import type {
   ClinicalPatientsContextResponse,
@@ -11,6 +12,8 @@ import type {
   PatientReleasedGame,
   PatientsListResponse,
   PatientSummary,
+  UpdatePatientRequest,
+  UpdatePatientResponse,
 } from '@fono/shared';
 import { PrismaService } from '../prisma/prisma.service';
 import { StructuredLoggerService } from '../common/logger/structured-logger.service';
@@ -45,7 +48,7 @@ export class PatientsService {
   ) {}
 
   private assertProfessional(actor: CurrentAuthUser, message: string): void {
-    if (actor.role !== 'PROFISSIONAL') {
+    if (actor.role !== 'PROFISSIONAL' && actor.role !== 'AUTONOMO') {
       throw new ForbiddenException(message);
     }
   }
@@ -393,5 +396,224 @@ export class PatientsService {
 
       throw error;
     }
+  }
+
+  async updatePatient(
+    actor: CurrentAuthUser,
+    patientId: string,
+    input: UpdatePatientRequest,
+  ): Promise<UpdatePatientResponse> {
+    this.assertProfessional(actor, 'Apenas profissionais podem editar pacientes.');
+
+    const professional = await this.prisma.professional.findFirst({
+      where: { userId: actor.id, deletedAt: null },
+      select: { id: true },
+    });
+
+    if (!professional) {
+      throw new NotFoundException('Paciente não encontrado na sua carteira.');
+    }
+
+    const existingPatient = await this.prisma.patient.findFirst({
+      where: {
+        id: patientId,
+        professionalId: professional.id,
+        deletedAt: null,
+      },
+      select: {
+        id: true,
+        userId: true,
+        user: { select: { email: true, lastLoginAt: true } },
+        therapeuticPlans: {
+          where: { deletedAt: null },
+          orderBy: { createdAt: 'desc' },
+          take: 1,
+          select: { id: true, status: true },
+        },
+      },
+    });
+
+    if (!existingPatient) {
+      throw new NotFoundException('Paciente não encontrado na sua carteira.');
+    }
+
+    const uniqueGameIds = Array.from(new Set(input.gameIds));
+    const activeGames = await this.prisma.game.findMany({
+      where: {
+        id: { in: uniqueGameIds },
+        isActive: true,
+        deletedAt: null,
+      },
+      orderBy: { name: 'asc' },
+      select: {
+        id: true,
+        slug: true,
+        name: true,
+        categoryLabel: true,
+        mechanicType: true,
+        _count: {
+          select: {
+            levels: { where: { isActive: true } },
+          },
+        },
+      },
+    });
+
+    if (activeGames.length !== uniqueGameIds.length) {
+      throw new BadRequestException({
+        statusCode: 400,
+        code: 'INVALID_OR_INACTIVE_GAMES',
+        message:
+          'Um ou mais jogos selecionados não existem ou estão inativos no catálogo oficial.',
+      });
+    }
+
+    const birthDateUtc = parseDateOnlyToUtc(input.birthDate);
+    const existingPlan = existingPatient.therapeuticPlans[0];
+
+    const updated = await this.prisma.$transaction(async (tx) => {
+      await tx.user.update({
+        where: { id: existingPatient.userId },
+        data: { name: input.name },
+      });
+
+      const updatedPatient = await tx.patient.update({
+        where: { id: existingPatient.id },
+        data: {
+          name: input.name,
+          birthDate: birthDateUtc,
+          ageGroup: input.ageGroup,
+        },
+        select: {
+          id: true,
+          userId: true,
+          name: true,
+          birthDate: true,
+          ageGroup: true,
+          createdAt: true,
+        },
+      });
+
+      let planId: string;
+      let planStatus: 'ACTIVE' | 'PAUSED' | 'COMPLETED';
+
+      if (existingPlan) {
+        planId = existingPlan.id;
+        planStatus = existingPlan.status;
+        await tx.therapeuticPlanGame.deleteMany({
+          where: { planId },
+        });
+      } else {
+        const createdPlan = await tx.therapeuticPlan.create({
+          data: {
+            patientId: existingPatient.id,
+            professionalId: professional.id,
+            startDate: new Date(),
+            status: 'ACTIVE',
+          },
+          select: { id: true, status: true },
+        });
+        planId = createdPlan.id;
+        planStatus = createdPlan.status;
+      }
+
+      await tx.therapeuticPlanGame.createMany({
+        data: activeGames.map((game) => ({
+          planId,
+          gameId: game.id,
+        })),
+        skipDuplicates: true,
+      });
+
+      return { patient: updatedPatient, planId, planStatus };
+    });
+
+    this.logger.log(
+      {
+        event: 'patient_updated',
+        professionalId: professional.id,
+        patientId: updated.patient.id,
+        releasedGamesCount: activeGames.length,
+      },
+      'PatientsService',
+    );
+
+    return {
+      patient: {
+        id: updated.patient.id,
+        userId: updated.patient.userId,
+        name: updated.patient.name,
+        email: existingPatient.user.email,
+        birthDate: formatDateOnly(updated.patient.birthDate),
+        ageGroup: updated.patient.ageGroup,
+        activePlanId: updated.planId,
+        activePlanStatus: updated.planStatus,
+        lastLoginAt: existingPatient.user.lastLoginAt
+          ? existingPatient.user.lastLoginAt.toISOString()
+          : null,
+        createdAt: updated.patient.createdAt.toISOString(),
+        releasedGames: activeGames.map((game) => ({
+          id: game.id,
+          slug: game.slug,
+          name: game.name,
+          categoryLabel: game.categoryLabel,
+          mechanicType: game.mechanicType,
+          levelsCount: game._count.levels,
+        })),
+      },
+    };
+  }
+
+  async deletePatient(actor: CurrentAuthUser, patientId: string): Promise<void> {
+    this.assertProfessional(actor, 'Apenas profissionais podem excluir pacientes.');
+
+    const professional = await this.prisma.professional.findFirst({
+      where: { userId: actor.id, deletedAt: null },
+      select: { id: true },
+    });
+
+    if (!professional) {
+      throw new NotFoundException('Paciente não encontrado na sua carteira.');
+    }
+
+    const existingPatient = await this.prisma.patient.findFirst({
+      where: {
+        id: patientId,
+        professionalId: professional.id,
+        deletedAt: null,
+      },
+      select: { id: true, userId: true },
+    });
+
+    if (!existingPatient) {
+      throw new NotFoundException('Paciente não encontrado na sua carteira.');
+    }
+
+    const now = new Date();
+    await this.prisma.$transaction(async (tx) => {
+      await tx.therapeuticPlan.updateMany({
+        where: { patientId: existingPatient.id, deletedAt: null },
+        data: { deletedAt: now },
+      });
+
+      await tx.patient.update({
+        where: { id: existingPatient.id },
+        data: { deletedAt: now },
+      });
+
+      await tx.user.update({
+        where: { id: existingPatient.userId },
+        data: { status: 'INACTIVE', deletedAt: now },
+      });
+    });
+
+    this.logger.log(
+      {
+        event: 'patient_deleted',
+        professionalId: professional.id,
+        patientId: existingPatient.id,
+      },
+      'PatientsService',
+    );
   }
 }

@@ -3,7 +3,7 @@
 import 'package:dio/dio.dart'
     show Dio, Options, ResponseType, CancelToken, RequestOptions;
 import 'package:retrofit/retrofit.dart'
-    show RestApi, Extras, CancelRequest, POST, PUT, GET, ParseErrorLogger, Path;
+    show RestApi, Extras, CancelRequest, POST, PUT, ParseErrorLogger, Path;
 
 part 'api_client.g.dart';
 
@@ -93,30 +93,6 @@ abstract class ApiClient {
     Options? options,
     @Path('planId') required String planId,
   });
-  Future<void> _patientsControllerListContextOptionsWithOptions({
-    Map<String, Object?> extra = const {},
-    CancelToken? cancelToken,
-    Options? options,
-  }) async {
-    final _options = (options ?? Options()).copyWith(
-      method: "GET",
-      responseType: ResponseType.json,
-      extra: {...?options?.extra, ...extra},
-      headers: {...?options?.headers, 'Accept': "application/json"},
-    );
-    await _transport.request<dynamic>(
-      "/patients/context-options",
-      options: _options,
-      cancelToken: cancelToken,
-    );
-  }
-
-  @GET('/patients/context-options')
-  Future<void> patientsControllerListContextOptions({
-    @Extras() Map<String, Object?> extra = const {},
-    @CancelRequest() CancelToken? cancelToken,
-    Options? options,
-  });
 }
 
 class _ApiClientWithOptions extends _ApiClient {
@@ -185,25 +161,6 @@ class _ApiClientWithOptions extends _ApiClient {
             cancelToken: cancelToken,
             options: options,
             planId: planId,
-          );
-  }
-
-  @override
-  Future<void> patientsControllerListContextOptions({
-    Map<String, Object?> extra = const {},
-    CancelToken? cancelToken,
-    Options? options,
-  }) {
-    return options == null
-        ? super.patientsControllerListContextOptions(
-            extra: extra,
-            cancelToken: cancelToken,
-            options: options,
-          )
-        : _patientsControllerListContextOptionsWithOptions(
-            extra: extra,
-            cancelToken: cancelToken,
-            options: options,
           );
   }
 }
