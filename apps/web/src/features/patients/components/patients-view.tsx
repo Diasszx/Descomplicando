@@ -24,6 +24,7 @@ import {
   PLAN_STATUS_LABELS,
 } from '../types';
 import { PatientModal } from './patient-modal';
+import { WeeklyGoalBadge } from './weekly-goal-badge';
 
 export interface PatientsViewProps {
   onNavigateToGames?: () => void;
@@ -35,6 +36,22 @@ export const PatientsView: React.FC<PatientsViewProps> = ({ onNavigateToGames })
   const { selectedPatient, selectPatient, clearPatient } = useClinicalContext();
   const [searchQuery, setSearchQuery] = React.useState('');
   const [isModalOpen, setIsModalOpen] = React.useState(false);
+  const [editingPatient, setEditingPatient] = React.useState<PatientSummary | null>(null);
+
+  const handleOpenCreateModal = () => {
+    setEditingPatient(null);
+    setIsModalOpen(true);
+  };
+
+  const handleOpenEditModal = (patient: PatientSummary) => {
+    setEditingPatient(patient);
+    setIsModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setEditingPatient(null);
+  };
 
   const patients = React.useMemo(
     () => patientsQuery.data?.items ?? [],
@@ -102,7 +119,7 @@ export const PatientsView: React.FC<PatientsViewProps> = ({ onNavigateToGames })
         <Button
           type="button"
           variant="gamified"
-          onClick={() => setIsModalOpen(true)}
+          onClick={handleOpenCreateModal}
           className="h-10 px-4 rounded-xl text-xs flex items-center gap-2 self-start sm:self-auto"
         >
           <UserPlus className="w-4 h-4" aria-hidden="true" />
@@ -168,7 +185,7 @@ export const PatientsView: React.FC<PatientsViewProps> = ({ onNavigateToGames })
             type="button"
             variant="gamified"
             size="sm"
-            onClick={() => setIsModalOpen(true)}
+            onClick={handleOpenCreateModal}
             className="rounded-xl mt-1 flex items-center gap-2"
           >
             <UserPlus className="w-4 h-4" aria-hidden="true" />
@@ -252,6 +269,14 @@ export const PatientsView: React.FC<PatientsViewProps> = ({ onNavigateToGames })
                     </div>
                   </div>
 
+                  {/* Progresso da Meta Semanal */}
+                  <div className="mt-3">
+                    <WeeklyGoalBadge
+                      weeklyGoal={patient.weeklyGoal}
+                      onConfigureClick={() => handleOpenEditModal(patient)}
+                    />
+                  </div>
+
                   {/* Jogos Reais Liberados */}
                   <div className="mt-4">
                     <div className="flex items-center justify-between text-[11px] font-bold text-foreground mb-1.5">
@@ -331,8 +356,12 @@ export const PatientsView: React.FC<PatientsViewProps> = ({ onNavigateToGames })
         </div>
       )}
 
-      {/* Modal de Cadastro */}
-      <PatientModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
+      {/* Modal de Cadastro / Edição */}
+      <PatientModal
+        isOpen={isModalOpen}
+        initialPatient={editingPatient}
+        onClose={handleCloseModal}
+      />
     </div>
   );
 };

@@ -241,4 +241,60 @@ describe('GameSessionsService', () => {
       }),
     ).rejects.toThrow(ConflictException);
   });
+
+  it('aciona notificação de meta concluída ao finalizar sessão CASA_REMOTO como COMPLETED sem quebrar em caso de erro de push', async () => {
+    const startedAt = new Date('2026-12-22T12:00:00.000Z');
+    const sessionRecord = {
+      id: 'bbbb1111-1111-1111-1111-111111111112',
+      gameId: '22222222-2222-2222-2222-222222222222',
+      levelId: '33333333-3333-3333-3333-333333333331',
+      patientId: '44444444-4444-4444-4444-444444444444',
+      executedByUserId: BASE_USER.id,
+      origin: 'CASA_REMOTO' as const,
+      status: 'IN_PROGRESS' as const,
+      startedAt,
+      endedAt: null,
+      correctCount: 0,
+      errorCount: 0,
+      totalAttempts: 0,
+      durationSeconds: 0,
+      accuracyPercentage: 0,
+      game: { name: 'Associação Som-Imagem', slug: 'associacao-som-imagem' },
+      level: { levelNumber: 1, title: 'Nível 1' },
+      patient: { name: 'Paciente Teste' },
+    };
+
+    const prismaMock = {
+      gameSession: {
+        findFirst: jest.fn().mockResolvedValue(sessionRecord),
+        update: jest.fn().mockResolvedValue({
+          ...sessionRecord,
+          status: 'COMPLETED',
+          endedAt: new Date('2026-12-22T12:01:00.000Z'),
+          durationSeconds: 60,
+          accuracyPercentage: 100,
+        }),
+      },
+      gameSessionAttempt: {
+        findMany: jest.fn().mockResolvedValue([{ isCorrect: true }]),
+      },
+    } as unknown as PrismaService;
+
+    const notifyMock = jest.fn().mockRejectedValue(new Error('FCM indisponível'));
+    const service = new GameSessionsService(
+      prismaMock,
+      {} as GamesService,
+      { notifyWeeklyGoalCompletedIfNeeded: notifyMock } as never,
+    );
+
+    const result = await service.finishSession(BASE_USER, sessionRecord.id, {
+      status: 'COMPLETED',
+    });
+
+    expect(result.status).toBe('COMPLETED');
+    expect(notifyMock).toHaveBeenCalledWith(
+      '44444444-4444-4444-4444-444444444444',
+      expect.any(Date),
+    );
+  });
 });

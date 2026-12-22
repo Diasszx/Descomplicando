@@ -4,6 +4,7 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import type {
   FinishGameSessionRequest,
@@ -17,14 +18,19 @@ import type {
   StartGameSessionResponse,
 } from '@fono/shared';
 import { PrismaService } from '../prisma/prisma.service';
+import { StructuredLoggerService } from '../common/logger/structured-logger.service';
 import type { CurrentAuthUser } from '../auth/decorators/current-user.decorator';
+import { NotificationsService } from '../notifications/notifications.service';
 import { GamesService } from './games.service';
 
 @Injectable()
 export class GameSessionsService {
+  private readonly logger = new StructuredLoggerService();
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly gamesService: GamesService,
+    @Optional() private readonly notificationsService?: NotificationsService,
   ) {}
 
   async startSession(
@@ -257,6 +263,29 @@ export class GameSessionsService {
         patient: { select: { name: true } },
       },
     });
+
+    if (
+      updated.origin === 'CASA_REMOTO' &&
+      updated.status === 'COMPLETED' &&
+      updated.patientId &&
+      this.notificationsService
+    ) {
+      try {
+        await this.notificationsService.notifyWeeklyGoalCompletedIfNeeded(
+          updated.patientId,
+          endedAt,
+        );
+      } catch (error) {
+        this.logger.warn(
+          {
+            event: 'weekly_goal_completed_hook_failed',
+            patientId: updated.patientId,
+            message: error instanceof Error ? error.message : 'unknown_error',
+          },
+          'GameSessionsService',
+        );
+      }
+    }
 
     return this.mapSummary(updated);
   }

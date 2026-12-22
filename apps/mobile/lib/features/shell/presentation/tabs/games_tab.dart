@@ -7,6 +7,8 @@ import '../../../../core/widgets/fono_energy_banner.dart';
 import '../../../../core/widgets/fono_game_card.dart';
 import '../../../games/application/games_providers.dart';
 import '../../../games/domain/game_error_mapper.dart';
+import '../../../notifications/application/weekly_goal_controller.dart';
+import '../../../notifications/presentation/widgets/weekly_goal_card.dart';
 
 class GamesTab extends ConsumerWidget {
   const GamesTab({
@@ -25,10 +27,16 @@ class GamesTab extends ConsumerWidget {
     final isPaciente = user.role == AuthSessionResponseDtoUserRole.paciente;
     final modeLabel = isPaciente ? 'Modo Paciente' : 'Modo Autônomo';
     final catalogAsync = ref.watch(gamesCatalogProvider);
+    final weeklyGoalAsync = isPaciente
+        ? ref.watch(weeklyGoalControllerProvider)
+        : const AsyncData<WeeklyGoalProgressDto?>(null);
 
     return RefreshIndicator(
       onRefresh: () async {
         ref.invalidate(gamesCatalogProvider);
+        if (isPaciente) {
+          await ref.read(weeklyGoalControllerProvider.notifier).refresh();
+        }
         await ref.read(gamesCatalogProvider.future);
       },
       child: ListView(
@@ -42,6 +50,19 @@ class GamesTab extends ConsumerWidget {
                 ? 'Atividades liberadas no seu plano terapêutico.'
                 : 'Escolha uma atividade para praticar hoje.',
           ),
+          if (isPaciente)
+            weeklyGoalAsync.maybeWhen(
+              data: (progress) {
+                if (progress == null || !progress.isEnabled) {
+                  return const SizedBox.shrink();
+                }
+                return Padding(
+                  padding: const EdgeInsets.only(top: 16),
+                  child: WeeklyGoalCard(progress: progress),
+                );
+              },
+              orElse: () => const SizedBox.shrink(),
+            ),
           const SizedBox(height: 20),
           Text(
             isPaciente ? 'Jogos Liberados' : 'Catálogo de Jogos',
@@ -84,7 +105,14 @@ class GamesTab extends ConsumerWidget {
                   for (var i = 0; i < games.length; i++) ...[
                     FonoGameCard(
                       game: games[i],
-                      onTap: () => context.push('/games/${games[i].slug}'),
+                      onTap: () async {
+                        await context.push('/games/${games[i].slug}');
+                        if (isPaciente) {
+                          await ref
+                              .read(weeklyGoalControllerProvider.notifier)
+                              .refresh();
+                        }
+                      },
                     ),
                     if (i < games.length - 1) const SizedBox(height: 16),
                   ],

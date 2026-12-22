@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/api/generated/api.dart';
+import '../../../core/notifications/push_notification_service.dart';
 import '../../../core/security/biometric_enrollment_storage.dart';
 import '../data/auth_repository.dart';
 import '../domain/auth_error_mapper.dart';
@@ -274,6 +275,9 @@ class AuthController extends Notifier<MobileAuthState> {
   }
 
   Future<void> logout({String? noticeMessage, bool notifyBackend = true}) async {
+    if (notifyBackend) {
+      await ref.read(pushNotificationServiceProvider).unregisterCurrentDevice();
+    }
     await _repository.logout(notifyBackend: notifyBackend);
     ref.invalidate(biometricStatusProvider);
     state = AuthUnauthenticated(noticeMessage: noticeMessage);

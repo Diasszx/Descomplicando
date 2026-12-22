@@ -1,5 +1,6 @@
 export * from './auth';
 export * from './games';
+export * from './notifications';
 export * from './patients';
 export * from './health/health.schema';
 export * from './env/parse-env';
