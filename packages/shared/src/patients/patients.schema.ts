@@ -107,3 +107,20 @@ export const CreatePatientResponseSchema = z.object({
   patient: PatientSummarySchema,
 });
 export type CreatePatientResponse = z.infer<typeof CreatePatientResponseSchema>;
+
+export const UpdatePatientRequestSchema = z.object({
+  name: SanitizedNameSchema,
+  birthDate: PatientBirthDateSchema,
+  ageGroup: PatientAgeGroupSchema,
+  gameIds: z
+    .array(z.string().uuid('Identificador de jogo inválido.'))
+    .min(1, 'Selecione pelo menos um jogo disponível para liberar no plano terapêutico.')
+    .transform((ids) => Array.from(new Set(ids))),
+});
+export type UpdatePatientRequest = z.infer<typeof UpdatePatientRequestSchema>;
+export type UpdatePatientFormInput = z.input<typeof UpdatePatientRequestSchema>;
+
+export const UpdatePatientResponseSchema = z.object({
+  patient: PatientSummarySchema,
+});
+export type UpdatePatientResponse = z.infer<typeof UpdatePatientResponseSchema>;

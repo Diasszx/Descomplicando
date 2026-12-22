@@ -119,7 +119,7 @@ export class GamesService {
 
       sequentialUnlockRequired = true;
       completedLevelNumbers = await this.getCompletedLevelNumbersForPatient(patient.id, game.id);
-    } else if (actor.role === 'PROFISSIONAL' && patientIdQuery) {
+    } else if ((actor.role === 'PROFISSIONAL' || actor.role === 'AUTONOMO') && patientIdQuery) {
       await this.assertPatientBelongsToProfessional(actor.id, patientIdQuery);
       completedLevelNumbers = await this.getCompletedLevelNumbersForPatient(
         patientIdQuery,

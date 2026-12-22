@@ -7,9 +7,15 @@ import type { AuthContextValue } from '@/features/auth/hooks/use-auth';
 import { AppTopbar } from './app-topbar';
 
 const mockUseAuth = vi.fn<() => AuthContextValue>();
+const mockClearPatient = vi.fn();
+const mockUseOptionalClinicalContext = vi.fn();
 
 vi.mock('@/features/auth/hooks/use-auth', () => ({
   useAuth: () => mockUseAuth(),
+}));
+
+vi.mock('@/features/patients/context/clinical-context', () => ({
+  useOptionalClinicalContext: () => mockUseOptionalClinicalContext(),
 }));
 
 vi.mock('sonner', () => ({
@@ -86,6 +92,7 @@ describe('AppTopbar', () => {
     vi.clearAllMocks();
     ensureLocalStorage();
     mockUseAuth.mockReturnValue(buildAuthValue());
+    mockUseOptionalClinicalContext.mockReturnValue(null);
   });
 
   afterEach(() => {
@@ -191,5 +198,27 @@ describe('AppTopbar', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Fechar pesquisa' }));
     expect(screen.queryByPlaceholderText('Buscar paciente...')).not.toBeInTheDocument();
     expect(onSearchChange).toHaveBeenLastCalledWith('');
+  });
+
+  it('exibe informativo discreto do paciente selecionado e permite desmarcar', () => {
+    mockUseOptionalClinicalContext.mockReturnValue({
+      selectedPatient: {
+        id: '44444444-4444-4444-4444-444444444444',
+        name: 'Lucas Gabriel',
+        ageGroup: 'Escolar (6-9)',
+      },
+      selectPatient: vi.fn(),
+      clearPatient: mockClearPatient,
+    });
+
+    render(
+      <MemoryRouter>
+        <AppTopbar />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByText('Lucas Gabriel')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Desmarcar paciente selecionado' }));
+    expect(mockClearPatient).toHaveBeenCalledTimes(1);
   });
 });

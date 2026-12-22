@@ -15,10 +15,11 @@ export function ActivePatientBanner({
 }: ActivePatientBannerProps) {
   const { session } = useAuth();
   const { selectedPatient, selectPatient, clearPatient } = useClinicalContext();
-  const isProfessional = session?.user.role === 'PROFISSIONAL';
-  const patientsQuery = useClinicalPatients(isProfessional && !locked);
+  const canManagePatients =
+    session?.user.role === 'PROFISSIONAL' || session?.user.role === 'AUTONOMO';
+  const patientsQuery = useClinicalPatients(canManagePatients && !locked);
 
-  if (!isProfessional) {
+  if (!canManagePatients) {
     return null;
   }
 

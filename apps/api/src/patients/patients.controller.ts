@@ -1,9 +1,14 @@
 import {
+  BadRequestException,
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Patch,
   Post,
   UnauthorizedException,
   UseGuards,
@@ -19,10 +24,13 @@ import {
 import { ZodValidationPipe } from 'nestjs-zod';
 import {
   CreatePatientRequestSchema,
+  UpdatePatientRequestSchema,
   type ClinicalPatientsContextResponse,
   type CreatePatientRequest,
   type CreatePatientResponse,
   type PatientsListResponse,
+  type UpdatePatientRequest,
+  type UpdatePatientResponse,
 } from '@fono/shared';
 import { FirebaseAuthGuard } from '../auth/guards/firebase-auth.guard';
 import { SessionReadyGuard } from '../auth/guards/session-ready.guard';
@@ -33,6 +41,8 @@ import {
   CreatePatientRequestDto,
   CreatePatientResponseDto,
   PatientsListResponseDto,
+  UpdatePatientRequestDto,
+  UpdatePatientResponseDto,
 } from '../openapi/dto/api.dto';
 import { PatientsService } from './patients.service';
 
@@ -91,5 +101,55 @@ export class PatientsController {
       throw new UnauthorizedException('Sessão inválida ou expirada.');
     }
     return this.patientsService.listContextOptions(actor);
+  }
+
+  @Patch(':patientId')
+  @Roles('PROFISSIONAL', 'AUTONOMO')
+  @ApiOperation({
+    operationId: 'updatePatient',
+    summary: 'Atualiza dados cadastrais e jogos liberados de um paciente da carteira',
+  })
+  @ApiBody({ type: UpdatePatientRequestDto })
+  @ApiOkResponse({ type: UpdatePatientResponseDto })
+  async updatePatient(
+    @CurrentUser() actor: CurrentAuthUser | undefined,
+    @Param(
+      'patientId',
+      new ParseUUIDPipe({
+        exceptionFactory: () =>
+          new BadRequestException('Identificador de paciente inválido.'),
+      }),
+    )
+    patientId: string,
+    @Body(new ZodValidationPipe(UpdatePatientRequestSchema)) body: UpdatePatientRequest,
+  ): Promise<UpdatePatientResponse> {
+    if (!actor) {
+      throw new UnauthorizedException('Sessão inválida ou expirada.');
+    }
+    return this.patientsService.updatePatient(actor, patientId, body);
+  }
+
+  @Delete(':patientId')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Roles('PROFISSIONAL', 'AUTONOMO')
+  @ApiOperation({
+    operationId: 'deletePatient',
+    summary: 'Remove (soft-delete) um paciente da carteira do profissional',
+  })
+  async deletePatient(
+    @CurrentUser() actor: CurrentAuthUser | undefined,
+    @Param(
+      'patientId',
+      new ParseUUIDPipe({
+        exceptionFactory: () =>
+          new BadRequestException('Identificador de paciente inválido.'),
+      }),
+    )
+    patientId: string,
+  ): Promise<void> {
+    if (!actor) {
+      throw new UnauthorizedException('Sessão inválida ou expirada.');
+    }
+    await this.patientsService.deletePatient(actor, patientId);
   }
 }

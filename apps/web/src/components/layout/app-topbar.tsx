@@ -14,6 +14,7 @@ import { ROLE_HOME_ROUTES, type UserRole } from '@fono/shared';
 import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { useUserProfile } from '@/features/auth/hooks/use-user-profile';
+import { useOptionalClinicalContext } from '@/features/patients/context/clinical-context';
 import { cn } from '@/lib/utils';
 import { ProfileEditModal } from './profile-edit-modal';
 import { PlanModal } from './plan-modal';
@@ -63,6 +64,8 @@ export const AppTopbar: React.FC<AppTopbarProps> = ({
   showSearch = true,
 }) => {
   const { session, firebaseUser, logout } = useAuth();
+  const clinicalContext = useOptionalClinicalContext();
+  const selectedPatient = clinicalContext?.selectedPatient ?? null;
   const user = session?.user;
 
   const { displayName, photoUrl, phone, registration, saveProfile } = useUserProfile(
@@ -193,6 +196,28 @@ export const AppTopbar: React.FC<AppTopbarProps> = ({
               </div>
             </Link>
           </div>
+
+          {/* CENTRO: Informativo discreto do paciente selecionado */}
+          {selectedPatient && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="hidden sm:inline-flex items-center gap-2 rounded-full border border-highlight/40 bg-topbar-foreground/10 px-3 py-1 text-xs text-topbar-foreground min-w-0"
+            >
+              <span className="h-2 w-2 shrink-0 rounded-full bg-highlight" aria-hidden="true" />
+              <span className="hidden md:inline text-topbar-muted">Paciente:</span>
+              <span className="max-w-[160px] truncate font-semibold">{selectedPatient.name}</span>
+              <button
+                type="button"
+                onClick={() => clinicalContext?.clearPatient()}
+                aria-label="Desmarcar paciente selecionado"
+                title="Desmarcar paciente"
+                className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-topbar-muted hover:bg-topbar-foreground/20 hover:text-topbar-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <X className="h-3 w-3" aria-hidden="true" />
+              </button>
+            </div>
+          )}
 
           {/* DIREITA: Pesquisa expansível + Ações extras + Foto de perfil com dropdown */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">

@@ -16,6 +16,13 @@ vi.mock('../hooks/use-create-patient', () => ({
   useCreatePatient: () => useCreatePatientMock(),
 }));
 
+vi.mock('../hooks/use-update-patient', () => ({
+  useUpdatePatient: () => ({
+    mutateAsync: vi.fn(),
+    isPending: false,
+  }),
+}));
+
 describe('PatientModal', () => {
   beforeEach(() => {
     vi.clearAllMocks();

@@ -18,6 +18,8 @@ import {
   StartGameSessionResponseSchema,
   SyncAuthRequestSchema,
   TotpCodeSchema,
+  UpdatePatientRequestSchema,
+  UpdatePatientResponseSchema,
 } from '@fono/shared';
 
 export class HealthResponseDto extends createZodDto(HealthResponseSchema) {}
@@ -42,4 +44,6 @@ export class GameSessionDetailDto extends createZodDto(GameSessionDetailSchema) 
 
 export class CreatePatientRequestDto extends createZodDto(CreatePatientRequestSchema) {}
 export class CreatePatientResponseDto extends createZodDto(CreatePatientResponseSchema) {}
+export class UpdatePatientRequestDto extends createZodDto(UpdatePatientRequestSchema) {}
+export class UpdatePatientResponseDto extends createZodDto(UpdatePatientResponseSchema) {}
 export class PatientsListResponseDto extends createZodDto(PatientsListResponseSchema) {}
