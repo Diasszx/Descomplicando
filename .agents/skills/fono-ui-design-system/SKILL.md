@@ -32,7 +32,7 @@ Este documento é a especificação canônica do **Design System** da **FonoGame
 
 | Papel Visual | Referência de Cor | Variável HSL (`apps/web/src/index.css`) | Classe Tailwind | Token Flutter (`app_theme.dart`) | Onde Usar |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Fundo Geral (Canvas)** | Degradê (`#2D3F54` → `#004C94` → `#3C93FA`) | `--canvas-from / --canvas-via / --canvas-to` | `bg-app-gradient` | `FonoColors.primary` | Plano de fundo global contínuo da aplicação |
+| **Fundo Geral (Canvas)** | Degradê Claro (`#3C93FA`) | `--canvas-from / --canvas-via / --canvas-to` | `bg-app-gradient` | `FonoColors.primary` | Plano de fundo global contínuo em escala luminosa da cor clara |
 | **Superfície Interna** | Azul-Gelo (`#eff5fc`) | `--background: 212 52% 96%` | `bg-background` | `FonoColors.background` | Sub-blocos internos dentro de cards, inputs e `outline` |
 | **Containers & Cards** | Branco Puro (`#ffffff`) | `--card: 0 0% 100%` | `bg-card` | `FonoColors.card` (`colorScheme.surfaceContainerLowest`) | Cards, painéis e modais |
 | **Prontuários & Clínico** | Branco Puro (`#ffffff`) | `--card-patient: 0 0% 100%` | `bg-card-patient` | `FonoColors.card` | Cards de pacientes e formulários |
@@ -51,7 +51,7 @@ Este documento é a especificação canônica do **Design System** da **FonoGame
 | **Status Difícil / Erro** | Vermelho (`#ef4444`) | `--destructive: 0 84.2% 60.2%` | `bg-destructive`, `text-destructive` | `colorScheme.error` | Erros de validação e ações destrutivas |
 
 ### Arquitetura de Shell & Banner de Energia
-- **Fundo Global (`.bg-app-gradient`)**: Degradê contínuo **Escuro (`#2D3F54`) → Principal (`#004C94`) → Claro (`#3C93FA`)** com brilho sutil em Verde Destaque (`#45f55e`).
+- **Fundo Global (`.bg-app-gradient`)**: Degradê contínuo na escala da cor **Claro (`#3C93FA`)** com brilho sutil em Verde Destaque (`#45f55e`) e Azul Principal (`#004C94`).
 - **Topbar (`AppTopbar` na Web / `AppBar` no Flutter)**: Barra superior translúcida (`bg-shell-bar`) acompanhando o degradê global `.bg-app-gradient`, com texto claro, blur suave e filete inferior em degradê.
 - **Sidebar (Web) / NavigationBar (Mobile)**:
   - Web: Sidebar translúcida (`bg-shell-bar`) acompanhando o degradê, item ativo com véu claro/anel sutil e barra vertical em Verde Destaque (`#45f55e`).
