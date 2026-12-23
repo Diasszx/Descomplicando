@@ -84,6 +84,9 @@ describe('Fluxos de Login, Primeiro Acesso, Verificação de E-mail e Guards (US
     );
 
     expect(document.querySelector('img[src="/images/login-hero.jpg"]')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /continuar com google/i })).toContainElement(
+      screen.getByTestId('google-icon'),
+    );
     expect(screen.getByText(/30 minutos/i)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /entrar/i }));

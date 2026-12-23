@@ -127,6 +127,17 @@
     --status-medium: 38 55% 45%;
     --status-hard: 0 65% 50%;
     --status-not-started: 198 22% 42%;
+
+    /* Canvas contínuo da tela de login (calibrado com bordas de login-hero.jpg) */
+    --login-bg-top: 203 45% 96%;
+    --login-bg-mid: 199 28% 91%;
+    --login-bg-bottom: 196 31% 93%;
+
+    /* Cores oficiais do ícone Google (tokens semânticos) */
+    --google-blue: 217 89% 61%;
+    --google-red: 5 81% 56%;
+    --google-yellow: 45 97% 50%;
+    --google-green: 136 53% 43%;
   }
 
   .dark {
@@ -200,6 +211,10 @@
     --sidebar-active-foreground: 0 0% 100%;
     --sidebar-card-bg: 199 78% 10%;
     --sidebar-card-border: 197 48% 24%;
+
+    --login-bg-top: 198 62% 11%;
+    --login-bg-mid: 198 58% 9%;
+    --login-bg-bottom: 199 66% 8%;
   }
 
   body {
@@ -288,6 +303,31 @@
         hsl(var(--primary)) 46%,
         hsl(var(--brand-light)) 100%
       );
+  }
+
+  .bg-login-canvas {
+    background-color: hsl(var(--login-bg-mid));
+    background-image:
+      radial-gradient(circle at 14% 24%, hsl(var(--login-bg-top) / 0.9) 0%, transparent 44%),
+      radial-gradient(circle at 88% 78%, hsl(var(--login-bg-top) / 0.72) 0%, transparent 46%),
+      linear-gradient(
+        180deg,
+        hsl(var(--login-bg-top)) 0%,
+        hsl(var(--login-bg-mid)) 46%,
+        hsl(var(--login-bg-bottom)) 100%
+      );
+    background-attachment: fixed;
+  }
+
+  .login-hero-blend {
+    -webkit-mask-image:
+      linear-gradient(to bottom, black 0%, black 78%, transparent 100%),
+      linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(to bottom, black 0%, black 78%, transparent 100%),
+      linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%);
+    mask-composite: intersect;
   }
 
   .animate-stagger-in {
