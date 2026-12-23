@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
-export const DEFAULT_WEEKLY_GOAL_TIMEZONE = 'America/Sao_Paulo';
+export const DEFAULT_WEEKLY_GOAL_TIMEZONE = 'America/Recife';
+export const DEFAULT_WEEKLY_GOAL_TIMEZONE_LABEL = 'Recife';
 
 export const ISO_WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const;
 

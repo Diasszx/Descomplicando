@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { DEFAULT_WEEKLY_GOAL_TIMEZONE_LABEL } from '@fono/shared';
 import { AlertCircle, Bell, Clock } from 'lucide-react';
 
 const WEEKDAY_OPTIONS = [
@@ -98,7 +99,7 @@ export const WeeklyGoalFields: React.FC<WeeklyGoalFieldsProps> = ({
             className="flex items-center gap-1.5 text-xs font-semibold text-foreground mb-1"
           >
             <Clock className="w-3.5 h-3.5 text-muted-foreground" aria-hidden="true" />
-            <span>Horário do lembrete (Brasília) *</span>
+            <span>Horário do lembrete ({DEFAULT_WEEKLY_GOAL_TIMEZONE_LABEL}) *</span>
           </label>
           <input
             id="patient-weekly-goal-time"
