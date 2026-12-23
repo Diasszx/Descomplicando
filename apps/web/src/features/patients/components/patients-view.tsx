@@ -123,7 +123,7 @@ export const PatientsView: React.FC<PatientsViewProps> = ({ onNavigateToGames })
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Buscar por nome do paciente, e-mail, faixa etária ou jogo liberado..."
             aria-label="Buscar pacientes"
-            className="w-full h-10 pl-10 pr-4 text-xs rounded-xl bg-card-patient border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 text-foreground"
+            className="w-full h-10 pl-10 pr-4 text-xs rounded-xl bg-background border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 text-foreground"
           />
         </div>
       </div>
@@ -206,45 +206,45 @@ export const PatientsView: React.FC<PatientsViewProps> = ({ onNavigateToGames })
               <article
                 key={patient.id}
                 style={{ animationDelay: `${index * 50}ms` }}
-                className={`animate-stagger-in bg-card-patient rounded-2xl border p-5 flex flex-col justify-between transition-all duration-200 shadow-md hover:-translate-y-0.5 hover:shadow-xl ${
+                className={`animate-stagger-in bg-patient-dark text-patient-dark-foreground rounded-2xl border p-5 flex flex-col justify-between transition-all duration-200 shadow-lg hover:-translate-y-0.5 hover:shadow-xl ${
                   isSelected
-                    ? 'border-primary ring-2 ring-primary/20'
-                    : 'border-border hover:border-primary/40'
+                    ? 'border-highlight ring-2 ring-highlight/50'
+                    : 'border-patient-dark-foreground/10 hover:border-highlight/40'
                 }`}
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-1.5">
-                        <h2 className="text-sm font-bold text-foreground truncate">
+                        <h2 className="text-sm font-extrabold uppercase tracking-tight text-patient-dark-foreground truncate">
                           {patient.name}
                         </h2>
                         {isSelected && (
-                          <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-primary text-primary-foreground font-bold shrink-0">
+                          <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-highlight text-highlight-foreground font-bold shrink-0">
                             <UserCheck className="w-3 h-3" aria-hidden="true" /> Ativo
                           </span>
                         )}
                       </div>
-                      <p className="text-[11px] text-muted-foreground mt-0.5 font-medium">
+                      <p className="text-[11px] text-patient-dark-muted mt-0.5 font-medium">
                         {formatPatientAgeLabel(patient.birthDate)} • {patient.ageGroup}
                       </p>
                     </div>
 
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-background border border-border text-primary-hover font-semibold shrink-0">
+                    <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-patient-dark-foreground/15 border border-patient-dark-foreground/15 text-patient-dark-foreground font-semibold shrink-0">
                       Plano {planStatusLabel}
                     </span>
                   </div>
 
                   {/* Acesso e último login */}
-                  <div className="mt-3.5 space-y-1.5 p-3 rounded-xl bg-card border border-border/60">
-                    <div className="flex items-center gap-2 text-xs text-foreground min-w-0">
+                  <div className="mt-3.5 space-y-1.5 p-3 rounded-xl bg-patient-dark-surface/75 border border-patient-dark-foreground/10">
+                    <div className="flex items-center gap-2 text-xs text-patient-dark-foreground min-w-0">
                       <Mail
-                        className="w-3.5 h-3.5 text-muted-foreground shrink-0"
+                        className="w-3.5 h-3.5 text-patient-dark-muted shrink-0"
                         aria-hidden="true"
                       />
                       <span className="truncate font-mono text-[11px]">{patient.email}</span>
                     </div>
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground pt-1 border-t border-border/40">
+                    <div className="flex items-center gap-2 text-xs text-patient-dark-muted pt-1 border-t border-patient-dark-foreground/10">
                       <Clock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                       <span className="text-[11px]">
                         Último acesso: {formatPatientLastLogin(patient.lastLoginAt)}
@@ -254,15 +254,15 @@ export const PatientsView: React.FC<PatientsViewProps> = ({ onNavigateToGames })
 
                   {/* Jogos Reais Liberados */}
                   <div className="mt-4">
-                    <div className="flex items-center justify-between text-[11px] font-bold text-foreground mb-1.5">
-                      <div className="flex items-center gap-1.5 text-primary">
+                    <div className="flex items-center justify-between text-[11px] font-bold text-patient-dark-foreground mb-1.5">
+                      <div className="flex items-center gap-1.5 text-highlight">
                         <Gamepad2 className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Jogos Liberados ({patient.releasedGames.length})</span>
                       </div>
                     </div>
 
                     {patient.releasedGames.length === 0 ? (
-                      <p className="text-[11px] text-muted-foreground p-2 rounded-lg bg-background border border-border/60">
+                      <p className="text-[11px] text-patient-dark-muted p-2 rounded-lg bg-patient-dark-surface/60 border border-patient-dark-foreground/10">
                         Nenhum jogo ativo liberado neste plano.
                       </p>
                     ) : (
@@ -270,18 +270,18 @@ export const PatientsView: React.FC<PatientsViewProps> = ({ onNavigateToGames })
                         {patient.releasedGames.map((game) => (
                           <div
                             key={game.id}
-                            className="flex items-center justify-between gap-2 p-2 rounded-lg bg-background border border-border/60 text-xs"
+                            className="flex items-center justify-between gap-2 p-2 rounded-lg bg-patient-dark-surface/60 border border-patient-dark-foreground/10 text-xs"
                           >
                             <div className="flex items-center gap-2 min-w-0">
                               <span
-                                className="w-2 h-2 rounded-full bg-primary shrink-0"
+                                className="w-2 h-2 rounded-full bg-highlight shrink-0"
                                 aria-hidden="true"
                               />
-                              <span className="text-foreground font-medium truncate text-[11px]">
+                              <span className="text-patient-dark-foreground font-medium truncate text-[11px]">
                                 {game.name}
                               </span>
                             </div>
-                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-card text-muted-foreground font-semibold shrink-0">
+                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-patient-dark-foreground/15 text-patient-dark-foreground font-semibold shrink-0">
                               {game.levelsCount} {game.levelsCount === 1 ? 'nível' : 'níveis'}
                             </span>
                           </div>
@@ -292,36 +292,34 @@ export const PatientsView: React.FC<PatientsViewProps> = ({ onNavigateToGames })
                 </div>
 
                 {/* Botões de Ação */}
-                <div className="mt-5 pt-3 border-t border-border flex items-center gap-2">
+                <div className="mt-5 pt-3 border-t border-patient-dark-foreground/10 flex items-center gap-2">
                   {isSelected ? (
                     <button
                       type="button"
                       onClick={() => handleToggleSelectContext(patient)}
-                      className="flex-1 h-9 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 bg-foreground text-background hover:bg-foreground/90"
+                      className="flex-1 h-9 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 bg-highlight/20 border border-highlight/60 text-patient-dark-foreground hover:bg-highlight/30"
                     >
-                      <UserCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                      <UserCheck className="w-3.5 h-3.5 text-highlight" aria-hidden="true" />
                       <span>Desmarcar Paciente</span>
                     </button>
                   ) : (
-                    <Button
+                    <button
                       type="button"
-                      variant="gamified"
-                      size="sm"
                       onClick={() => handleToggleSelectContext(patient)}
-                      className="flex-1 h-9 rounded-xl text-xs flex items-center justify-center gap-1.5"
+                      className="flex-1 h-9 rounded-xl bg-cta-light hover:bg-cta-light-hover text-cta-light-foreground text-xs font-bold shadow-sm transition-colors flex items-center justify-center gap-1.5"
                     >
-                      <UserCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                      <UserCheck className="w-3.5 h-3.5 text-cta-light-icon" aria-hidden="true" />
                       <span>Selecionar Paciente</span>
-                    </Button>
+                    </button>
                   )}
 
                   <button
                     type="button"
                     onClick={() => handlePlayWithPatient(patient)}
                     title="Iniciar sessão de jogos com este paciente"
-                    className="h-9 px-3 rounded-xl border border-border bg-card hover:bg-background text-foreground text-xs font-semibold transition-colors flex items-center gap-1"
+                    className="h-9 px-3 rounded-xl border border-patient-dark-foreground/20 bg-patient-dark-surface/80 hover:bg-patient-dark-foreground/15 text-patient-dark-foreground text-xs font-semibold transition-colors flex items-center gap-1"
                   >
-                    <Play className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
+                    <Play className="w-3.5 h-3.5 text-highlight" aria-hidden="true" />
                     <span>Jogar</span>
                   </button>
                 </div>

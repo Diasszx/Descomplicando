@@ -62,7 +62,7 @@ export function LoginPage() {
 
   return (
     <AuthLayout
-      title="Entrar na FonoGames"
+      title="Entrar no Tera"
       description="Informe seu e-mail e senha para acessar seu painel."
       footer={
         <p>

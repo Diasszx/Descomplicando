@@ -2,6 +2,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   BookOpen,
   ClipboardList,
+  FileBarChart2,
   Gamepad2,
   History,
   Home,
@@ -17,6 +18,7 @@ import { GameCard, type GameCategoryTheme } from '@/components/ui/game-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { resolveGameMediaUrl } from '@/lib/media-url';
 import { useGamesCatalog } from '@/features/games/hooks/use-games-catalog';
+import { usePatients } from '@/features/patients/hooks/use-patients';
 import { RoleHomeShell } from '../components/role-home-shell';
 
 const GAME_THEME_MAP: Record<GameThemeVariant, GameCategoryTheme> = {
@@ -80,16 +82,30 @@ export function AdminHomePage() {
 }
 
 export function ProfissionalHomePage() {
+  const patientsQuery = usePatients(true);
+  const patientsCount = patientsQuery.data?.items.length;
+
   return (
     <RoleHomeShell
-      roleLabel="Área Clínica"
+      roleLabel="Plataforma Multidisciplinar • Área Clínica"
       pageTitle="Painel do Fonoaudiólogo"
       pageSubtitle="Acompanhe seus pacientes, prescreva planos terapêuticos e acesse atividades clínicas."
       navItems={[
-        { id: 'overview', label: 'Visão Geral', icon: Home, to: '/profissional' },
-        { id: 'patients', label: 'Meus Pacientes', icon: Users, to: '/pacientes' },
-        { id: 'games', label: 'Jogos', icon: Gamepad2, to: '/jogos' },
-        { id: 'history', label: 'Histórico', icon: History, to: '/jogos/historico' },
+        { id: 'overview', label: 'Painel Inicial', icon: Home, to: '/profissional' },
+        {
+          id: 'patients',
+          label: 'Pacientes',
+          icon: Users,
+          to: '/pacientes',
+          ...(typeof patientsCount === 'number' ? { badge: patientsCount } : {}),
+        },
+        { id: 'games', label: 'Jogos & Exercícios', icon: Gamepad2, to: '/jogos' },
+        {
+          id: 'history',
+          label: 'Relatórios / Dashboard',
+          icon: FileBarChart2,
+          to: '/jogos/historico',
+        },
       ]}
     >
       <section aria-label="Resumo clínico" className="grid grid-cols-1 md:grid-cols-3 gap-6">

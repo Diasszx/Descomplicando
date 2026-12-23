@@ -79,6 +79,18 @@ export default {
           patient: 'hsl(var(--card-patient))',
           'patient-foreground': 'hsl(var(--card-patient-foreground))',
         },
+        'patient-dark': {
+          DEFAULT: 'hsl(var(--patient-dark))',
+          foreground: 'hsl(var(--patient-dark-foreground))',
+          muted: 'hsl(var(--patient-dark-muted))',
+          surface: 'hsl(var(--patient-dark-surface))',
+        },
+        'cta-light': {
+          DEFAULT: 'hsl(var(--cta-light))',
+          hover: 'hsl(var(--cta-light-hover))',
+          foreground: 'hsl(var(--cta-light-foreground))',
+          icon: 'hsl(var(--cta-light-icon))',
+        },
         sidebar: {
           DEFAULT: 'hsl(var(--sidebar-bg))',
           foreground: 'hsl(var(--sidebar-foreground))',

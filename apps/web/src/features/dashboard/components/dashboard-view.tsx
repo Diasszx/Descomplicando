@@ -7,6 +7,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  FileBarChart2,
   Gamepad2,
   History,
   Home,
@@ -17,6 +18,7 @@ import {
   RotateCcw,
   ShieldCheck,
   Sparkles,
+  Star,
   Trash2,
   UserCheck,
   UserPlus,
@@ -26,12 +28,16 @@ import {
 } from 'lucide-react';
 import type { PatientSummary } from '@fono/shared';
 import { AppTopbar } from '@/components/layout/app-topbar';
+import { HeroIllustration } from '@/components/layout/hero-illustration';
+import { TeraSidebarFooter } from '@/components/layout/tera-logo';
 import { useSidebarCollapsed } from '@/components/layout/use-sidebar-collapsed';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { useUserProfile } from '@/features/auth/hooks/use-user-profile';
+import { useGamesCatalog } from '@/features/games/hooks/use-games-catalog';
+import { useGameHistory } from '@/features/games/hooks/use-game-history';
 import { useClinicalContext } from '@/features/patients/context/clinical-context';
 import { PatientModal } from '@/features/patients/components/patient-modal';
 import { PatientAccessHistoryModal } from '@/features/patients/components/patient-access-history-modal';
@@ -43,6 +49,7 @@ import {
   PLAN_STATUS_LABELS,
 } from '@/features/patients/types';
 import { cn } from '@/lib/utils';
+import { calculateConsecutiveSessionDays } from '../utils/calculate-streak';
 
 interface NavItem {
   id: string;
@@ -52,9 +59,10 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { id: 'home', label: 'Início', icon: Home },
-  { id: 'games', label: 'Jogos', icon: Gamepad2, to: '/jogos' },
-  { id: 'history', label: 'Histórico', icon: History, to: '/jogos/historico' },
+  { id: 'home', label: 'Painel Inicial', icon: Home },
+  { id: 'patients', label: 'Pacientes', icon: Users, to: '/pacientes' },
+  { id: 'games', label: 'Jogos & Exercícios', icon: Gamepad2, to: '/jogos' },
+  { id: 'history', label: 'Relatórios / Dashboard', icon: FileBarChart2, to: '/jogos/historico' },
 ];
 
 function getPatientInitials(name: string): string {
@@ -74,11 +82,22 @@ export const DashboardView: React.FC = () => {
   const { session, firebaseUser, sessionError, retrySessionSync } = useAuth();
   const { selectedPatient, selectPatient, clearPatient } = useClinicalContext();
   const patientsQuery = usePatients(true);
+  const catalogQuery = useGamesCatalog();
+  const historyQuery = useGameHistory(undefined, 50);
   const deletePatientMutation = useDeletePatient();
 
   const patients = React.useMemo(
     () => patientsQuery.data?.items ?? [],
     [patientsQuery.data?.items],
+  );
+  const activePatientsCount = React.useMemo(
+    () => patients.filter((patient) => patient.activePlanStatus === 'ACTIVE').length,
+    [patients],
+  );
+  const gamesCount = catalogQuery.data?.items.length ?? 0;
+  const streakDays = React.useMemo(
+    () => calculateConsecutiveSessionDays(historyQuery.data?.items ?? []),
+    [historyQuery.data?.items],
   );
 
   const [isSidebarCollapsed, toggleSidebarCollapsed] = useSidebarCollapsed();
@@ -187,15 +206,27 @@ export const DashboardView: React.FC = () => {
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
           collapsed ? 'justify-center p-3' : 'gap-3 px-3.5 py-2.5',
           isSelected
-            ? 'bg-sidebar-active text-sidebar-active-foreground shadow-sm ring-1 ring-brand-light/35 font-semibold'
-            : 'text-sidebar-foreground/85 hover:bg-sidebar-foreground/10 hover:text-sidebar-foreground',
+            ? 'bg-sidebar-foreground/15 border border-sidebar-foreground/45 text-sidebar-foreground shadow-xs font-semibold'
+            : 'border border-transparent text-sidebar-foreground/85 hover:bg-sidebar-foreground/10 hover:text-sidebar-foreground',
         );
 
-        const activeIndicator = isSelected && (
-          <span
-            className="absolute left-0 top-1/2 -translate-y-1/2 h-6 w-1 rounded-r-full bg-highlight"
-            aria-hidden="true"
-          />
+        const renderContent = () => (
+          <>
+            <Icon
+              className={cn('w-5 h-5 shrink-0', isSelected && 'text-highlight')}
+              aria-hidden="true"
+            />
+            {!collapsed && (
+              <span className="flex flex-1 items-center justify-between gap-2 min-w-0 animate-in fade-in duration-200">
+                <span className="truncate">{item.label}</span>
+                {item.id === 'patients' && (
+                  <span className="inline-flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded-full bg-sidebar-foreground/20 px-1.5 text-[10px] font-bold text-sidebar-foreground tabular-nums">
+                    {patients.length}
+                  </span>
+                )}
+              </span>
+            )}
+          </>
         );
 
         if (item.to) {
@@ -207,14 +238,7 @@ export const DashboardView: React.FC = () => {
               title={collapsed ? item.label : undefined}
               className={itemClasses}
             >
-              {activeIndicator}
-              <Icon
-                className={cn('w-5 h-5 shrink-0', isSelected && 'text-highlight')}
-                aria-hidden="true"
-              />
-              {!collapsed && (
-                <span className="truncate animate-in fade-in duration-200">{item.label}</span>
-              )}
+              {renderContent()}
             </Link>
           );
         }
@@ -227,43 +251,36 @@ export const DashboardView: React.FC = () => {
             title={collapsed ? item.label : undefined}
             className={itemClasses}
           >
-            {activeIndicator}
-            <Icon
-              className={cn('w-5 h-5 shrink-0', isSelected && 'text-highlight')}
-              aria-hidden="true"
-            />
-            {!collapsed && (
-              <span className="truncate animate-in fade-in duration-200">{item.label}</span>
-            )}
+            {renderContent()}
           </button>
         );
       })}
     </nav>
   );
 
-  const renderSidebarCards = (collapsed: boolean) =>
-    !collapsed ? (
-      <div className="space-y-3 animate-in fade-in duration-200">
-        {user && !user.mfaEnabled && (
-          <div className="rounded-2xl bg-sidebar-card border border-sidebar-card-border p-4 space-y-2.5 shadow-xs">
-            <div className="flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-brand-light" aria-hidden="true" />
-              <h4 className="font-bold text-xs text-sidebar-foreground">Proteção extra</h4>
-            </div>
-            <p className="text-[11px] leading-relaxed text-sidebar-muted">
-              Ative a verificação em duas etapas (TOTP) no aplicativo autenticador.
-            </p>
-            <Link
-              to="/mfa/configurar"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="inline-flex w-full items-center justify-center py-2 px-3 rounded-xl bg-brand-light hover:bg-brand-light-hover text-brand-light-foreground font-bold text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              Configurar autenticação em 2 etapas (MFA)
-            </Link>
+  const renderSidebarCards = (collapsed: boolean) => (
+    <div>
+      {!collapsed && user && !user.mfaEnabled && (
+        <div className="rounded-2xl bg-sidebar-card border border-sidebar-card-border p-4 space-y-2.5 shadow-xs animate-in fade-in duration-200">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-highlight" aria-hidden="true" />
+            <h4 className="font-bold text-xs text-sidebar-foreground">Proteção extra</h4>
           </div>
-        )}
-      </div>
-    ) : null;
+          <p className="text-[11px] leading-relaxed text-sidebar-muted">
+            Ative a verificação em duas etapas (TOTP) no aplicativo autenticador.
+          </p>
+          <Link
+            to="/mfa/configurar"
+            onClick={() => setIsMobileMenuOpen(false)}
+            className="inline-flex w-full items-center justify-center py-2 px-3 rounded-xl bg-cta-light hover:bg-cta-light-hover text-cta-light-foreground font-bold text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            Configurar autenticação em 2 etapas (MFA)
+          </Link>
+        </div>
+      )}
+      <TeraSidebarFooter collapsed={collapsed} />
+    </div>
+  );
 
   const renderPatientsGrid = () => {
     if (patientsQuery.isLoading) {
@@ -363,20 +380,22 @@ export const DashboardView: React.FC = () => {
               key={patient.id}
               style={{ animationDelay: `${index * 50}ms` }}
               className={cn(
-                'animate-stagger-in bg-card-patient rounded-2xl border p-5 flex flex-col justify-between gap-4 shadow-sm hover:-translate-y-0.5 hover:shadow-md transition-all duration-200',
-                isSelected ? 'border-primary ring-2 ring-primary/25' : 'border-border',
+                'animate-stagger-in bg-patient-dark text-patient-dark-foreground rounded-2xl border p-5 flex flex-col justify-between gap-4 shadow-lg hover:-translate-y-0.5 hover:shadow-xl transition-all duration-200',
+                isSelected
+                  ? 'border-highlight ring-2 ring-highlight/50'
+                  : 'border-patient-dark-foreground/10 hover:border-highlight/40',
               )}
             >
               <div className="space-y-3.5">
                 {/* Topo: Avatar + Nome + Ações rápidas */}
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-start gap-3 min-w-0 flex-1">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-light-subtle text-primary font-extrabold text-sm ring-2 ring-brand-light/25">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-light/25 text-patient-dark-foreground font-extrabold text-sm ring-2 ring-brand-light/50">
                       <span aria-hidden="true">{getPatientInitials(patient.name)}</span>
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <h3 className="font-bold text-sm text-foreground leading-tight truncate">
+                        <h3 className="font-extrabold text-sm uppercase tracking-tight text-patient-dark-foreground leading-tight truncate">
                           {patient.name}
                         </h3>
                         {isSelected && (
@@ -385,10 +404,10 @@ export const DashboardView: React.FC = () => {
                           </span>
                         )}
                       </div>
-                      <p className="text-[11px] text-muted-foreground mt-0.5 font-medium">
+                      <p className="text-[11px] text-patient-dark-muted mt-0.5 font-medium">
                         {formatPatientAgeLabel(patient.birthDate)} • {patient.ageGroup}
                       </p>
-                      <span className="inline-block mt-1 text-[10px] px-2 py-0.5 rounded-full bg-secondary text-secondary-foreground font-semibold">
+                      <span className="inline-block mt-1.5 text-[10px] px-2.5 py-0.5 rounded-full bg-patient-dark-foreground/15 border border-patient-dark-foreground/15 text-patient-dark-foreground font-semibold">
                         Plano {planStatusLabel}
                       </span>
                     </div>
@@ -401,7 +420,7 @@ export const DashboardView: React.FC = () => {
                       onClick={() => handleOpenEditModal(patient)}
                       aria-label={`Editar ${patient.name}`}
                       title="Editar informações"
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground hover:border-primary/40 hover:bg-primary/10 hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-patient-dark-foreground/15 bg-patient-dark-surface/60 text-patient-dark-muted hover:bg-patient-dark-foreground/15 hover:text-patient-dark-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
@@ -410,7 +429,7 @@ export const DashboardView: React.FC = () => {
                       onClick={() => setHistoryPatient(patient)}
                       aria-label={`Ver histórico de acessos de ${patient.name}`}
                       title="Ver histórico de acessos"
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground hover:border-brand-light/50 hover:bg-brand-light-subtle hover:text-brand-light transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-patient-dark-foreground/15 bg-patient-dark-surface/60 text-patient-dark-muted hover:bg-patient-dark-foreground/15 hover:text-highlight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <History className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
@@ -419,7 +438,7 @@ export const DashboardView: React.FC = () => {
                       onClick={() => setDeletingPatient(patient)}
                       aria-label={`Excluir ${patient.name}`}
                       title="Excluir paciente"
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-patient-dark-foreground/15 bg-patient-dark-surface/60 text-patient-dark-muted hover:border-destructive/50 hover:bg-destructive/20 hover:text-destructive-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
@@ -427,9 +446,9 @@ export const DashboardView: React.FC = () => {
                 </div>
 
                 {/* E-mail */}
-                <div className="flex items-center gap-2 rounded-xl bg-background px-3 py-2 border border-border/70 min-w-0">
-                  <Mail className="w-3.5 h-3.5 text-muted-foreground shrink-0" aria-hidden="true" />
-                  <span className="truncate font-mono text-[11px] text-foreground">
+                <div className="flex items-center gap-2 rounded-xl bg-patient-dark-surface/75 px-3.5 py-2.5 border border-patient-dark-foreground/10 min-w-0">
+                  <Mail className="w-3.5 h-3.5 text-patient-dark-muted shrink-0" aria-hidden="true" />
+                  <span className="truncate font-mono text-[11px] text-patient-dark-foreground/95">
                     {patient.email}
                   </span>
                 </div>
@@ -437,52 +456,49 @@ export const DashboardView: React.FC = () => {
 
               <div className="space-y-3">
                 {/* Último login */}
-                <div className="flex items-center justify-between gap-2 rounded-xl bg-background px-3.5 py-2.5 border border-border/70">
+                <div className="flex items-center justify-between gap-2 rounded-xl bg-patient-dark-surface/75 px-3.5 py-2.5 border border-patient-dark-foreground/10">
                   <div className="flex items-center gap-2 min-w-0">
                     {patient.lastLoginAt ? (
-                      <LogIn className="h-4 w-4 shrink-0 text-status-easy" aria-hidden="true" />
+                      <LogIn className="h-4 w-4 shrink-0 text-highlight" aria-hidden="true" />
                     ) : (
-                      <Clock className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                      <Clock className="h-4 w-4 shrink-0 text-patient-dark-muted" aria-hidden="true" />
                     )}
                     <div className="min-w-0">
-                      <span className="block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      <span className="block text-[10px] font-semibold uppercase tracking-wider text-patient-dark-muted">
                         Último login
                       </span>
-                      <span className="block truncate text-xs font-bold text-foreground tabular-nums">
+                      <span className="block truncate text-xs font-bold text-patient-dark-foreground tabular-nums">
                         {formatPatientLastLogin(patient.lastLoginAt)}
                       </span>
                     </div>
                   </div>
-                  {patient.releasedGames.length > 0 && (
-                    <span className="shrink-0 rounded-full bg-secondary px-2 py-0.5 text-[10px] font-semibold text-secondary-foreground">
-                      {patient.releasedGames.length}{' '}
-                      {patient.releasedGames.length === 1 ? 'jogo' : 'jogos'}
-                    </span>
-                  )}
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-patient-dark-foreground/15 border border-patient-dark-foreground/10 px-2.5 py-0.5 text-[10px] font-semibold text-patient-dark-foreground">
+                    <Gamepad2 className="h-3 w-3 text-highlight" aria-hidden="true" />
+                    {patient.releasedGames.length}{' '}
+                    {patient.releasedGames.length === 1 ? 'jogo' : 'jogos'}
+                  </span>
                 </div>
 
                 {/* Botão selecionar/desmarcar paciente */}
-                <div className="pt-2 border-t border-border">
+                <div className="pt-1">
                   {isSelected ? (
                     <button
                       type="button"
                       onClick={() => handleToggleSelectPatient(patient)}
-                      className="w-full h-9 rounded-xl bg-surface-dark text-surface-dark-foreground hover:bg-surface-dark/90 text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="w-full h-10 rounded-xl bg-highlight/20 hover:bg-highlight/30 border border-highlight/60 text-patient-dark-foreground text-xs font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                      <UserCheck className="w-3.5 h-3.5 text-highlight" aria-hidden="true" />
+                      <UserCheck className="w-4 h-4 text-highlight" aria-hidden="true" />
                       <span>Desmarcar paciente</span>
                     </button>
                   ) : (
-                    <Button
+                    <button
                       type="button"
-                      variant="gamified"
-                      size="sm"
                       onClick={() => handleToggleSelectPatient(patient)}
-                      className="w-full h-9 rounded-xl text-xs flex items-center justify-center gap-1.5"
+                      className="w-full h-10 rounded-xl bg-cta-light hover:bg-cta-light-hover text-cta-light-foreground text-xs font-bold shadow-sm transition-colors flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                      <UserCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                      <UserCheck className="w-4 h-4 text-cta-light-icon" aria-hidden="true" />
                       <span>Selecionar paciente</span>
-                    </Button>
+                    </button>
                   )}
                 </div>
               </div>
@@ -497,7 +513,7 @@ export const DashboardView: React.FC = () => {
     <div className="min-h-screen bg-background text-foreground flex flex-col font-sans antialiased">
       <AppTopbar
         homeTo="/dashboard"
-        subtitle="Uso Autônomo"
+        subtitle="Plataforma Multidisciplinar • Atendimento Integrado"
         searchValue={searchQuery}
         onSearchChange={setSearchQuery}
         searchPlaceholder="Buscar paciente..."
@@ -506,10 +522,14 @@ export const DashboardView: React.FC = () => {
           <button
             type="button"
             onClick={() => toast.info('Nenhuma notificação pendente.')}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-topbar-foreground/20 bg-topbar-foreground/10 text-topbar-foreground hover:bg-topbar-foreground/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="relative inline-flex h-9 w-9 items-center justify-center rounded-xl border border-topbar-foreground/20 bg-topbar-foreground/10 text-topbar-foreground hover:bg-topbar-foreground/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             aria-label="Notificações"
           >
             <Bell className="w-4 h-4" aria-hidden="true" />
+            <span
+              className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-highlight ring-2 ring-topbar"
+              aria-hidden="true"
+            />
           </button>
         }
       />
@@ -520,7 +540,7 @@ export const DashboardView: React.FC = () => {
           onClick={() => setIsMobileMenuOpen(false)}
         >
           <aside
-            className="w-72 max-w-[85vw] bg-sidebar text-sidebar-foreground border-r border-sidebar-border flex flex-col justify-between p-5 shadow-2xl"
+            className="w-72 max-w-[85vw] bg-tera-shell text-sidebar-foreground border-r border-sidebar-border flex flex-col justify-between p-5 shadow-2xl"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="space-y-5">
@@ -547,7 +567,7 @@ export const DashboardView: React.FC = () => {
       <div className="flex flex-1 min-h-0">
         <aside
           className={cn(
-            'bg-sidebar text-sidebar-foreground border-r border-sidebar-border shadow-sm flex-col justify-between shrink-0 hidden md:flex transition-all duration-300 ease-in-out',
+            'bg-tera-shell text-sidebar-foreground border-r border-sidebar-border shadow-md flex-col justify-between shrink-0 hidden md:flex transition-all duration-300 ease-in-out',
             isSidebarCollapsed ? 'w-20 p-3' : 'w-64 p-5',
           )}
         >
@@ -601,41 +621,53 @@ export const DashboardView: React.FC = () => {
             </Alert>
           )}
 
-          {/* Banner de boas-vindas */}
+          {/* Banner de boas-vindas (Hero High-End Tera) */}
           <section
             aria-label="Boas-vindas"
-            className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-primary via-primary to-brand-light p-6 sm:p-8 text-primary-foreground shadow-md"
+            className="relative overflow-hidden rounded-[20px] bg-tera-hero border border-topbar-foreground/15 p-6 sm:p-8 text-primary-foreground shadow-lg"
           >
-            <div
-              className="pointer-events-none absolute -right-12 -top-12 h-52 w-52 rounded-full bg-highlight/20 blur-2xl"
-              aria-hidden="true"
-            />
-            <div
-              className="pointer-events-none absolute bottom-0 left-1/3 h-40 w-40 rounded-full bg-brand-light/25 blur-2xl"
-              aria-hidden="true"
-            />
-
-            <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-6">
-              <div className="space-y-2.5 max-w-2xl">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-topbar-foreground/15 border border-topbar-foreground/20 px-3 py-1 text-xs font-semibold text-primary-foreground">
-                  <Sparkles className="h-3.5 w-3.5 text-highlight" aria-hidden="true" />
-                  Painel Fonoaudiológico
+            <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div className="space-y-3 max-w-2xl z-10">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-cta-light px-3.5 py-1 text-xs font-bold text-cta-light-foreground shadow-xs">
+                  <Sparkles className="h-3.5 w-3.5 text-cta-light-icon" aria-hidden="true" />
+                  Painel Terapêutico Integrado
                 </span>
-                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
+                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight text-topbar-foreground">
                   Bem-vindo(a), {firstName}!
                 </h1>
-                <p className="text-sm text-primary-foreground/85">
-                  Acompanhe seus pacientes e gerencie os atendimentos em um só lugar.
+                <p className="text-sm text-topbar-foreground/85 leading-relaxed">
+                  Acompanhe seus pacientes, prescreva jogos e exercícios para casa, acompanhe o
+                  progresso e fortaleça vínculos.
                 </p>
+
+                {/* 3 badges informativos translúcidos */}
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-topbar-foreground/20 bg-topbar-foreground/15 px-3 py-1 text-xs font-semibold text-topbar-foreground tabular-nums">
+                    <Clock className="h-3.5 w-3.5 text-highlight" aria-hidden="true" />
+                    {streakDays} {streakDays === 1 ? 'dia seguido' : 'dias seguidos'}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-topbar-foreground/20 bg-topbar-foreground/15 px-3 py-1 text-xs font-semibold text-topbar-foreground tabular-nums">
+                    <Star className="h-3.5 w-3.5 text-highlight" aria-hidden="true" />
+                    {activePatientsCount} {activePatientsCount === 1 ? 'Ativo' : 'Ativos'}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-topbar-foreground/20 bg-topbar-foreground/15 px-3 py-1 text-xs font-semibold text-topbar-foreground tabular-nums">
+                    <Gamepad2 className="h-3.5 w-3.5 text-highlight" aria-hidden="true" />
+                    {gamesCount}{' '}
+                    {gamesCount === 1 ? 'Jogo / Atividade' : 'Jogos / Atividades'}
+                  </span>
+                </div>
               </div>
 
-              <div className="shrink-0">
+              <div className="flex items-center gap-4 shrink-0 z-10">
+                <div className="hidden xl:flex h-36 items-center">
+                  <HeroIllustration />
+                </div>
                 <button
                   type="button"
                   onClick={handleOpenCreateModal}
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-highlight hover:bg-highlight-hover text-highlight-foreground font-bold text-sm px-5 border-b-4 border-status-easy active:translate-y-[2px] active:border-b-2 shadow-sm transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-cta-light hover:bg-cta-light-hover text-cta-light-foreground font-bold text-sm px-5 shadow-md transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
                 >
-                  <UserPlus className="h-4 w-4" aria-hidden="true" />
+                  <UserPlus className="h-4 w-4 text-cta-light-icon" aria-hidden="true" />
                   <span>Cadastrar pacientes</span>
                 </button>
               </div>

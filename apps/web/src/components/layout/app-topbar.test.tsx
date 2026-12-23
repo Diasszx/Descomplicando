@@ -100,16 +100,40 @@ describe('AppTopbar', () => {
     cleanup();
   });
 
-  it('renderiza o logo e nome FonoGames sem exibir mensagem de boas-vindas na barra superior', () => {
+  it('renderiza a logo Tera, tagline e pílula institucional sem boas-vindas na barra superior', () => {
     render(
       <MemoryRouter>
         <AppTopbar />
       </MemoryRouter>,
     );
 
-    expect(screen.getByText('FonoGames')).toBeInTheDocument();
+    expect(screen.getByText('Tera')).toBeInTheDocument();
+    expect(screen.getByText('terapia • vínculo • cuidado')).toBeInTheDocument();
+    expect(
+      screen.getByText('Plataforma Multidisciplinar • Atendimento Integrado'),
+    ).toBeInTheDocument();
     expect(screen.queryByText(/Bem-vindo\(a\),/i)).not.toBeInTheDocument();
     expect(screen.getByText('Brenda')).toBeInTheDocument();
+  });
+
+  it('alterna entre modo claro e escuro e adiciona classe dark no documentElement', () => {
+    document.documentElement.classList.remove('dark');
+    render(
+      <MemoryRouter>
+        <AppTopbar />
+      </MemoryRouter>,
+    );
+
+    const toggle = screen.getByRole('switch', { name: 'Alternar modo claro e escuro' });
+    expect(toggle).toHaveAttribute('aria-checked', 'false');
+
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-checked', 'true');
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-checked', 'false');
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
   });
 
   it('abre o menu ao clicar na foto de perfil exibindo as 3 opções', () => {
@@ -181,7 +205,7 @@ describe('AppTopbar', () => {
     });
   });
 
-  it('expande o campo de pesquisa ao clicar no ícone, notifica alteração e recolhe ao fechar', () => {
+  it('exibe campo de busca, notifica alteração e limpa ao acionar o botão', () => {
     const onSearchChange = vi.fn();
     render(
       <MemoryRouter>
@@ -189,15 +213,12 @@ describe('AppTopbar', () => {
       </MemoryRouter>,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Abrir pesquisa' }));
-
     const input = screen.getByPlaceholderText('Buscar paciente...');
     expect(input).toBeInTheDocument();
     fireEvent.change(input, { target: { value: 'Lucas' } });
     expect(onSearchChange).toHaveBeenCalledWith('Lucas');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Fechar pesquisa' }));
-    expect(screen.queryByPlaceholderText('Buscar paciente...')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Limpar pesquisa' }));
     expect(onSearchChange).toHaveBeenLastCalledWith('');
   });
 

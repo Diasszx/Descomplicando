@@ -213,7 +213,7 @@ export const GamesFeaturedBanner: React.FC<GamesFeaturedBannerProps> = ({
     <section
       aria-roledescription="carousel"
       aria-label="Jogos em destaque"
-      className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-surface-dark via-primary to-brand-light text-primary-foreground shadow-md border border-border/30"
+      className="relative overflow-hidden rounded-[20px] bg-tera-hero text-topbar-foreground shadow-lg border border-topbar-foreground/15"
     >
       {/* Brilhos decorativos sutis */}
       <div
@@ -289,9 +289,9 @@ export const GamesFeaturedBanner: React.FC<GamesFeaturedBannerProps> = ({
                 <button
                   type="button"
                   onClick={() => onPlayGame(currentSlide.slug!)}
-                  className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-highlight hover:bg-highlight-hover text-highlight-foreground font-bold text-sm px-5 border-b-4 border-status-easy active:translate-y-[2px] active:border-b-2 shadow-sm transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-cta-light hover:bg-cta-light-hover text-cta-light-foreground font-bold text-sm px-5 shadow-md transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <Play className="h-4 w-4 fill-current" aria-hidden="true" />
+                  <Play className="h-4 w-4 fill-current text-cta-light-icon" aria-hidden="true" />
                   <span>Jogar agora</span>
                 </button>
               ) : (
