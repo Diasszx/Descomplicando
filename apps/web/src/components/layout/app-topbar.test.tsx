@@ -112,6 +112,7 @@ describe('AppTopbar', () => {
     expect(
       screen.getByText('Plataforma Multidisciplinar • Atendimento Integrado'),
     ).toBeInTheDocument();
+    expect(document.querySelector('img[src="/images/logo-tera.png"]')).toBeInTheDocument();
     expect(screen.queryByText(/Bem-vindo\(a\),/i)).not.toBeInTheDocument();
     expect(screen.getByText('Brenda')).toBeInTheDocument();
   });
