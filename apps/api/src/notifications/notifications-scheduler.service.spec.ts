@@ -125,13 +125,14 @@ describe('NotificationsSchedulerService', () => {
     expect(fcmPushService.sendToUserAndroidDevices).not.toHaveBeenCalled();
   });
 
-  it('respeita idempotência (P2002) e não duplica envio no mesmo dia', async () => {
+  it('respeita idempotência (P2002) e não duplica envio quando já foi SENT no mesmo dia', async () => {
     const prisma = {
       patientWeeklyGoal: {
         findMany: jest.fn().mockResolvedValue([makeGoal()]),
       },
       notificationDispatchLog: {
         create: jest.fn().mockRejectedValue({ code: 'P2002' }),
+        findUnique: jest.fn().mockResolvedValue({ id: 'log-sent-1', status: 'SENT' }),
         update: jest.fn(),
       },
     } as unknown as PrismaService;
@@ -168,5 +169,60 @@ describe('NotificationsSchedulerService', () => {
 
     expect(summary).toEqual({ processed: 0, sent: 0 });
     expect(fcmPushService.sendToUserAndroidDevices).not.toHaveBeenCalled();
+  });
+
+  it('tenta novamente no mesmo dia quando tentativa anterior ficou como SKIPPED', async () => {
+    const prisma = {
+      patientWeeklyGoal: {
+        findMany: jest.fn().mockResolvedValue([makeGoal()]),
+      },
+      notificationDispatchLog: {
+        create: jest.fn().mockRejectedValue({ code: 'P2002' }),
+        findUnique: jest.fn().mockResolvedValue({ id: 'log-skipped-1', status: 'SKIPPED' }),
+        update: jest.fn().mockResolvedValue({}),
+      },
+    } as unknown as PrismaService;
+
+    const progressService = {
+      getProgressForPatient: jest.fn().mockResolvedValue({
+        isEnabled: true,
+        daysOfWeek: [1, 3, 5],
+        reminderTime: '18:00',
+        timezone: 'America/Sao_Paulo',
+        targetDaysPerWeek: 3,
+        completedDaysThisWeek: 0,
+        remainingDaysThisWeek: 3,
+        isGoalMetThisWeek: false,
+        completedToday: false,
+        completedDatesThisWeek: [],
+        weekStartDate: '2026-12-21',
+        weekEndDate: '2026-12-27',
+        patientNotificationsEnabled: true,
+      }),
+    } as unknown as WeeklyGoalProgressService;
+
+    const fcmPushService = {
+      sendToUserAndroidDevices: jest.fn().mockResolvedValue({
+        sentCount: 1,
+        failedCount: 0,
+        skippedNoTokens: false,
+        firstErrorCode: null,
+      }),
+    } as unknown as FcmPushService;
+
+    const scheduler = new NotificationsSchedulerService(
+      prisma,
+      progressService,
+      fcmPushService,
+    );
+
+    const summary = await scheduler.processDueReminders(mondayAt1802Brt);
+
+    expect(summary).toEqual({ processed: 1, sent: 1 });
+    expect(fcmPushService.sendToUserAndroidDevices).toHaveBeenCalledTimes(1);
+    expect(prisma.notificationDispatchLog.update).toHaveBeenCalledWith({
+      where: { id: 'log-skipped-1' },
+      data: { status: 'SENT', errorCode: null },
+    });
   });
 });

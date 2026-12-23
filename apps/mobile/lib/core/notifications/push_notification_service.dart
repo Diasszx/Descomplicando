@@ -95,6 +95,11 @@ class PushNotificationService {
     }
 
     try {
+      final androidPlugin = _localNotifications
+          .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin>();
+      await androidPlugin?.requestNotificationsPermission();
+
       final messaging = FirebaseMessaging.instance;
       final settings = await messaging.requestPermission(
         alert: true,
@@ -109,15 +114,24 @@ class PushNotificationService {
         return;
       }
 
+      // Usa getToken/onTokenRefresh (token FCM padrão compatível com firebase-admin
+      // sendEachForMulticast). Na v17 do firebase_messaging, register()/onRegistered
+      // usa FID e falha no Android sem opt-in explícito no AndroidManifest.
+      // ignore: deprecated_member_use
+      final currentToken = await messaging.getToken();
+      if (currentToken != null && currentToken.trim().length >= 20) {
+        await _registerToken(currentToken.trim());
+      }
+
       await _onTokenRefreshSub?.cancel();
-      _onTokenRefreshSub = messaging.onRegistered.listen((newToken) {
+      // ignore: deprecated_member_use
+      _onTokenRefreshSub = messaging.onTokenRefresh.listen((newToken) {
         if (newToken.trim().length >= 20) {
           unawaited(_registerToken(newToken.trim()));
         }
       });
-
-      await messaging.register();
-    } catch (_) {
+    } catch (error) {
+      debugPrint('PushNotificationService sync error: $error');
       // Falhas de push não devem bloquear o fluxo de autenticação do paciente.
     }
   }

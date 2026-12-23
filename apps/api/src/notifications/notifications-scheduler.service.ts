@@ -167,10 +167,27 @@ export class NotificationsSchedulerService implements OnModuleInit, OnModuleDest
         logId = log.id;
       } catch (error) {
         if (isPrismaUniqueConstraintError(error)) {
-          // Idempotência: já disparado para este paciente nesta data
-          continue;
+          const existing = await this.prisma.notificationDispatchLog.findUnique({
+            where: {
+              patientId_kind_weekKey_referenceDate: {
+                patientId: goal.patientId,
+                kind: 'DAILY_REMINDER',
+                weekKey: localNow.weekKey,
+                referenceDate: localNow.dateStr,
+              },
+            },
+            select: { id: true, status: true },
+          });
+
+          // Idempotência: só bloqueia reenvio no mesmo dia se já houve entrega confirmada (SENT).
+          // Se anteriormente foi SKIPPED (ex.: sem token ainda) ou FAILED, permite nova tentativa.
+          if (!existing || existing.status === 'SENT') {
+            continue;
+          }
+          logId = existing.id;
+        } else {
+          throw error;
         }
-        throw error;
       }
 
       processed += 1;

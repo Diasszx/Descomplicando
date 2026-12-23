@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/api/generated/api.dart';
+import '../../../core/notifications/push_notification_service.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../auth/domain/auth_state.dart';
 import '../data/notifications_repository.dart';
@@ -39,6 +41,13 @@ class WeeklyGoalController extends AsyncNotifier<WeeklyGoalProgressDto?> {
         enabled: enabled,
       );
       state = AsyncData(updated);
+      if (enabled) {
+        unawaited(
+          ref
+              .read(pushNotificationServiceProvider)
+              .syncDeviceRegistrationForAuthenticatedUser(),
+        );
+      }
       return null;
     } catch (_) {
       state = previous;

@@ -69,6 +69,13 @@ class _FonoGamesAppState extends ConsumerState<FonoGamesApp>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       unawaited(_inactivityTracker?.checkOnResume());
+      if (ref.read(authControllerProvider) is AuthAuthenticated) {
+        unawaited(
+          ref
+              .read(pushNotificationServiceProvider)
+              .syncDeviceRegistrationForAuthenticatedUser(),
+        );
+      }
     }
   }
 
