@@ -2,6 +2,7 @@
 
 import 'patients_list_response_dto_items_item_active_plan_status.dart';
 import 'patients_list_response_dto_items_item_released_games_item.dart';
+import 'patients_list_response_dto_items_item_weekly_goal.dart';
 
 class PatientsListResponseDtoItemsItem {
   const PatientsListResponseDtoItemsItem({
@@ -16,6 +17,7 @@ class PatientsListResponseDtoItemsItem {
     required this.lastLoginAt,
     required this.createdAt,
     required this.releasedGames,
+    required this.weeklyGoal,
     this.additionalProperties = const {},
   });
 
@@ -50,6 +52,9 @@ class PatientsListResponseDtoItemsItem {
                 ),
           )
           .toList(),
+      weeklyGoal: PatientsListResponseDtoItemsItemWeeklyGoal.fromJson(
+        json["weeklyGoal"] as Map<String, Object?>,
+      ),
       additionalProperties: {
         for (final entry in json.entries)
           if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -79,6 +84,8 @@ class PatientsListResponseDtoItemsItem {
 
   final List<PatientsListResponseDtoItemsItemReleasedGamesItem> releasedGames;
 
+  final PatientsListResponseDtoItemsItemWeeklyGoal weeklyGoal;
+
   static const _knownKeys = <String>{
     "id",
     "userId",
@@ -91,6 +98,7 @@ class PatientsListResponseDtoItemsItem {
     "lastLoginAt",
     "createdAt",
     "releasedGames",
+    "weeklyGoal",
   };
 
   final Map<String, Object?> additionalProperties;
@@ -109,5 +117,6 @@ class PatientsListResponseDtoItemsItem {
     "lastLoginAt": this.lastLoginAt?.toUtc().toIso8601String(),
     "createdAt": this.createdAt.toUtc().toIso8601String(),
     "releasedGames": this.releasedGames.map((item) => item.toJson()).toList(),
+    "weeklyGoal": this.weeklyGoal.toJson(),
   };
 }

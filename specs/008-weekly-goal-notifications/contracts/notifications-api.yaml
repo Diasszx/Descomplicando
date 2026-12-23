@@ -1,0 +1,305 @@
+openapi: 3.0.3
+info:
+  title: FonoGames Weekly Goal & Notifications API Contracts
+  version: 1.0.0
+  description: >
+    Contratos REST para configuração de metas semanais pelo profissional (integrado em /patients)
+    e gestão de dispositivos Android, preferências e progresso semanal do paciente (/notifications).
+paths:
+  /patients:
+    post:
+      operationId: createPatient
+      summary: Cadastra paciente com jogos liberados e meta semanal opcional
+      security:
+        - bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePatientRequestExtension'
+      responses:
+        '201':
+          description: Paciente criado com resumo de meta semanal
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PatientSummaryWithWeeklyGoal'
+    get:
+      operationId: listPatients
+      summary: Lista pacientes da carteira do profissional incluindo resumo da meta semanal atual
+      security:
+        - bearer: []
+      responses:
+        '200':
+          description: Lista de pacientes com progresso semanal
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/PatientSummaryWithWeeklyGoal'
+
+  /patients/{patientId}:
+    patch:
+      operationId: updatePatient
+      summary: Atualiza dados cadastrais, jogos liberados e meta semanal do paciente
+      security:
+        - bearer: []
+      parameters:
+        - name: patientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdatePatientRequestExtension'
+      responses:
+        '200':
+          description: Paciente atualizado com resumo da meta semanal
+        '403':
+          description: Profissional não é responsável pelo paciente
+
+  /notifications/devices:
+    put:
+      operationId: registerNotificationDevice
+      summary: Registra ou atualiza token FCM do dispositivo Android autenticado
+      security:
+        - bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterNotificationDeviceRequest'
+      responses:
+        '200':
+          description: Dispositivo registrado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegisterNotificationDeviceResponse'
+        '400':
+          description: Payload inválido
+        '401':
+          description: Token de sessão inválido
+    delete:
+      operationId: unregisterNotificationDevice
+      summary: Desativa token FCM do dispositivo ao fazer logout
+      security:
+        - bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UnregisterNotificationDeviceRequest'
+      responses:
+        '204':
+          description: Token desativado
+
+  /notifications/weekly-goal/me:
+    get:
+      operationId: getMyWeeklyGoalProgress
+      summary: Retorna a meta semanal e o progresso da semana atual do paciente autenticado
+      security:
+        - bearer: []
+      responses:
+        '200':
+          description: Progresso semanal do paciente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WeeklyGoalProgress'
+        '403':
+          description: Acesso restrito ao perfil PACIENTE
+
+  /notifications/weekly-goal/me/preferences:
+    patch:
+      operationId: updateMyNotificationPreferences
+      summary: Permite ao paciente ativar ou desativar o recebimento de lembretes push no app
+      security:
+        - bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateNotificationPreferencesRequest'
+      responses:
+        '200':
+          description: Preferência atualizada e progresso retornado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WeeklyGoalProgress'
+        '403':
+          description: Acesso restrito ao perfil PACIENTE
+
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    WeeklyGoalInput:
+      type: object
+      description: Configuração de meta semanal definida pelo profissional (0 dias desativa a meta)
+      required:
+        - daysOfWeek
+      properties:
+        daysOfWeek:
+          type: array
+          description: Dias ISO da semana (1=Seg ... 7=Dom)
+          items:
+            type: integer
+            minimum: 1
+            maximum: 7
+          uniqueItems: true
+          maxItems: 7
+        reminderTime:
+          type: string
+          nullable: true
+          pattern: '^([01]\d|2[0-3]):[0-5]\d$'
+          example: '18:00'
+          description: Obrigatório quando daysOfWeek tiver ao menos 1 dia; null quando vazio
+
+    CreatePatientRequestExtension:
+      type: object
+      description: Extensão do CreatePatientRequestSchema existente com campo opcional weeklyGoal
+      properties:
+        weeklyGoal:
+          $ref: '#/components/schemas/WeeklyGoalInput'
+
+    UpdatePatientRequestExtension:
+      type: object
+      description: Extensão do UpdatePatientRequestSchema existente com campo opcional weeklyGoal
+      properties:
+        weeklyGoal:
+          $ref: '#/components/schemas/WeeklyGoalInput'
+
+    WeeklyGoalProgress:
+      type: object
+      required:
+        - isEnabled
+        - daysOfWeek
+        - reminderTime
+        - timezone
+        - targetDaysPerWeek
+        - completedDaysThisWeek
+        - remainingDaysThisWeek
+        - isGoalMetThisWeek
+        - completedToday
+        - completedDatesThisWeek
+        - weekStartDate
+        - weekEndDate
+        - patientNotificationsEnabled
+      properties:
+        isEnabled:
+          type: boolean
+        daysOfWeek:
+          type: array
+          items:
+            type: integer
+            minimum: 1
+            maximum: 7
+        reminderTime:
+          type: string
+          nullable: true
+          example: '18:00'
+        timezone:
+          type: string
+          example: 'America/Sao_Paulo'
+        targetDaysPerWeek:
+          type: integer
+          minimum: 0
+          maximum: 7
+        completedDaysThisWeek:
+          type: integer
+          minimum: 0
+          maximum: 7
+        remainingDaysThisWeek:
+          type: integer
+          minimum: 0
+          maximum: 7
+        isGoalMetThisWeek:
+          type: boolean
+        completedToday:
+          type: boolean
+        completedDatesThisWeek:
+          type: array
+          items:
+            type: string
+            format: date
+        weekStartDate:
+          type: string
+          format: date
+        weekEndDate:
+          type: string
+          format: date
+        patientNotificationsEnabled:
+          type: boolean
+
+    PatientSummaryWithWeeklyGoal:
+      type: object
+      description: Extensão do PatientSummarySchema existente com weeklyGoal
+      properties:
+        weeklyGoal:
+          $ref: '#/components/schemas/WeeklyGoalProgress'
+
+    RegisterNotificationDeviceRequest:
+      type: object
+      required:
+        - token
+        - platform
+      properties:
+        token:
+          type: string
+          minLength: 20
+          maxLength: 512
+        platform:
+          type: string
+          enum: [ANDROID, IOS, WEB]
+        deviceLabel:
+          type: string
+          maxLength: 120
+          nullable: true
+
+    RegisterNotificationDeviceResponse:
+      type: object
+      required:
+        - registered
+        - platform
+      properties:
+        registered:
+          type: boolean
+        platform:
+          type: string
+          enum: [ANDROID, IOS, WEB]
+
+    UnregisterNotificationDeviceRequest:
+      type: object
+      required:
+        - token
+      properties:
+        token:
+          type: string
+          minLength: 20
+          maxLength: 512
+
+    UpdateNotificationPreferencesRequest:
+      type: object
+      required:
+        - patientNotificationsEnabled
+      properties:
+        patientNotificationsEnabled:
+          type: boolean

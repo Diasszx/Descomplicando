@@ -29,6 +29,7 @@ import { useGamesCatalog } from '@/features/games/hooks/use-games-catalog';
 import { useCreatePatient } from '../hooks/use-create-patient';
 import { useUpdatePatient } from '../hooks/use-update-patient';
 import { inferAgeGroupFromBirthDate, MECHANIC_LABELS } from '../types';
+import { WeeklyGoalFields } from './weekly-goal-fields';
 
 export interface PatientModalProps {
   isOpen: boolean;
@@ -98,6 +99,10 @@ export const PatientModal: React.FC<PatientModalProps> = ({
       email: '',
       temporaryPassword: '',
       gameIds: [],
+      weeklyGoal: {
+        daysOfWeek: [],
+        reminderTime: null,
+      },
     },
   });
 
@@ -105,6 +110,7 @@ export const PatientModal: React.FC<PatientModalProps> = ({
   const watchedBirthDate = watch('birthDate');
   const watchedGameIds = watch('gameIds');
   const watchedPassword = watch('temporaryPassword');
+  const watchedWeeklyGoal = watch('weeklyGoal');
 
   // Reseta o formulário ao abrir/fechar o modal (criação ou edição)
   React.useEffect(() => {
@@ -124,6 +130,10 @@ export const PatientModal: React.FC<PatientModalProps> = ({
         email: initialPatient.email,
         temporaryPassword: 'TempEdit@1234',
         gameIds: initialPatient.releasedGames.map((game) => game.id),
+        weeklyGoal: {
+          daysOfWeek: initialPatient.weeklyGoal?.daysOfWeek ?? [],
+          reminderTime: initialPatient.weeklyGoal?.reminderTime ?? null,
+        },
       });
       return;
     }
@@ -136,6 +146,10 @@ export const PatientModal: React.FC<PatientModalProps> = ({
       email: '',
       temporaryPassword: generateTemporaryPassword(),
       gameIds: [],
+      weeklyGoal: {
+        daysOfWeek: [],
+        reminderTime: null,
+      },
     });
   }, [isOpen, initialPatient, reset]);
 
@@ -178,6 +192,7 @@ export const PatientModal: React.FC<PatientModalProps> = ({
           birthDate: data.birthDate,
           ageGroup: data.ageGroup,
           gameIds: data.gameIds,
+          weeklyGoal: data.weeklyGoal,
         });
         const result = await updatePatientMutation.mutateAsync({
           patientId: initialPatient.id,
@@ -530,6 +545,18 @@ export const PatientModal: React.FC<PatientModalProps> = ({
               </div>
             )}
           </div>
+
+          {/* Seção 4: Meta Semanal & Lembretes no Android */}
+          <WeeklyGoalFields
+            daysOfWeek={watchedWeeklyGoal?.daysOfWeek ?? []}
+            reminderTime={watchedWeeklyGoal?.reminderTime ?? null}
+            onChange={(next) => setValue('weeklyGoal', next, { shouldValidate: true })}
+            errorMessage={
+              errors.weeklyGoal?.reminderTime?.message ??
+              errors.weeklyGoal?.daysOfWeek?.message ??
+              errors.weeklyGoal?.message
+            }
+          />
         </form>
 
         {/* Footer */}

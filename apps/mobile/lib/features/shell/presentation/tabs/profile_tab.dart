@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/api/generated/api.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../auth/application/auth_controller.dart';
+import '../../../notifications/application/weekly_goal_controller.dart';
+import '../../../notifications/presentation/widgets/notification_opt_in_tile.dart';
 
 class ProfileTab extends ConsumerStatefulWidget {
   const ProfileTab({
@@ -19,6 +21,27 @@ class ProfileTab extends ConsumerStatefulWidget {
 class _ProfileTabState extends ConsumerState<ProfileTab> {
   bool _isLoggingOut = false;
   bool _isTogglingBiometric = false;
+  bool _isTogglingNotifications = false;
+
+  Future<void> _handleToggleNotifications(bool enable) async {
+    if (_isTogglingNotifications) return;
+    setState(() => _isTogglingNotifications = true);
+    final error = await ref
+        .read(weeklyGoalControllerProvider.notifier)
+        .setNotificationsEnabled(enable);
+    if (!mounted) return;
+    setState(() => _isTogglingNotifications = false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          error ??
+              (enable
+                  ? 'Lembretes da meta semanal ativados!'
+                  : 'Lembretes da meta semanal desativados neste app.'),
+        ),
+      ),
+    );
+  }
 
   Future<void> _handleToggleBiometric(bool enable) async {
     if (_isTogglingBiometric) return;
@@ -146,6 +169,23 @@ class _ProfileTabState extends ConsumerState<ProfileTab> {
           ),
         ),
         const SizedBox(height: 16),
+        if (widget.user.role == AuthSessionResponseDtoUserRole.paciente)
+          ref.watch(weeklyGoalControllerProvider).maybeWhen(
+                data: (progress) {
+                  if (progress == null) {
+                    return const SizedBox.shrink();
+                  }
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: NotificationOptInTile(
+                      enabled: progress.patientNotificationsEnabled,
+                      isBusy: _isTogglingNotifications,
+                      onChanged: _handleToggleNotifications,
+                    ),
+                  );
+                },
+                orElse: () => const SizedBox.shrink(),
+              ),
         ref.watch(biometricStatusProvider).maybeWhen(
               data: (bio) {
                 if (!bio.isAvailable) {

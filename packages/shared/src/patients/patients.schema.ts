@@ -8,6 +8,10 @@ import {
   GameMechanicTypeSchema,
   TherapeuticPlanStatusSchema,
 } from '../games/games.enums';
+import {
+  WeeklyGoalInputSchema,
+  WeeklyGoalProgressSchema,
+} from '../notifications/notifications.schema';
 
 export const PATIENT_AGE_GROUPS = [
   'Infantil I (3-5)',
@@ -69,6 +73,7 @@ export const CreatePatientRequestSchema = z.object({
     .array(z.string().uuid('Identificador de jogo inválido.'))
     .min(1, 'Selecione pelo menos um jogo disponível para liberar no plano terapêutico.')
     .transform((ids) => Array.from(new Set(ids))),
+  weeklyGoal: WeeklyGoalInputSchema.optional(),
 });
 export type CreatePatientRequest = z.infer<typeof CreatePatientRequestSchema>;
 export type CreatePatientFormInput = z.input<typeof CreatePatientRequestSchema>;
@@ -95,6 +100,7 @@ export const PatientSummarySchema = z.object({
   lastLoginAt: z.string().datetime().nullable(),
   createdAt: z.string().datetime(),
   releasedGames: z.array(PatientReleasedGameSchema),
+  weeklyGoal: WeeklyGoalProgressSchema,
 });
 export type PatientSummary = z.infer<typeof PatientSummarySchema>;
 
@@ -116,6 +122,7 @@ export const UpdatePatientRequestSchema = z.object({
     .array(z.string().uuid('Identificador de jogo inválido.'))
     .min(1, 'Selecione pelo menos um jogo disponível para liberar no plano terapêutico.')
     .transform((ids) => Array.from(new Set(ids))),
+  weeklyGoal: WeeklyGoalInputSchema.optional(),
 });
 export type UpdatePatientRequest = z.infer<typeof UpdatePatientRequestSchema>;
 export type UpdatePatientFormInput = z.input<typeof UpdatePatientRequestSchema>;

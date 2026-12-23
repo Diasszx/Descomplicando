@@ -154,10 +154,93 @@ describe('PatientModal', () => {
         email: 'pedro.henrique@paciente.fonogames.com',
         temporaryPassword: 'Fono@1234',
         gameIds: [REAL_GAME_ID],
+        weeklyGoal: {
+          daysOfWeek: [],
+          reminderTime: null,
+        },
       });
     });
 
     expect(onCreated).toHaveBeenCalledTimes(1);
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('permite selecionar dias da semana (3x) e horário e envia weeklyGoal no cadastro', async () => {
+    const onClose = vi.fn();
+    useGamesCatalogMock.mockReturnValue({
+      isLoading: false,
+      isError: false,
+      data: {
+        items: [
+          {
+            id: REAL_GAME_ID,
+            slug: 'associacao-som-imagem',
+            name: 'Associação Som-Imagem',
+            description: 'Ouça o som e escolha a imagem correspondente.',
+            categoryLabel: 'Discriminação Auditiva',
+            theme: 'EMERALD',
+            coverImagePath: null,
+            mechanicType: 'ASSOCIACAO',
+            runtimeType: 'INTERNAL',
+            levelsCount: 3,
+          },
+        ],
+      },
+      refetch: vi.fn(),
+    });
+
+    mutateAsyncMock.mockResolvedValue({
+      patient: {
+        id: '44444444-4444-4444-8444-444444444444',
+        userId: '33333333-3333-4333-8333-333333333333',
+        name: 'Lucas Silva',
+        email: 'lucas@paciente.fonogames.com',
+        birthDate: '2019-05-15',
+        ageGroup: 'Escolar (6-9)',
+        activePlanId: '66666666-6666-4666-8666-666666666666',
+        activePlanStatus: 'ACTIVE',
+        lastLoginAt: null,
+        createdAt: '2026-12-22T14:00:00.000Z',
+        releasedGames: [],
+      },
+    });
+
+    render(<PatientModal isOpen onClose={onClose} />);
+
+    fireEvent.change(screen.getByLabelText(/Nome Completo/i), {
+      target: { value: 'Lucas Silva' },
+    });
+    fireEvent.change(screen.getByLabelText(/Data de Nascimento/i), {
+      target: { value: '2019-05-15' },
+    });
+    fireEvent.change(screen.getByLabelText(/E-mail de Acesso/i), {
+      target: { value: 'lucas@paciente.fonogames.com' },
+    });
+    fireEvent.change(screen.getByLabelText(/Senha Temporária/i), {
+      target: { value: 'Fono@1234' },
+    });
+    fireEvent.click(screen.getByRole('checkbox', { name: /Associação Som-Imagem/i }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Segunda-feira' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Quarta-feira' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sexta-feira' }));
+
+    expect(screen.getByText('Meta: 3x por semana')).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText(/Horário do lembrete/i), {
+      target: { value: '19:30' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Salvar Paciente/i }));
+
+    await waitFor(() => {
+      expect(mutateAsyncMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          weeklyGoal: {
+            daysOfWeek: [1, 3, 5],
+            reminderTime: '19:30',
+          },
+        }),
+      );
+    });
   });
 });

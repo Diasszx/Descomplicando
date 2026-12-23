@@ -18,15 +18,20 @@ import {
   PatientsListResponseSchema,
   RecordGameAttemptRequestSchema,
   RegisterBiometricCredentialRequestSchema,
+  RegisterNotificationDeviceRequestSchema,
+  RegisterNotificationDeviceResponseSchema,
   RevokeBiometricCredentialResponseSchema,
   StartGameSessionRequestSchema,
   StartGameSessionResponseSchema,
   SyncAuthRequestSchema,
   TotpCodeSchema,
+  UnregisterNotificationDeviceRequestSchema,
+  UpdateNotificationPreferencesRequestSchema,
   UpdatePatientRequestSchema,
   UpdatePatientResponseSchema,
   VerifyBiometricChallengeRequestSchema,
   VerifyBiometricChallengeResponseSchema,
+  WeeklyGoalProgressSchema,
 } from '@fono/shared';
 
 export class HealthResponseDto extends createZodDto(HealthResponseSchema) {}
@@ -75,3 +80,17 @@ export class CreatePatientResponseDto extends createZodDto(CreatePatientResponse
 export class UpdatePatientRequestDto extends createZodDto(UpdatePatientRequestSchema) {}
 export class UpdatePatientResponseDto extends createZodDto(UpdatePatientResponseSchema) {}
 export class PatientsListResponseDto extends createZodDto(PatientsListResponseSchema) {}
+
+export class WeeklyGoalProgressDto extends createZodDto(WeeklyGoalProgressSchema) {}
+export class RegisterNotificationDeviceRequestDto extends createZodDto(
+  RegisterNotificationDeviceRequestSchema,
+) {}
+export class RegisterNotificationDeviceResponseDto extends createZodDto(
+  RegisterNotificationDeviceResponseSchema,
+) {}
+export class UnregisterNotificationDeviceRequestDto extends createZodDto(
+  UnregisterNotificationDeviceRequestSchema,
+) {}
+export class UpdateNotificationPreferencesRequestDto extends createZodDto(
+  UpdateNotificationPreferencesRequestSchema,
+) {}

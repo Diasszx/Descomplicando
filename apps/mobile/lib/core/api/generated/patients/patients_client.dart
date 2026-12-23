@@ -11,13 +11,18 @@ import 'package:retrofit/retrofit.dart'
         CancelRequest,
         GET,
         POST,
+        DELETE,
+        PATCH,
         ParseErrorLogger,
         Body,
-        Headers;
+        Headers,
+        Path;
 
 import 'models/create_patient_request_dto.dart' show CreatePatientRequestDto;
 import 'models/create_patient_response_dto.dart' show CreatePatientResponseDto;
 import 'models/patients_list_response_dto.dart' show PatientsListResponseDto;
+import 'models/update_patient_request_dto.dart' show UpdatePatientRequestDto;
+import 'models/update_patient_response_dto.dart' show UpdatePatientResponseDto;
 
 part 'patients_client.g.dart';
 
@@ -195,6 +200,123 @@ abstract class PatientsClient {
     @CancelRequest() CancelToken? cancelToken,
     Options? options,
   });
+  Future<void> _deletePatientWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Token ID JWT emitido pelo Firebase Authentication",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String patientId,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "DELETE",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+    );
+    await _transport.request<dynamic>(
+      "/patients/" + patientId.toString(),
+      options: _options,
+      cancelToken: cancelToken,
+    );
+  }
+
+  /// Remove (soft-delete) um paciente da carteira do profissional
+  @DELETE('/patients/{patientId}')
+  Future<void> deletePatient({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Token ID JWT emitido pelo Firebase Authentication",
+        },
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Path('patientId') required String patientId,
+  });
+  Future<UpdatePatientResponseDto> _updatePatientWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Token ID JWT emitido pelo Firebase Authentication",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String patientId,
+    required UpdatePatientRequestDto body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "PATCH",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+    );
+    final response = await _transport.request<dynamic>(
+      "/patients/" + patientId.toString(),
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return UpdatePatientResponseDto.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  /// Atualiza dados cadastrais e jogos liberados de um paciente da carteira
+  @PATCH('/patients/{patientId}')
+  @Headers({'Content-Type': 'application/json'})
+  Future<UpdatePatientResponseDto> updatePatient({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Token ID JWT emitido pelo Firebase Authentication",
+        },
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Path('patientId') required String patientId,
+    @Body() required UpdatePatientRequestDto body,
+  });
 }
 
 class _PatientsClientWithOptions extends _PatientsClient {
@@ -293,6 +415,77 @@ class _PatientsClientWithOptions extends _PatientsClient {
             extra: extra,
             cancelToken: cancelToken,
             options: options,
+          );
+  }
+
+  @override
+  Future<void> deletePatient({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Token ID JWT emitido pelo Firebase Authentication",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String patientId,
+  }) {
+    return options == null
+        ? super.deletePatient(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            patientId: patientId,
+          )
+        : _deletePatientWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            patientId: patientId,
+          );
+  }
+
+  @override
+  Future<UpdatePatientResponseDto> updatePatient({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Token ID JWT emitido pelo Firebase Authentication",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String patientId,
+    required UpdatePatientRequestDto body,
+  }) {
+    return options == null
+        ? super.updatePatient(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            patientId: patientId,
+            body: body,
+          )
+        : _updatePatientWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            patientId: patientId,
+            body: body,
           );
   }
 }
