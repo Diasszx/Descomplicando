@@ -12,6 +12,7 @@ import {
   useAiConnections,
   useRevokeAiConnection,
 } from '../hooks/use-ai-connections';
+import { ConnectAiQuickStartCard } from '../components/connect-ai-quick-start-card';
 
 function formatDateTime(iso: string): string {
   return new Date(iso).toLocaleString('pt-BR', {
@@ -50,6 +51,8 @@ export const AiConnectionsPage: React.FC = () => {
           dias e revogue o acesso a qualquer momento.
         </p>
       </div>
+
+      <ConnectAiQuickStartCard />
 
       {connectionsQuery.isLoading && (
         <div className="space-y-3">
