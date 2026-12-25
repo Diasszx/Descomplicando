@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, ShieldCheck, X, type LucideIcon } from 'lucide-react';
 import { ROLE_HOME_ROUTES } from '@fono/shared';
 import { AppTopbar } from '@/components/layout/app-topbar';
+import { TeraSidebarFooter } from '@/components/layout/tera-logo';
 import { useSidebarCollapsed } from '@/components/layout/use-sidebar-collapsed';
 import { cn } from '@/lib/utils';
 import { useAuth } from '../hooks/use-auth';
@@ -12,6 +13,7 @@ export interface RoleNavItem {
   label: string;
   icon: LucideIcon;
   to?: string;
+  badge?: number;
 }
 
 export interface RoleHomeShellProps {
@@ -61,15 +63,29 @@ export function RoleHomeShell({
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
           collapsed ? 'justify-center p-3' : 'gap-3 px-3.5 py-2.5',
           isSelected
-            ? 'bg-sidebar-active text-sidebar-active-foreground shadow-sm ring-1 ring-brand-light/35 font-semibold'
-            : 'text-sidebar-foreground/85 hover:bg-sidebar-foreground/10 hover:text-sidebar-foreground',
+            ? 'bg-sidebar-foreground/15 border border-sidebar-foreground/45 text-sidebar-foreground shadow-xs font-semibold'
+            : 'border border-transparent text-sidebar-foreground/85 hover:bg-sidebar-foreground/10 hover:text-sidebar-foreground',
         );
 
-        const activeIndicator = isSelected && (
-          <span
-            className="absolute left-0 top-1/2 -translate-y-1/2 h-6 w-1 rounded-r-full bg-highlight"
-            aria-hidden="true"
-          />
+        const activeIndicator = null;
+
+        const renderContent = () => (
+          <>
+            <Icon
+              className={cn('w-5 h-5 shrink-0', isSelected && 'text-highlight')}
+              aria-hidden="true"
+            />
+            {!collapsed && (
+              <span className="flex flex-1 items-center justify-between gap-2 min-w-0">
+                <span className="truncate">{item.label}</span>
+                {typeof item.badge === 'number' && (
+                  <span className="inline-flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded-full bg-sidebar-foreground/20 px-1.5 text-[10px] font-bold text-sidebar-foreground tabular-nums">
+                    {item.badge}
+                  </span>
+                )}
+              </span>
+            )}
+          </>
         );
 
         if (item.to) {
@@ -82,11 +98,7 @@ export function RoleHomeShell({
               className={itemClasses}
             >
               {activeIndicator}
-              <Icon
-                className={cn('w-5 h-5 shrink-0', isSelected && 'text-highlight')}
-                aria-hidden="true"
-              />
-              {!collapsed && <span className="truncate">{item.label}</span>}
+              {renderContent()}
             </Link>
           );
         }
@@ -103,11 +115,7 @@ export function RoleHomeShell({
             className={itemClasses}
           >
             {activeIndicator}
-            <Icon
-              className={cn('w-5 h-5 shrink-0', isSelected && 'text-highlight')}
-              aria-hidden="true"
-            />
-            {!collapsed && <span className="truncate">{item.label}</span>}
+            {renderContent()}
           </button>
         );
       })}
@@ -161,7 +169,7 @@ export function RoleHomeShell({
           onClick={() => setIsMobileMenuOpen(false)}
         >
           <aside
-            className="w-72 max-w-[85vw] bg-sidebar text-sidebar-foreground border-r border-sidebar-border flex flex-col justify-between p-5 shadow-2xl"
+            className="w-72 max-w-[85vw] bg-tera-shell text-sidebar-foreground border-r border-sidebar-border flex flex-col justify-between p-5 shadow-2xl"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="space-y-5">
@@ -180,7 +188,10 @@ export function RoleHomeShell({
               </div>
               {renderNavItems(false)}
             </div>
-            {renderMfaCard(false)}
+            <div className="space-y-4">
+              {renderMfaCard(false)}
+              <TeraSidebarFooter collapsed={false} />
+            </div>
           </aside>
         </div>
       )}
@@ -188,7 +199,7 @@ export function RoleHomeShell({
       <div className="flex flex-1 min-h-0">
         <aside
           className={cn(
-            'bg-sidebar text-sidebar-foreground border-r border-sidebar-border shadow-sm hidden md:flex flex-col justify-between shrink-0 transition-all duration-300 ease-in-out',
+            'bg-tera-shell text-sidebar-foreground border-r border-sidebar-border shadow-md hidden md:flex flex-col justify-between shrink-0 transition-all duration-300 ease-in-out',
             isSidebarCollapsed ? 'w-20 p-3' : 'w-64 p-5',
           )}
         >
@@ -221,7 +232,10 @@ export function RoleHomeShell({
             {renderNavItems(isSidebarCollapsed)}
           </div>
 
-          {renderMfaCard(isSidebarCollapsed)}
+          <div>
+            {renderMfaCard(isSidebarCollapsed)}
+            <TeraSidebarFooter collapsed={isSidebarCollapsed} />
+          </div>
         </aside>
 
         <main className="flex-1 flex flex-col p-6 lg:p-10 space-y-8 overflow-y-auto">

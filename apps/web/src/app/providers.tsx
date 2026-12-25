@@ -1,8 +1,9 @@
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'sonner';
 import { AuthProvider } from '@/features/auth/hooks/use-auth';
 import { ClinicalContextProvider } from '@/features/patients/context/clinical-context';
+import { initializeThemeMode } from '@/components/layout/use-theme-mode';
 
 interface ProvidersProps {
   children: ReactNode;
@@ -20,6 +21,10 @@ export function Providers({ children }: ProvidersProps) {
         },
       }),
   );
+
+  useEffect(() => {
+    initializeThemeMode();
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
