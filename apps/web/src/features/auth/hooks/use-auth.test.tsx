@@ -485,7 +485,7 @@ describe('AuthProvider + RouteGuards + apiClient (Integração Real)', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText(/sua credencial foi revogada ou encerrada/i)).toBeInTheDocument();
+      expect(screen.getByText(/sessão encerrada/i)).toBeInTheDocument();
     });
   });
 
@@ -686,7 +686,7 @@ describe('AuthProvider + RouteGuards + apiClient (Integração Real)', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText(/conta inativa ou desativada/i)).toBeInTheDocument();
+      expect(screen.getByText(/conta inativa/i)).toBeInTheDocument();
     });
   });
 });

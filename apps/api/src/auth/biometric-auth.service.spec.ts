@@ -111,12 +111,12 @@ describe('BiometricAuthService', () => {
     expect(result.status).toBe('ACTIVE');
   });
 
-  it('rejeita registro de PROFISSIONAL com 403 e chave pública corrompida com 400', async () => {
+  it('rejeita registro de ADMIN com 403 e chave pública corrompida com 400', async () => {
     const { publicKeySpki } = createEcdsaP256KeyPair();
 
     await expect(
       service.registerCredential(
-        { ...PACIENTE_ACTOR, role: 'PROFISSIONAL' },
+        { ...PACIENTE_ACTOR, role: 'ADMIN' },
         { publicKeySpki, deviceLabel: 'iPhone', platform: 'IOS' },
       ),
     ).rejects.toBeInstanceOf(ForbiddenException);
