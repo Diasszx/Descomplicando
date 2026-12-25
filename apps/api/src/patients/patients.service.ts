@@ -9,6 +9,7 @@ import {
 import {
   DEFAULT_WEEKLY_GOAL_TIMEZONE,
   type ClinicalPatientsContextResponse,
+  type CreatePatientFormInput,
   type CreatePatientRequest,
   type CreatePatientResponse,
   type PatientReleasedGame,
@@ -25,6 +26,10 @@ import {
   WeeklyGoalProgressService,
   type WeeklyGoalConfigRecord,
 } from '../notifications/weekly-goal-progress.service';
+import {
+  PatientInvitesService,
+  toLatestInviteSummary,
+} from './patient-invites.service';
 
 function formatDateOnly(date: Date): string {
   return date.toISOString().slice(0, 10);
@@ -54,6 +59,7 @@ export class PatientsService {
     private readonly prisma: PrismaService,
     private readonly firebaseAdminService: FirebaseAdminService,
     @Optional() weeklyGoalProgressService?: WeeklyGoalProgressService,
+    @Optional() private readonly invitesService?: PatientInvitesService,
   ) {
     this.weeklyGoalProgressService =
       weeklyGoalProgressService ?? new WeeklyGoalProgressService(prisma);
@@ -157,7 +163,14 @@ export class PatientsService {
         name: true,
         birthDate: true,
         ageGroup: true,
+        activationStatus: true,
+        creationSource: true,
         createdAt: true,
+        activationInvites: {
+          orderBy: { sentAt: 'desc' },
+          take: 1,
+          select: { status: true, sentAt: true, expiresAt: true },
+        },
         user: {
           select: {
             email: true,
@@ -182,6 +195,7 @@ export class PatientsService {
             status: true,
             releasedGames: {
               where: {
+                removedAt: null,
                 game: {
                   isActive: true,
                   deletedAt: null,
@@ -248,6 +262,9 @@ export class PatientsService {
           activePlanStatus: latestPlan?.status ?? null,
           lastLoginAt: patient.user.lastLoginAt ? patient.user.lastLoginAt.toISOString() : null,
           createdAt: patient.createdAt.toISOString(),
+          activationStatus: patient.activationStatus ?? 'ACTIVE',
+          creationSource: patient.creationSource ?? 'PANEL',
+          latestInvite: toLatestInviteSummary(patient.activationInvites?.[0] ?? null),
           releasedGames,
           weeklyGoal,
         };
@@ -257,7 +274,7 @@ export class PatientsService {
 
   async createPatient(
     actor: CurrentAuthUser,
-    input: CreatePatientRequest,
+    input: CreatePatientRequest | CreatePatientFormInput,
   ): Promise<CreatePatientResponse> {
     this.assertProfessional(actor, 'Apenas profissionais podem cadastrar novos pacientes.');
 
@@ -310,14 +327,20 @@ export class PatientsService {
     }
 
     const professional = await this.ensureProfessionalProfile(actor);
+    const activationMethod =
+      input.activationMethod ?? (input.temporaryPassword ? 'TEMPORARY_PASSWORD' : 'INVITE');
+    const useTemporaryPassword =
+      activationMethod === 'TEMPORARY_PASSWORD' && Boolean(input.temporaryPassword);
 
-    // 3. Provisiona credenciais no Firebase Auth (emailVerified: true para acesso imediato com troca de senha)
-    const firebaseAccount = await this.firebaseAdminService.createUser({
-      email: normalizedEmail,
-      password: input.temporaryPassword,
-      displayName: input.name,
-      emailVerified: true,
-    });
+    // 3. Provisiona credenciais no Firebase Auth apenas quando o modo é senha temporária
+    const firebaseAccount = useTemporaryPassword
+      ? await this.firebaseAdminService.createUser({
+          email: normalizedEmail,
+          password: input.temporaryPassword!,
+          displayName: input.name,
+          emailVerified: true,
+        })
+      : null;
 
     // 4. Persiste User + Patient + TherapeuticPlan + TherapeuticPlanGame atomicamente
     try {
@@ -325,13 +348,13 @@ export class PatientsService {
       const created = await this.prisma.$transaction(async (tx) => {
         const createdUser = await tx.user.create({
           data: {
-            firebaseUid: firebaseAccount.uid,
+            firebaseUid: firebaseAccount?.uid ?? null,
             name: input.name,
             email: normalizedEmail,
-            emailVerified: true,
+            emailVerified: useTemporaryPassword,
             role: 'PACIENTE',
             status: 'ACTIVE',
-            mustChangePassword: true,
+            mustChangePassword: useTemporaryPassword,
           },
           select: {
             id: true,
@@ -347,6 +370,8 @@ export class PatientsService {
             name: input.name,
             birthDate: birthDateUtc,
             ageGroup: input.ageGroup,
+            activationStatus: useTemporaryPassword ? 'ACTIVE' : 'INVITE_PENDING',
+            creationSource: 'PANEL',
           },
           select: {
             id: true,
@@ -354,6 +379,8 @@ export class PatientsService {
             name: true,
             birthDate: true,
             ageGroup: true,
+            activationStatus: true,
+            creationSource: true,
             createdAt: true,
           },
         });
@@ -425,6 +452,18 @@ export class PatientsService {
         [],
       );
 
+      let latestInvite = null;
+      if (!useTemporaryPassword && this.invitesService) {
+        const sent = await this.invitesService.issueAndSendInvite({
+          patientId: created.patient.id,
+          patientName: created.patient.name,
+          recipientEmail: normalizedEmail,
+          professionalName: actor.name,
+          sentByUserId: actor.id,
+        });
+        latestInvite = toLatestInviteSummary(sent.invite);
+      }
+
       return {
         patient: {
           id: created.patient.id,
@@ -437,6 +476,11 @@ export class PatientsService {
           activePlanStatus: created.plan.status,
           lastLoginAt: created.user.lastLoginAt ? created.user.lastLoginAt.toISOString() : null,
           createdAt: created.patient.createdAt.toISOString(),
+          activationStatus:
+            created.patient.activationStatus ??
+            (useTemporaryPassword ? 'ACTIVE' : 'INVITE_PENDING'),
+          creationSource: created.patient.creationSource ?? 'PANEL',
+          latestInvite,
           releasedGames: activeGames.map((game) => ({
             id: game.id,
             slug: game.slug,
@@ -450,7 +494,9 @@ export class PatientsService {
       };
     } catch (error) {
       // Compensação obrigatória para evitar conta órfã no Firebase Auth
-      await this.firebaseAdminService.deleteUser(firebaseAccount.uid);
+      if (firebaseAccount) {
+        await this.firebaseAdminService.deleteUser(firebaseAccount.uid);
+      }
 
       if (isPrismaUniqueConstraintError(error)) {
         throw new ConflictException({
@@ -661,6 +707,9 @@ export class PatientsService {
           ? existingPatient.user.lastLoginAt.toISOString()
           : null,
         createdAt: updated.patient.createdAt.toISOString(),
+        activationStatus: 'ACTIVE',
+        creationSource: 'PANEL',
+        latestInvite: null,
         releasedGames: activeGames.map((game) => ({
           id: game.id,
           slug: game.slug,

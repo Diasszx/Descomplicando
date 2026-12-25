@@ -90,13 +90,14 @@ export const PatientModal: React.FC<PatientModalProps> = ({
     setValue,
     reset,
     formState: { errors },
-  } = useForm<CreatePatientFormInput, unknown, CreatePatientRequest>({
+  } = useForm<CreatePatientFormInput, unknown, CreatePatientFormInput>({
     resolver: zodResolver(CreatePatientRequestSchema),
     defaultValues: {
       name: '',
       birthDate: '',
       ageGroup: 'Escolar (6-9)',
       email: '',
+      activationMethod: 'TEMPORARY_PASSWORD',
       temporaryPassword: '',
       gameIds: [],
       weeklyGoal: {
@@ -183,7 +184,7 @@ export const PatientModal: React.FC<PatientModalProps> = ({
     setValue('gameIds', next, { shouldValidate: true });
   };
 
-  const onSubmit = async (data: CreatePatientRequest) => {
+  const onSubmit = async (data: CreatePatientFormInput) => {
     setSubmitError(null);
     try {
       if (initialPatient) {
@@ -204,7 +205,8 @@ export const PatientModal: React.FC<PatientModalProps> = ({
         return;
       }
 
-      const result = await createPatientMutation.mutateAsync(data);
+      const parsedCreate: CreatePatientRequest = CreatePatientRequestSchema.parse(data);
+      const result = await createPatientMutation.mutateAsync(parsedCreate);
       toast.success(
         `Paciente "${result.patient.name}" cadastrado com sucesso! Acesso liberado para ${result.patient.email}.`,
       );

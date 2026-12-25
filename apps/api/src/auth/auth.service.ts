@@ -303,6 +303,18 @@ export class AuthService {
       },
     });
 
+    // FR-021: troca de senha revoga todas as conexões de IA do usuário
+    if (this.prismaService.aiConnection) {
+      await this.prismaService.aiConnection.updateMany({
+        where: { userId: updatedUser.id, status: 'ACTIVE' },
+        data: {
+          status: 'REVOKED',
+          endedAt: new Date(),
+          endReason: 'PASSWORD_CHANGED',
+        },
+      });
+    }
+
     this.logger.log(
       {
         event: 'auth_forced_password_changed',
@@ -594,6 +606,18 @@ export class AuthService {
         revokedAt: now,
       },
     });
+
+    // FR-021: logout global revoga todas as conexões de IA do usuário
+    if (this.prismaService.aiConnection) {
+      await this.prismaService.aiConnection.updateMany({
+        where: { userId: authUser.id, status: 'ACTIVE' },
+        data: {
+          status: 'REVOKED',
+          endedAt: now,
+          endReason: 'GLOBAL_LOGOUT',
+        },
+      });
+    }
 
     try {
       await this.firebaseAdminService.revokeRefreshTokens(authUser.firebaseUid);

@@ -75,6 +75,7 @@ export class GameSessionsService {
       const planRelease = await this.prisma.therapeuticPlanGame.findFirst({
         where: {
           gameId: level.gameId,
+          removedAt: null,
           plan: {
             patientId: patient.id,
             status: 'ACTIVE',

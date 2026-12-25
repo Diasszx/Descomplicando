@@ -25,6 +25,7 @@ import {
 } from '../types';
 import { PatientModal } from './patient-modal';
 import { WeeklyGoalBadge } from './weekly-goal-badge';
+import { PatientActivationControls } from './patient-activation-controls';
 
 export interface PatientsViewProps {
   onNavigateToGames?: () => void;
@@ -267,6 +268,7 @@ export const PatientsView: React.FC<PatientsViewProps> = ({ onNavigateToGames })
                         Último acesso: {formatPatientLastLogin(patient.lastLoginAt)}
                       </span>
                     </div>
+                    <PatientActivationControls patient={patient} />
                   </div>
 
                   {/* Progresso da Meta Semanal */}

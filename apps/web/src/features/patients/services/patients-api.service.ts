@@ -1,11 +1,14 @@
 import {
   ClinicalPatientsContextResponseSchema,
   CreatePatientResponseSchema,
+  PatientInviteActionResponseSchema,
   PatientsListResponseSchema,
   UpdatePatientResponseSchema,
   type ClinicalPatientsContextResponse,
+  type ConfirmPatientInviteRequest,
   type CreatePatientRequest,
   type CreatePatientResponse,
+  type PatientInviteActionResponse,
   type PatientsListResponse,
   type UpdatePatientRequest,
   type UpdatePatientResponse,
@@ -38,5 +41,21 @@ export const patientsApiService = {
   async listContextOptions(): Promise<ClinicalPatientsContextResponse> {
     const response = await apiClient.get<unknown>('/patients/context-options');
     return ClinicalPatientsContextResponseSchema.parse(response.data);
+  },
+
+  async confirmPatientInvite(
+    patientId: string,
+    payload: ConfirmPatientInviteRequest = {},
+  ): Promise<PatientInviteActionResponse> {
+    const response = await apiClient.post<unknown>(
+      `/patients/${patientId}/invite/confirm`,
+      payload,
+    );
+    return PatientInviteActionResponseSchema.parse(response.data);
+  },
+
+  async resendPatientInvite(patientId: string): Promise<PatientInviteActionResponse> {
+    const response = await apiClient.post<unknown>(`/patients/${patientId}/invite/resend`);
+    return PatientInviteActionResponseSchema.parse(response.data);
   },
 };

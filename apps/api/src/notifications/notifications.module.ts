@@ -15,6 +15,6 @@ import { NotificationsSchedulerService } from './notifications-scheduler.service
     NotificationsService,
     NotificationsSchedulerService,
   ],
-  exports: [WeeklyGoalProgressService, NotificationsService],
+  exports: [WeeklyGoalProgressService, NotificationsService, FcmPushService],
 })
 export class NotificationsModule {}

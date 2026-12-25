@@ -78,6 +78,73 @@ enum NotificationDispatchStatus {
   FAILED
 }
 
+enum AiClientStatus {
+  ACTIVE
+  BLOCKED
+}
+
+enum AiClientRegistrationType {
+  DYNAMIC
+  METADATA_DOCUMENT
+}
+
+enum AiConnectionStatus {
+  ACTIVE
+  REVOKED
+  EXPIRED
+}
+
+enum AiConnectionEndReason {
+  USER_REVOKED
+  PASSWORD_CHANGED
+  GLOBAL_LOGOUT
+  ACCOUNT_DEACTIVATED
+  ROLE_CHANGED
+  REPLACED_BY_RECONNECT
+  REFRESH_TOKEN_REUSE
+  CLIENT_BLOCKED
+  IDLE_EXPIRED
+}
+
+enum OAuthScope {
+  READ
+  WRITE
+}
+
+enum OAuthConsentDecision {
+  APPROVED
+  DENIED
+}
+
+enum AiAuditOperation {
+  READ
+  WRITE
+}
+
+enum AiAuditOutcome {
+  SUCCESS
+  DENIED
+  ERROR
+}
+
+enum PatientActivationStatus {
+  PENDING_CONFIRMATION
+  INVITE_PENDING
+  ACTIVE
+}
+
+enum PatientCreationSource {
+  PANEL
+  AI
+}
+
+enum PatientInviteStatus {
+  SENT
+  SEND_FAILED
+  ACCEPTED
+  SUPERSEDED
+}
+
 // Modelagem inicial para validação de conexões e migrations no CI
 model SystemHealthCheck {
   id        String   @id @default(uuid())
@@ -112,6 +179,12 @@ model User {
   professionalProfile       Professional?
   patientProfile            Patient?
   executedGameSessions      GameSession[]    @relation("ExecutedGameSessions")
+  aiConnections             AiConnection[]
+  aiConsentAcceptances      AiConsentAcceptance[]
+  aiAuditLogs               AiAuditLog[]
+  oauthAuthRequests         OAuthAuthorizationRequest[]
+  sentPatientInvites        PatientActivationInvite[] @relation("SentPatientInvites")
+  removedPlanGames          TherapeuticPlanGame[]     @relation("RemovedPlanGames")
 
   @@index([role, status])
   @@index([deletedAt])
@@ -183,17 +256,23 @@ model Patient {
   userId           String            @unique @map("user_id")
   professionalId   String            @map("professional_id")
   name             String
-  birthDate        DateTime          @db.Date @map("birth_date")
-  ageGroup         String            @map("age_group")
-  deletedAt        DateTime?         @map("deleted_at")
-  createdAt        DateTime          @default(now()) @map("created_at")
-  updatedAt        DateTime          @updatedAt @map("updated_at")
-  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
-  professional     Professional      @relation(fields: [professionalId], references: [id], onDelete: Restrict)
-  therapeuticPlans TherapeuticPlan[]
-  gameSessions     GameSession[]
-  weeklyGoal       PatientWeeklyGoal?
-  notificationLogs NotificationDispatchLog[]
+  birthDate               DateTime                  @db.Date @map("birth_date")
+  ageGroup                String                    @map("age_group")
+  activationStatus        PatientActivationStatus   @default(ACTIVE) @map("activation_status")
+  creationSource          PatientCreationSource     @default(PANEL) @map("creation_source")
+  createdByAiConnectionId String?                   @map("created_by_ai_connection_id")
+  deletedAt               DateTime?                 @map("deleted_at")
+  createdAt               DateTime                  @default(now()) @map("created_at")
+  updatedAt               DateTime                  @updatedAt @map("updated_at")
+  user                    User                      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  professional            Professional              @relation(fields: [professionalId], references: [id], onDelete: Restrict)
+  createdByAiConnection   AiConnection?             @relation("AiCreatedPatients", fields: [createdByAiConnectionId], references: [id], onDelete: SetNull)
+  therapeuticPlans        TherapeuticPlan[]
+  gameSessions            GameSession[]
+  weeklyGoal              PatientWeeklyGoal?
+  notificationLogs        NotificationDispatchLog[]
+  activationInvites       PatientActivationInvite[]
+  aiAuditLogs             AiAuditLog[]
 
   @@index([professionalId, deletedAt])
   @@map("patients")
@@ -317,13 +396,18 @@ model TherapeuticPlan {
 }
 
 model TherapeuticPlanGame {
-  planId     String          @map("plan_id")
-  gameId     String          @map("game_id")
-  releasedAt DateTime        @default(now()) @map("released_at")
-  plan       TherapeuticPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
-  game       Game            @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  planId              String          @map("plan_id")
+  gameId              String          @map("game_id")
+  releasedLevelNumber Int?            @map("released_level_number")
+  releasedAt          DateTime        @default(now()) @map("released_at")
+  removedAt           DateTime?       @map("removed_at")
+  removedByUserId     String?         @map("removed_by_user_id")
+  plan                TherapeuticPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  game                Game            @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  removedByUser       User?           @relation("RemovedPlanGames", fields: [removedByUserId], references: [id], onDelete: SetNull)
 
   @@id([planId, gameId])
+  @@index([planId, removedAt])
   @@map("therapeutic_plan_games")
 }
 
@@ -423,4 +507,162 @@ model NotificationDispatchLog {
   @@unique([patientId, kind, weekKey, referenceDate])
   @@index([patientId, weekKey])
   @@map("notification_dispatch_logs")
+}
+
+model AiClient {
+  id               String                      @id @default(uuid())
+  clientId         String                      @unique @map("client_id")
+  registrationType AiClientRegistrationType    @map("registration_type")
+  clientName       String                      @db.VarChar(120) @map("client_name")
+  clientUri        String?                     @map("client_uri")
+  logoUri          String?                     @map("logo_uri")
+  redirectUris     String[]                    @map("redirect_uris")
+  status           AiClientStatus              @default(ACTIVE)
+  metadataFetchedAt DateTime?                  @map("metadata_fetched_at")
+  registeredFromIp String?                     @db.VarChar(64) @map("registered_from_ip")
+  createdAt        DateTime                    @default(now()) @map("created_at")
+  updatedAt        DateTime                    @updatedAt @map("updated_at")
+  connections      AiConnection[]
+  authRequests     OAuthAuthorizationRequest[]
+
+  @@index([status])
+  @@map("ai_clients")
+}
+
+model OAuthAuthorizationRequest {
+  id              String                   @id @default(uuid())
+  aiClientId      String                   @map("ai_client_id")
+  redirectUri     String                   @map("redirect_uri")
+  state           String?
+  codeChallenge   String                   @map("code_challenge")
+  requestedScopes OAuthScope[]             @map("requested_scopes")
+  resource        String
+  userId          String?                  @map("user_id")
+  decision        OAuthConsentDecision?
+  expiresAt       DateTime                 @map("expires_at")
+  createdAt       DateTime                 @default(now()) @map("created_at")
+  aiClient        AiClient                 @relation(fields: [aiClientId], references: [id], onDelete: Cascade)
+  user            User?                    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  authCode        OAuthAuthorizationCode?
+
+  @@index([expiresAt])
+  @@map("oauth_authorization_requests")
+}
+
+model OAuthAuthorizationCode {
+  id                     String                    @id @default(uuid())
+  codeHash               String                    @unique @map("code_hash") @db.VarChar(64)
+  authorizationRequestId String                    @unique @map("authorization_request_id")
+  aiConnectionId         String                    @map("ai_connection_id")
+  expiresAt              DateTime                  @map("expires_at")
+  consumedAt             DateTime?                 @map("consumed_at")
+  createdAt              DateTime                  @default(now()) @map("created_at")
+  authorizationRequest   OAuthAuthorizationRequest @relation(fields: [authorizationRequestId], references: [id], onDelete: Cascade)
+  aiConnection           AiConnection              @relation(fields: [aiConnectionId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+  @@map("oauth_authorization_codes")
+}
+
+model AiConnection {
+  id                  String                 @id @default(uuid())
+  userId              String                 @map("user_id")
+  aiClientId          String                 @map("ai_client_id")
+  scopes              OAuthScope[]
+  roleAtGrant         UserRole               @map("role_at_grant")
+  status              AiConnectionStatus     @default(ACTIVE)
+  lastUsedAt          DateTime               @default(now()) @map("last_used_at")
+  expiresAt           DateTime               @map("expires_at")
+  expiryWarningSentAt DateTime?              @map("expiry_warning_sent_at")
+  endedAt             DateTime?              @map("ended_at")
+  endReason           AiConnectionEndReason? @map("end_reason")
+  createdAt           DateTime               @default(now()) @map("created_at")
+  updatedAt           DateTime               @updatedAt @map("updated_at")
+  user                User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  aiClient            AiClient               @relation(fields: [aiClientId], references: [id], onDelete: Restrict)
+  authCodes           OAuthAuthorizationCode[]
+  refreshTokens       OAuthRefreshToken[]
+  accessTokens        OAuthAccessToken[]
+  auditLogs           AiAuditLog[]
+  createdPatients     Patient[]              @relation("AiCreatedPatients")
+
+  @@index([userId, status])
+  @@index([status, expiresAt])
+  @@index([aiClientId])
+  @@map("ai_connections")
+}
+
+model OAuthRefreshToken {
+  id             String       @id @default(uuid())
+  tokenHash      String       @unique @map("token_hash") @db.VarChar(64)
+  aiConnectionId String       @map("ai_connection_id")
+  rotatedAt      DateTime?    @map("rotated_at")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  aiConnection   AiConnection @relation(fields: [aiConnectionId], references: [id], onDelete: Cascade)
+
+  @@index([aiConnectionId])
+  @@map("oauth_refresh_tokens")
+}
+
+model OAuthAccessToken {
+  id             String       @id @default(uuid())
+  tokenHash      String       @unique @map("token_hash") @db.VarChar(64)
+  aiConnectionId String       @map("ai_connection_id")
+  expiresAt      DateTime     @map("expires_at")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  aiConnection   AiConnection @relation(fields: [aiConnectionId], references: [id], onDelete: Cascade)
+
+  @@index([aiConnectionId])
+  @@index([expiresAt])
+  @@map("oauth_access_tokens")
+}
+
+model AiConsentAcceptance {
+  id           String   @id @default(uuid())
+  userId       String   @map("user_id")
+  termsVersion String   @db.VarChar(20) @map("terms_version")
+  acceptedAt   DateTime @default(now()) @map("accepted_at")
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, termsVersion])
+  @@map("ai_consent_acceptances")
+}
+
+model AiAuditLog {
+  id             String           @id @default(uuid())
+  aiConnectionId String           @map("ai_connection_id")
+  userId         String           @map("user_id")
+  toolName       String           @db.VarChar(60) @map("tool_name")
+  operation      AiAuditOperation
+  patientId      String?          @map("patient_id")
+  outcome        AiAuditOutcome
+  errorCode      String?          @db.VarChar(60) @map("error_code")
+  durationMs     Int              @map("duration_ms")
+  createdAt      DateTime         @default(now()) @map("created_at")
+  aiConnection   AiConnection     @relation(fields: [aiConnectionId], references: [id], onDelete: Cascade)
+  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  patient        Patient?         @relation(fields: [patientId], references: [id], onDelete: SetNull)
+
+  @@index([aiConnectionId, createdAt])
+  @@index([userId, createdAt])
+  @@index([aiConnectionId, toolName, createdAt])
+  @@map("ai_audit_logs")
+}
+
+model PatientActivationInvite {
+  id           String              @id @default(uuid())
+  patientId    String              @map("patient_id")
+  email        String
+  tokenHash    String              @unique @map("token_hash") @db.VarChar(64)
+  status       PatientInviteStatus @default(SENT)
+  sentByUserId String              @map("sent_by_user_id")
+  sentAt       DateTime            @default(now()) @map("sent_at")
+  expiresAt    DateTime            @map("expires_at")
+  acceptedAt   DateTime?           @map("accepted_at")
+  failureCode  String?             @db.VarChar(60) @map("failure_code")
+  patient      Patient             @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  sentByUser   User                @relation("SentPatientInvites", fields: [sentByUserId], references: [id], onDelete: Restrict)
+
+  @@index([patientId, sentAt])
+  @@map("patient_activation_invites")
 }

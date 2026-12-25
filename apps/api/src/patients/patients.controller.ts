@@ -23,35 +23,45 @@ import {
 } from '@nestjs/swagger';
 import { ZodValidationPipe } from 'nestjs-zod';
 import {
+  ConfirmPatientInviteRequestSchema,
   CreatePatientRequestSchema,
   UpdatePatientRequestSchema,
   type ClinicalPatientsContextResponse,
+  type ConfirmPatientInviteRequest,
   type CreatePatientRequest,
   type CreatePatientResponse,
+  type PatientInviteActionResponse,
   type PatientsListResponse,
   type UpdatePatientRequest,
   type UpdatePatientResponse,
 } from '@fono/shared';
+import { Throttle } from '@nestjs/throttler';
 import { FirebaseAuthGuard } from '../auth/guards/firebase-auth.guard';
 import { SessionReadyGuard } from '../auth/guards/session-ready.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { CurrentUser, type CurrentAuthUser } from '../auth/decorators/current-user.decorator';
 import {
+  ConfirmPatientInviteRequestDto,
   CreatePatientRequestDto,
   CreatePatientResponseDto,
+  PatientInviteActionResponseDto,
   PatientsListResponseDto,
   UpdatePatientRequestDto,
   UpdatePatientResponseDto,
 } from '../openapi/dto/api.dto';
 import { PatientsService } from './patients.service';
+import { PatientInvitesService } from './patient-invites.service';
 
 @ApiTags('patients')
 @ApiBearerAuth('bearer')
 @Controller('patients')
 @UseGuards(FirebaseAuthGuard, SessionReadyGuard, RolesGuard)
 export class PatientsController {
-  constructor(private readonly patientsService: PatientsService) {}
+  constructor(
+    private readonly patientsService: PatientsService,
+    private readonly invitesService: PatientInvitesService,
+  ) {}
 
   @Get()
   @Roles('PROFISSIONAL', 'AUTONOMO')
@@ -151,5 +161,57 @@ export class PatientsController {
       throw new UnauthorizedException('Sessão inválida ou expirada.');
     }
     await this.patientsService.deletePatient(actor, patientId);
+  }
+
+  @Post(':patientId/invite/confirm')
+  @HttpCode(HttpStatus.OK)
+  @Roles('PROFISSIONAL')
+  @ApiOperation({
+    operationId: 'confirmPatientInvite',
+    summary: 'Confirma (e opcionalmente corrige o e-mail) e envia o convite de ativação de paciente criado pela IA',
+  })
+  @ApiBody({ type: ConfirmPatientInviteRequestDto })
+  @ApiOkResponse({ type: PatientInviteActionResponseDto })
+  async confirmInvite(
+    @CurrentUser() actor: CurrentAuthUser | undefined,
+    @Param('patientId', new ParseUUIDPipe()) patientId: string,
+    @Body(new ZodValidationPipe(ConfirmPatientInviteRequestSchema))
+    body: ConfirmPatientInviteRequest,
+  ): Promise<PatientInviteActionResponse> {
+    if (!actor) {
+      throw new UnauthorizedException('Sessão inválida ou expirada.');
+    }
+    const { inviteSent } = await this.invitesService.confirmInvite(actor, patientId, body);
+    const list = await this.patientsService.listPatients(actor);
+    const patient = list.items.find((p) => p.id === patientId);
+    if (!patient) {
+      throw new BadRequestException('Paciente não encontrado após confirmação.');
+    }
+    return { patient, inviteSent };
+  }
+
+  @Post(':patientId/invite/resend')
+  @HttpCode(HttpStatus.OK)
+  @Roles('PROFISSIONAL')
+  @Throttle({ default: { limit: 5, ttl: 3600000 } })
+  @ApiOperation({
+    operationId: 'resendPatientInvite',
+    summary: 'Reenvia o convite de ativação de paciente e invalida links anteriores',
+  })
+  @ApiOkResponse({ type: PatientInviteActionResponseDto })
+  async resendInvite(
+    @CurrentUser() actor: CurrentAuthUser | undefined,
+    @Param('patientId', new ParseUUIDPipe()) patientId: string,
+  ): Promise<PatientInviteActionResponse> {
+    if (!actor) {
+      throw new UnauthorizedException('Sessão inválida ou expirada.');
+    }
+    const { inviteSent } = await this.invitesService.resendInvite(actor, patientId);
+    const list = await this.patientsService.listPatients(actor);
+    const patient = list.items.find((p) => p.id === patientId);
+    if (!patient) {
+      throw new BadRequestException('Paciente não encontrado após reenvio.');
+    }
+    return { patient, inviteSent };
   }
 }

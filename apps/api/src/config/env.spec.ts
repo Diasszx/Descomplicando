@@ -107,4 +107,34 @@ describe('ApiEnvSchema (loadApiEnv)', () => {
       expect(message).not.toContain('SenhaUltraSecreta123');
     }
   });
+
+  it('deve aplicar padrões de MCP/OAuth e e-mail e normalizar barras finais em URLs', () => {
+    const parsed = loadApiEnv({
+      PUBLIC_API_URL: 'https://api.fonogames.com.br/',
+      WEB_APP_URL: 'https://app.fonogames.com.br///',
+    });
+
+    expect(parsed.PUBLIC_API_URL).toBe('https://api.fonogames.com.br');
+    expect(parsed.WEB_APP_URL).toBe('https://app.fonogames.com.br');
+    expect(parsed.EMAIL_PROVIDER).toBe('console');
+    expect(parsed.AI_CONNECTION_IDLE_DAYS_PROFESSIONAL).toBe(30);
+    expect(parsed.AI_CONNECTION_IDLE_DAYS_DEFAULT).toBe(90);
+    expect(parsed.AI_CONNECTION_EXPIRY_WARNING_DAYS).toBe(7);
+  });
+
+  it('deve exigir RESEND_API_KEY quando EMAIL_PROVIDER=resend em production', () => {
+    expect(() =>
+      loadApiEnv({
+        NODE_ENV: 'production',
+        PORT: '8080',
+        DATABASE_URL: 'postgresql://user:secret@localhost:5432/fono',
+        CORS_ORIGINS: 'https://fono-web.a.run.app',
+        FIREBASE_PROJECT_ID: 'fono-prod',
+        FIREBASE_CLIENT_EMAIL: 'firebase-admin@fono-prod.iam.gserviceaccount.com',
+        FIREBASE_PRIVATE_KEY: 'line-1\\nline-2',
+        MFA_ENCRYPTION_KEY: VALID_HEX_KEY,
+        EMAIL_PROVIDER: 'resend',
+      }),
+    ).toThrow(/RESEND_API_KEY/);
+  });
 });

@@ -90,6 +90,30 @@ export const ApiEnvSchema = z
       },
       z.boolean().optional(),
     ),
+    PUBLIC_API_URL: z
+      .string()
+      .url('PUBLIC_API_URL deve ser uma URL válida')
+      .default('http://localhost:3000')
+      .transform((value) => value.replace(/\/+$/, '')),
+    WEB_APP_URL: z
+      .string()
+      .url('WEB_APP_URL deve ser uma URL válida')
+      .default('http://localhost:5173')
+      .transform((value) => value.replace(/\/+$/, '')),
+    EMAIL_PROVIDER: z.enum(['resend', 'console']).default('console'),
+    RESEND_API_KEY: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
+    EMAIL_FROM: z
+      .string()
+      .min(3, 'EMAIL_FROM inválido')
+      .default('FonoGames <no-reply@fonogames.local>'),
+    AI_CONNECTION_IDLE_DAYS_PROFESSIONAL: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(365)
+      .default(30),
+    AI_CONNECTION_IDLE_DAYS_DEFAULT: z.coerce.number().int().min(1).max(365).default(90),
+    AI_CONNECTION_EXPIRY_WARNING_DAYS: z.coerce.number().int().min(1).max(30).default(7),
   })
   .transform((data) => ({
     ...data,
@@ -153,6 +177,13 @@ export const ApiEnvSchema = z
           code: z.ZodIssueCode.custom,
           path: ['MFA_ENCRYPTION_KEY'],
           message: 'MFA_ENCRYPTION_KEY dedicada obrigatória em staging/production',
+        });
+      }
+      if (data.EMAIL_PROVIDER === 'resend' && !data.RESEND_API_KEY) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['RESEND_API_KEY'],
+          message: 'RESEND_API_KEY obrigatório quando EMAIL_PROVIDER=resend em staging/production',
         });
       }
     }
