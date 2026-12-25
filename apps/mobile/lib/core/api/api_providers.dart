@@ -29,3 +29,11 @@ final gamesClientProvider = Provider<GamesClient>((ref) {
 final notificationsClientProvider = Provider<NotificationsClient>((ref) {
   return ref.watch(apiProvider).notifications;
 });
+
+final patientsClientProvider = Provider<PatientsClient>((ref) {
+  return ref.watch(apiProvider).patients;
+});
+
+final aiConnectionsClientProvider = Provider<AiConnectionsClient>((ref) {
+  return ref.watch(apiProvider).aiConnections;
+});

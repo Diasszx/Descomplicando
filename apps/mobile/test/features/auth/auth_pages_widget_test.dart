@@ -67,9 +67,9 @@ void main() {
     expect(find.text('Salvar nova senha'), findsOneWidget);
   });
 
-  testWidgets('US3: bloqueia PROFISSIONAL e orienta acesso pelo portal web', (tester) async {
+  testWidgets('US1 (010): bloqueia ADMIN e orienta acesso pelo portal web', (tester) async {
     authClient.syncResponse = buildSessionDto(
-      role: AuthSessionResponseDtoUserRole.profissional,
+      role: AuthSessionResponseDtoUserRole.admin,
     );
 
     await tester.pumpWidget(buildTestApp());
@@ -77,7 +77,7 @@ void main() {
 
     await tester.enterText(
       find.byKey(const Key('login_email_field')),
-      'fono@clinica.com',
+      'admin@fonogames.app',
     );
     await tester.enterText(
       find.byKey(const Key('login_password_field')),

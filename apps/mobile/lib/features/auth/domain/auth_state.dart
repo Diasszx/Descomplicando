@@ -9,7 +9,9 @@ sealed class MobileAuthState {
   bool get hasActiveSession => switch (this) {
         AuthAuthenticated() ||
         AuthRequiresPasswordChange() ||
-        AuthRequiresEmailVerification() =>
+        AuthRequiresEmailVerification() ||
+        AuthRequiresMfaSetup() ||
+        AuthRequiresMfaVerify() =>
           true,
         _ => false,
       };
@@ -61,12 +63,20 @@ final class AuthRequiresPasswordChange extends MobileAuthState {
   final AuthSessionResponseDto session;
 }
 
-final class AuthRequiresMfaUnsupported extends MobileAuthState {
-  const AuthRequiresMfaUnsupported({
-    required this.message,
+final class AuthRequiresMfaSetup extends MobileAuthState {
+  const AuthRequiresMfaSetup({
+    required this.session,
   });
 
-  final String message;
+  final AuthSessionResponseDto session;
+}
+
+final class AuthRequiresMfaVerify extends MobileAuthState {
+  const AuthRequiresMfaVerify({
+    required this.session,
+  });
+
+  final AuthSessionResponseDto session;
 }
 
 final class AuthAuthenticated extends MobileAuthState {

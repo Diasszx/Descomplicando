@@ -6,6 +6,9 @@ import 'exports.dart'
     as clients
     show
         ApiClient,
+        OAuthConsentClient,
+        PatientInvitesClient,
+        AiConnectionsClient,
         AuthClient,
         GamesClient,
         HealthClient,
@@ -28,6 +31,12 @@ final class Api {
   final transport.Dio _client;
 
   late final clients.ApiClient api = clients.ApiClient(_client);
+  late final clients.OAuthConsentClient oAuthConsent =
+      clients.OAuthConsentClient(_client);
+  late final clients.PatientInvitesClient patientInvites =
+      clients.PatientInvitesClient(_client);
+  late final clients.AiConnectionsClient aiConnections =
+      clients.AiConnectionsClient(_client);
   late final clients.AuthClient auth = clients.AuthClient(_client);
   late final clients.GamesClient games = clients.GamesClient(_client);
   late final clients.HealthClient health = clients.HealthClient(_client);

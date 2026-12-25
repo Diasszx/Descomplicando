@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../core/api/generated/api.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../auth/application/auth_controller.dart';
@@ -87,9 +88,11 @@ class _ProfileTabState extends ConsumerState<ProfileTab> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final fonoTheme = context.fonoTheme;
-    final roleLabel = widget.user.role == AuthSessionResponseDtoUserRole.paciente
-        ? 'Paciente'
-        : 'Usuário Autônomo';
+    final roleLabel = switch (widget.user.role) {
+      AuthSessionResponseDtoUserRole.paciente => 'Paciente',
+      AuthSessionResponseDtoUserRole.profissional => 'Profissional',
+      _ => 'Usuário Autônomo',
+    };
 
     return ListView(
       padding: const EdgeInsets.all(20),
@@ -220,6 +223,28 @@ class _ProfileTabState extends ConsumerState<ProfileTab> {
               },
               orElse: () => const SizedBox.shrink(),
             ),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: Card(
+            child: Semantics(
+              button: true,
+              label: 'Gerenciar Conexões de IA',
+              child: ListTile(
+                key: const Key('profile_ai_connections_tile'),
+                leading: Icon(
+                  Icons.auto_awesome_rounded,
+                  color: colorScheme.primary,
+                ),
+                title: const Text('Conexões de IA (MCP)'),
+                subtitle: const Text(
+                  'Veja assistentes conectados, histórico de 90 dias e revogue acessos.',
+                ),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => context.push('/conexoes-ia'),
+              ),
+            ),
+          ),
+        ),
         Semantics(
           button: true,
           label: 'Sair da conta com segurança',
