@@ -90,7 +90,7 @@ export function LoginPage() {
   return (
     <div className="min-h-screen bg-login-canvas text-foreground flex flex-col font-sans antialiased">
       {/* Parte superior: Ilustração oficial Tera integrada ao fundo contínuo */}
-      <header className="relative w-full overflow-hidden">
+      <header className="relative w-full overflow-hidden pt-4 sm:pt-6">
         <img
           src="/images/login-hero.jpg"
           alt="Ilustração Tera — terapia, vínculo e cuidado"
@@ -102,9 +102,7 @@ export function LoginPage() {
       {/* Parte inferior: Formulário minimalista */}
       <main className="flex-1 flex flex-col items-center justify-start px-5 pt-4 pb-10 sm:pt-6">
         <div className="w-full max-w-sm space-y-5">
-          <h1 className="text-center text-2xl font-bold tracking-tight text-foreground">
-            Entrar
-          </h1>
+          <h1 className="sr-only">Entrar</h1>
 
           {reason === 'inactivity' && (
             <Alert variant="warning">
