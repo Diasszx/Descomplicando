@@ -1,8 +1,9 @@
 import * as React from 'react';
-import { Play } from 'lucide-react';
+import { Gamepad2, Mic, Play } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export type GameCategoryTheme = 'rose' | 'emerald' | 'purple' | 'blue' | 'amber';
+export type GameKindBadge = 'Jogo' | 'Exercício';
 
 export interface GameCardProps extends React.HTMLAttributes<HTMLDivElement> {
   id?: string;
@@ -14,6 +15,10 @@ export interface GameCardProps extends React.HTMLAttributes<HTMLDivElement> {
   imageUrl?: string;
   imageAlt?: string;
   difficultyBadge?: string;
+  kindBadge?: GameKindBadge;
+  skills?: readonly string[];
+  actionLabel?: string;
+  footerMeta?: string;
   onPlay?: () => void;
 }
 
@@ -36,6 +41,10 @@ export const GameCard = React.forwardRef<HTMLDivElement, GameCardProps>(
       imageUrl,
       imageAlt = '',
       difficultyBadge,
+      kindBadge,
+      skills,
+      actionLabel = 'Jogar',
+      footerMeta,
       onPlay,
       className,
       onClick,
@@ -51,12 +60,14 @@ export const GameCard = React.forwardRef<HTMLDivElement, GameCardProps>(
       }
     };
 
+    const metaText = footerMeta ?? `${itemsCount} ${unitLabel}`;
+
     return (
       <article
         ref={ref}
         role="button"
         tabIndex={0}
-        aria-label={`Iniciar ${title}, ${itemsCount} ${unitLabel}`}
+        aria-label={`Iniciar ${title}, ${metaText}`}
         onClick={handleAction}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
@@ -65,7 +76,7 @@ export const GameCard = React.forwardRef<HTMLDivElement, GameCardProps>(
           }
         }}
         className={cn(
-          'group relative flex flex-col justify-between p-4 bg-card text-card-foreground rounded-2xl border border-border shadow-sm',
+          'group relative flex h-full flex-col p-4 bg-card text-card-foreground rounded-2xl border border-border shadow-sm',
           'hover:-translate-y-1.5 hover:shadow-lg',
           'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
           'cursor-pointer transition-all duration-300 ease-out select-none',
@@ -76,13 +87,36 @@ export const GameCard = React.forwardRef<HTMLDivElement, GameCardProps>(
         {/* Banner Ilustrado Superior */}
         <div
           className={cn(
-            'relative w-full h-44 rounded-xl overflow-hidden flex items-center justify-center bg-gradient-to-br border border-border/50 shadow-xs',
+            'relative w-full h-44 shrink-0 rounded-xl overflow-hidden flex items-center justify-center bg-gradient-to-br border border-border/50 shadow-xs',
             !imageUrl && 'p-4',
             THEME_GRADIENTS[theme],
           )}
         >
+          {kindBadge && (
+            <span
+              className={cn(
+                'absolute top-2.5 left-2.5 z-10 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold tracking-wide shadow-sm backdrop-blur-xs',
+                kindBadge === 'Exercício'
+                  ? 'bg-patient-dark text-patient-dark-foreground border border-highlight/50'
+                  : 'bg-primary text-primary-foreground border border-topbar-foreground/20',
+              )}
+            >
+              {kindBadge === 'Exercício' ? (
+                <Mic className="h-3.5 w-3.5 shrink-0 text-highlight" aria-hidden="true" />
+              ) : (
+                <Gamepad2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              )}
+              <span>{kindBadge}</span>
+            </span>
+          )}
+
           {difficultyBadge && (
-            <span className="absolute top-2.5 left-2.5 z-10 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-card/90 text-card-foreground border border-border/60 shadow-xs backdrop-blur-xs">
+            <span
+              className={cn(
+                'absolute top-2.5 z-10 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-card/90 text-card-foreground border border-border/60 shadow-xs backdrop-blur-xs',
+                kindBadge ? 'right-2.5' : 'left-2.5',
+              )}
+            >
               {difficultyBadge}
             </span>
           )}
@@ -101,8 +135,8 @@ export const GameCard = React.forwardRef<HTMLDivElement, GameCardProps>(
           )}
         </div>
 
-        {/* Informações e Botão de Ação */}
-        <div className="pt-3">
+        {/* Informações, Habilidades e Botão de Ação */}
+        <div className="flex flex-1 flex-col pt-3">
           <div className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
             {category}
           </div>
@@ -110,9 +144,25 @@ export const GameCard = React.forwardRef<HTMLDivElement, GameCardProps>(
             {title}
           </h3>
 
-          <div className="mt-3 flex items-center justify-between pt-2 border-t border-border/40">
+          {skills && skills.length > 0 && (
+            <div
+              className="mt-2.5 flex flex-wrap gap-1.5"
+              aria-label="Habilidades trabalhadas"
+            >
+              {skills.map((skill) => (
+                <span
+                  key={skill}
+                  className="inline-flex items-center rounded-full bg-accent text-accent-foreground border border-border/70 px-2.5 py-0.5 text-[11px] font-semibold leading-tight"
+                >
+                  {skill}
+                </span>
+              ))}
+            </div>
+          )}
+
+          <div className="mt-auto flex items-center justify-between pt-3 border-t border-border/40">
             <span className="text-xs font-medium text-foreground/80">
-              {itemsCount} {unitLabel}
+              {metaText}
             </span>
 
             <button
@@ -120,13 +170,13 @@ export const GameCard = React.forwardRef<HTMLDivElement, GameCardProps>(
               tabIndex={-1}
               aria-hidden="true"
               className={cn(
-                'h-9 w-9 group-hover:w-24 rounded-full bg-primary text-primary-foreground border-b-4 border-primary-hover flex items-center justify-center overflow-hidden shadow-xs',
+                'h-9 w-9 group-hover:w-28 rounded-full bg-primary text-primary-foreground border-b-4 border-primary-hover flex items-center justify-center overflow-hidden shadow-xs',
                 'group-hover:bg-primary/95 group-hover:shadow-sm group-active:translate-y-[2px] group-active:border-b-2 transition-all duration-300 ease-out',
               )}
             >
               <Play className="w-4 h-4 shrink-0 fill-current translate-x-0.5 group-hover:translate-x-0 transition-transform duration-300" />
-              <span className="max-w-0 opacity-0 overflow-hidden whitespace-nowrap text-xs font-bold group-hover:max-w-[56px] group-hover:opacity-100 group-hover:ml-1.5 transition-all duration-300 ease-out">
-                Jogar
+              <span className="max-w-0 opacity-0 overflow-hidden whitespace-nowrap text-xs font-bold group-hover:max-w-[72px] group-hover:opacity-100 group-hover:ml-1.5 transition-all duration-300 ease-out">
+                {actionLabel}
               </span>
             </button>
           </div>
