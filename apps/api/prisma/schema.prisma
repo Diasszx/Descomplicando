@@ -145,6 +145,12 @@ enum PatientInviteStatus {
   SUPERSEDED
 }
 
+enum VoiceTmfEvaluationStatus {
+  BELOW_MIN
+  WITHIN_RANGE
+  ABOVE_MAX
+}
+
 // Modelagem inicial para validação de conexões e migrations no CI
 model SystemHealthCheck {
   id        String   @id @default(uuid())
@@ -185,6 +191,7 @@ model User {
   oauthAuthRequests         OAuthAuthorizationRequest[]
   sentPatientInvites        PatientActivationInvite[] @relation("SentPatientInvites")
   removedPlanGames          TherapeuticPlanGame[]     @relation("RemovedPlanGames")
+  executedVoiceTmfSessions  VoiceTmfSession[]         @relation("ExecutedVoiceTmfSessions")
 
   @@index([role, status])
   @@index([deletedAt])
@@ -246,6 +253,7 @@ model Professional {
   user                     User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   patients                 Patient[]
   therapeuticPlans         TherapeuticPlan[]
+  voiceTmfPrescriptions    VoiceTmfPrescription[]
 
   @@index([deletedAt])
   @@map("professionals")
@@ -273,6 +281,8 @@ model Patient {
   notificationLogs        NotificationDispatchLog[]
   activationInvites       PatientActivationInvite[]
   aiAuditLogs             AiAuditLog[]
+  voiceTmfPrescriptions   VoiceTmfPrescription[]
+  voiceTmfSessions        VoiceTmfSession[]
 
   @@index([professionalId, deletedAt])
   @@map("patients")
@@ -665,4 +675,75 @@ model PatientActivationInvite {
 
   @@index([patientId, sentAt])
   @@map("patient_activation_invites")
+}
+
+model VoiceTmfPrescription {
+  id                 String            @id @default(uuid())
+  patientId          String            @map("patient_id")
+  professionalId     String            @map("professional_id")
+  targetPhoneme      String            @map("target_phoneme") @db.VarChar(10)
+  repetitions        Int
+  minDurationSeconds Int               @map("min_duration_seconds")
+  maxDurationSeconds Int               @map("max_duration_seconds")
+  intervalSeconds    Int               @map("interval_seconds")
+  isActive           Boolean           @default(true) @map("is_active")
+  createdAt          DateTime          @default(now()) @map("created_at")
+  updatedAt          DateTime          @updatedAt @map("updated_at")
+  patient            Patient           @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  professional       Professional      @relation(fields: [professionalId], references: [id], onDelete: Restrict)
+  sessions           VoiceTmfSession[]
+
+  @@index([patientId, isActive, createdAt])
+  @@index([professionalId, createdAt])
+  @@map("voice_tmf_prescriptions")
+}
+
+model VoiceTmfSession {
+  id                 String                @id @default(uuid())
+  prescriptionId     String?               @map("prescription_id")
+  patientId          String?               @map("patient_id")
+  executedByUserId   String                @map("executed_by_user_id")
+  origin             GameSessionOrigin
+  status             GameSessionStatus     @default(IN_PROGRESS)
+  targetPhoneme      String                @map("target_phoneme") @db.VarChar(10)
+  repetitions        Int
+  minDurationSeconds Int                   @map("min_duration_seconds")
+  maxDurationSeconds Int                   @map("max_duration_seconds")
+  intervalSeconds    Int                   @map("interval_seconds")
+  startedAt          DateTime              @default(now()) @map("started_at")
+  endedAt            DateTime?             @map("ended_at")
+  averageDurationMs  Int                   @default(0) @map("average_duration_ms")
+  minRecordedMs      Int                   @default(0) @map("min_recorded_ms")
+  maxRecordedMs      Int                   @default(0) @map("max_recorded_ms")
+  belowMinCount      Int                   @default(0) @map("below_min_count")
+  withinRangeCount   Int                   @default(0) @map("within_range_count")
+  aboveMaxCount      Int                   @default(0) @map("above_max_count")
+  deletedAt          DateTime?             @map("deleted_at")
+  createdAt          DateTime              @default(now()) @map("created_at")
+  updatedAt          DateTime              @updatedAt @map("updated_at")
+  prescription       VoiceTmfPrescription? @relation(fields: [prescriptionId], references: [id], onDelete: SetNull)
+  patient            Patient?              @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  executedByUser     User                  @relation("ExecutedVoiceTmfSessions", fields: [executedByUserId], references: [id], onDelete: Restrict)
+  attempts           VoiceTmfAttempt[]
+
+  @@index([patientId, startedAt, deletedAt])
+  @@index([executedByUserId, startedAt])
+  @@map("voice_tmf_sessions")
+}
+
+model VoiceTmfAttempt {
+  id               String                   @id @default(uuid())
+  sessionId        String                   @map("session_id")
+  attemptNumber    Int                      @map("attempt_number")
+  durationMs       Int                      @map("duration_ms")
+  evaluationStatus VoiceTmfEvaluationStatus @map("evaluation_status")
+  audioData        Bytes?                   @map("audio_data")
+  audioMimeType    String?                  @map("audio_mime_type") @db.VarChar(100)
+  audioSizeBytes   Int                      @default(0) @map("audio_size_bytes")
+  createdAt        DateTime                 @default(now()) @map("created_at")
+  session          VoiceTmfSession          @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, attemptNumber])
+  @@index([sessionId, attemptNumber])
+  @@map("voice_tmf_attempts")
 }

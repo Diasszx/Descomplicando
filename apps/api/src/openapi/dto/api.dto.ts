@@ -2,7 +2,17 @@ import { createZodDto } from 'nestjs-zod';
 import {
   AiConnectionAuditListResponseSchema,
   AiConnectionsListResponseSchema,
+  ActiveVoiceTmfPrescriptionResponseSchema,
   AuthSessionResponseSchema,
+  CreateVoiceTmfPrescriptionRequestSchema,
+  FinishVoiceTmfSessionRequestSchema,
+  RecordVoiceTmfAttemptRequestSchema,
+  StartVoiceTmfSessionRequestSchema,
+  StartVoiceTmfSessionResponseSchema,
+  VoiceTmfAttemptSummarySchema,
+  VoiceTmfPrescriptionSchema,
+  VoiceTmfSessionDetailSchema,
+  VoiceTmfSessionHistoryResponseSchema,
   BiometricCredentialResponseSchema,
   ConfirmPatientInviteRequestSchema,
   CreateBiometricChallengeRequestSchema,
@@ -110,4 +120,29 @@ export class AiConnectionsListResponseDto extends createZodDto(
 ) {}
 export class AiConnectionAuditListResponseDto extends createZodDto(
   AiConnectionAuditListResponseSchema,
+) {}
+
+export class CreateVoiceTmfPrescriptionRequestDto extends createZodDto(
+  CreateVoiceTmfPrescriptionRequestSchema,
+) {}
+export class VoiceTmfPrescriptionDto extends createZodDto(VoiceTmfPrescriptionSchema) {}
+export class ActiveVoiceTmfPrescriptionResponseDto extends createZodDto(
+  ActiveVoiceTmfPrescriptionResponseSchema,
+) {}
+export class StartVoiceTmfSessionRequestDto extends createZodDto(
+  StartVoiceTmfSessionRequestSchema,
+) {}
+export class StartVoiceTmfSessionResponseDto extends createZodDto(
+  StartVoiceTmfSessionResponseSchema,
+) {}
+export class RecordVoiceTmfAttemptRequestDto extends createZodDto(
+  RecordVoiceTmfAttemptRequestSchema,
+) {}
+export class VoiceTmfAttemptSummaryDto extends createZodDto(VoiceTmfAttemptSummarySchema) {}
+export class FinishVoiceTmfSessionRequestDto extends createZodDto(
+  FinishVoiceTmfSessionRequestSchema,
+) {}
+export class VoiceTmfSessionDetailDto extends createZodDto(VoiceTmfSessionDetailSchema) {}
+export class VoiceTmfSessionHistoryResponseDto extends createZodDto(
+  VoiceTmfSessionHistoryResponseSchema,
 ) {}

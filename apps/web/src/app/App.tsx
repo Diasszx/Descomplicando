@@ -25,6 +25,7 @@ import { GamesCatalogPage } from '@/features/games/pages/games-catalog-page';
 import { GamePlayPage } from '@/features/games/pages/game-play-page';
 import { GameHistoryPage } from '@/features/games/pages/game-history-page';
 import { PatientsPage } from '@/features/patients/pages/patients-page';
+import { VoiceTmfPage } from '@/features/voice-tmf/pages/voice-tmf-page';
 import { ActivateAccountPage } from '@/features/auth/pages/activate-account-page';
 import { ConnectAiConsentPage } from '@/features/ai-connections/pages/connect-ai-consent-page';
 import { AiConnectionsPage } from '@/features/ai-connections/pages/ai-connections-page';
@@ -170,6 +171,14 @@ export function App() {
               element={
                 <RoleRouteGuard allowedRoles={['PROFISSIONAL', 'PACIENTE', 'AUTONOMO']}>
                   <AiConnectionsPage />
+                </RoleRouteGuard>
+              }
+            />
+            <Route
+              path="/exercicios/tempo-maximo-fonacao"
+              element={
+                <RoleRouteGuard allowedRoles={['ADMIN', 'PROFISSIONAL', 'PACIENTE', 'AUTONOMO']}>
+                  <VoiceTmfPage />
                 </RoleRouteGuard>
               }
             />

@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { Gamepad2, RotateCcw } from 'lucide-react';
+import { ArrowRight, Gamepad2, Mic, RotateCcw } from 'lucide-react';
 import type { GameThemeVariant } from '@fono/shared';
 import { GameCard, type GameCategoryTheme } from '@/components/ui/game-card';
 import { Button } from '@/components/ui/button';
@@ -45,6 +45,40 @@ export function GamesCatalogPage() {
         />
 
         <ActivePatientBanner showSelectorWhenEmpty />
+
+        {/* Seção Área da Voz — Exercícios Clínicos */}
+        <section
+          aria-label="Exercícios da Área da Voz"
+          className="rounded-3xl border border-border bg-card p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+        >
+          <div className="flex items-start gap-4 min-w-0">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-patient-dark text-highlight shadow-sm">
+              <Mic className="h-6 w-6" aria-hidden="true" />
+            </div>
+            <div className="min-w-0 space-y-1">
+              <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-primary">
+                Área da Voz • Exercício Clínico
+              </span>
+              <h2 className="text-base sm:text-lg font-extrabold text-foreground">
+                Tempo Máximo de Fonação (TMF)
+              </h2>
+              <p className="text-xs text-muted-foreground max-w-2xl">
+                {userRole === 'PACIENTE'
+                  ? 'Execute o exercício prescrito pelo seu terapeuta com cronômetro e gravação de áudio.'
+                  : 'Configure letra alvo, repetições, faixa mínima/máxima e descanso vocal, ou prescreva para o paciente gravar no aplicativo.'}
+              </p>
+            </div>
+          </div>
+
+          <Button
+            type="button"
+            onClick={() => navigate('/exercicios/tempo-maximo-fonacao')}
+            className="h-10 shrink-0 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground px-4 text-xs font-bold inline-flex items-center gap-2 self-start sm:self-center"
+          >
+            <span>{userRole === 'PACIENTE' ? 'Abrir exercício' : 'Configurar / Executar'}</span>
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Button>
+        </section>
 
         {catalogQuery.isLoading ? (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">

@@ -22,6 +22,18 @@ Este arquivo é o **manifesto oficial de handoff** entre o agente de jogos web (
 
 ## Pendências Atuais
 
+- [ ] **tempo-maximo-fonacao** (`voice-tmf`) — `CRIADO` em `2026-12-27`
+  - **Origem (Web):** `apps/web/src/features/voice-tmf/`
+  - **O que mudou:** Novo exercício clínico da **Área da Voz — Tempo Máximo de Fonação (TMF)** com Tela 1 exclusiva do terapeuta (`ADMIN`/`PROFISSIONAL`/`AUTONOMO`) para prescrever letra/fonema (`A, E, I, O, U, S, Z` ou personalizado), repetições, tempo mínimo/máximo (s) e intervalo de descanso (s); Tela 2 exclusiva do `PACIENTE` (executa apenas a prescrição ativa, com letra alvo, botão iniciar/finalizar gravação, cronômetro ao vivo, upload de áudio e descanso vocal); Avaliação Final destacando tempos mínimo/máximo prescritos e tentativas `BELOW_MIN` / `WITHIN_RANGE` / `ABOVE_MAX` com player autenticado de áudio e histórico integrado em `/jogos/historico`.
+  - **Impacto no contrato da API (`openapi.json`):** `Sim — novos endpoints /voice/tmf/*`:
+    - `PUT /voice/tmf/prescriptions` (terapeuta salva prescrição ativa)
+    - `GET /voice/tmf/prescriptions/active` (`PACIENTE` lê a própria prescrição ativa)
+    - `POST /voice/tmf/sessions` (inicia sessão; `PACIENTE` usa estritamente a prescrição ativa)
+    - `POST /voice/tmf/sessions/:sessionId/attempts` (envia `attemptNumber`, `durationMs`, `audioBase64`, `audioMimeType`)
+    - `PATCH /voice/tmf/sessions/:sessionId/finish` (consolida estatísticas e avaliação)
+    - `GET /voice/tmf/sessions/history`, `GET /voice/tmf/sessions/:sessionId` e `GET /voice/tmf/attempts/:attemptId/audio`
+  - **Status Flutter:** Pendente — implementar **apenas a Tela 2** (execução da prescrição ativa com gravação de áudio no microfone e envio para `/voice/tmf/sessions/*`) para o perfil `PACIENTE`.
+
 - [x] **sound-image** (`006-mobile-games-sync`) — `SINCRONIZADO` em `2026-12-22`
   - **Spec:** `specs/006-mobile-games-sync/spec.md`
   - **Origem (Web):** `apps/web/src/features/games/engines/sound-image`

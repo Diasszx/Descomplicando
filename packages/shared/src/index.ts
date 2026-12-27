@@ -5,6 +5,7 @@ export * from './patients';
 export * from './oauth';
 export * from './mcp';
 export * from './ai-connections';
+export * from './voice';
 export * from './health/health.schema';
 export * from './env/parse-env';
 export * from './theme/design-tokens';

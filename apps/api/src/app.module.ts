@@ -15,6 +15,7 @@ import { NotificationsModule } from './notifications/notifications.module';
 import { OAuthModule } from './oauth/oauth.module';
 import { McpModule } from './mcp/mcp.module';
 import { AiConnectionsModule } from './ai-connections/ai-connections.module';
+import { VoiceModule } from './voice/voice.module';
 
 @Module({
   imports: [
@@ -34,6 +35,7 @@ import { AiConnectionsModule } from './ai-connections/ai-connections.module';
     OAuthModule,
     McpModule,
     AiConnectionsModule,
+    VoiceModule,
   ],
   providers: [
     StructuredLoggerService,

@@ -8,6 +8,7 @@ import { useClinicalContext } from '@/features/patients/context/clinical-context
 import { useGameHistory } from '../hooks/use-game-history';
 import { SessionHistoryList } from '../components/session-history-list';
 import { GamesAppShell } from '../components/games-app-shell';
+import { TmfHistorySection } from '@/features/voice-tmf/components/tmf-history-section';
 
 export function GameHistoryPage() {
   const { selectedPatient } = useClinicalContext();
@@ -63,6 +64,8 @@ export function GameHistoryPage() {
         ) : (
           <SessionHistoryList sessions={sessions} />
         )}
+
+        <TmfHistorySection {...(selectedPatient ? { patientId: selectedPatient.id } : {})} />
       </div>
     </GamesAppShell>
   );
