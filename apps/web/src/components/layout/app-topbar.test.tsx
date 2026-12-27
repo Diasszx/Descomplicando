@@ -100,7 +100,7 @@ describe('AppTopbar', () => {
     cleanup();
   });
 
-  it('renderiza a logo Tera, tagline e pílula institucional sem boas-vindas na barra superior', () => {
+  it('renderiza a logo Tera sem tagline e sem texto institucional por padrão', () => {
     render(
       <MemoryRouter>
         <AppTopbar />
@@ -108,10 +108,10 @@ describe('AppTopbar', () => {
     );
 
     expect(screen.getByText('Tera')).toBeInTheDocument();
-    expect(screen.getByText('terapia • vínculo • cuidado')).toBeInTheDocument();
+    expect(screen.queryByText('terapia • vínculo • cuidado')).not.toBeInTheDocument();
     expect(
-      screen.getByText('Plataforma Multidisciplinar • Atendimento Integrado'),
-    ).toBeInTheDocument();
+      screen.queryByText('Plataforma Multidisciplinar • Atendimento Integrado'),
+    ).not.toBeInTheDocument();
     expect(document.querySelector('img[src="/images/logo-tera.png"]')).toBeInTheDocument();
     expect(screen.queryByText(/Bem-vindo\(a\),/i)).not.toBeInTheDocument();
     expect(screen.getByText('Brenda')).toBeInTheDocument();

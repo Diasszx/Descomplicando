@@ -59,7 +59,7 @@ export interface AppTopbarProps {
 
 export const AppTopbar: React.FC<AppTopbarProps> = ({
   homeTo,
-  subtitle = 'Plataforma Multidisciplinar • Atendimento Integrado',
+  subtitle,
   onOpenMobileMenu,
   rightSlot,
   searchValue,
@@ -164,12 +164,14 @@ export const AppTopbar: React.FC<AppTopbarProps> = ({
               to={resolvedHomeTo}
               className="flex items-center rounded-xl py-1 pr-2 min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <TeraLogo tone="light" showTagline />
+              <TeraLogo tone="light" />
             </Link>
 
-            <span className="hidden xl:inline-flex items-center rounded-full border border-topbar-foreground/20 bg-topbar-foreground/10 px-3.5 py-1 text-xs font-medium text-topbar-foreground/90 whitespace-nowrap">
-              {subtitle}
-            </span>
+            {subtitle && subtitle.trim().length > 0 && (
+              <span className="hidden xl:inline-flex items-center rounded-full border border-topbar-foreground/20 bg-topbar-foreground/10 px-3.5 py-1 text-xs font-medium text-topbar-foreground/90 whitespace-nowrap">
+                {subtitle}
+              </span>
+            )}
           </div>
 
           {/* CENTRO: Informativo discreto do paciente selecionado */}

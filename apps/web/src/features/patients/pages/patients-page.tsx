@@ -13,7 +13,6 @@ export function PatientsPage() {
 
   return (
     <RoleHomeShell
-      roleLabel="Plataforma Multidisciplinar • Atendimento Integrado"
       navItems={[
         { id: 'overview', label: 'Painel Inicial', icon: Home, to: homeRoute },
         {

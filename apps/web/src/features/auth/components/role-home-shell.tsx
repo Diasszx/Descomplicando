@@ -17,7 +17,7 @@ export interface RoleNavItem {
 }
 
 export interface RoleHomeShellProps {
-  roleLabel: string;
+  roleLabel?: string | undefined;
   pageTitle?: string | undefined;
   pageSubtitle?: string | undefined;
   navItems: readonly RoleNavItem[];
@@ -159,7 +159,7 @@ export function RoleHomeShell({
     <div className="min-h-screen bg-background text-foreground flex flex-col font-sans antialiased">
       <AppTopbar
         homeTo={homeTo}
-        subtitle={roleLabel}
+        {...(roleLabel ? { subtitle: roleLabel } : {})}
         onOpenMobileMenu={() => setIsMobileMenuOpen(true)}
       />
 

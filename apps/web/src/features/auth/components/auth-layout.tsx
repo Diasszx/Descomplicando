@@ -21,7 +21,7 @@ export function AuthLayout({
     <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-4 sm:p-6 font-sans antialiased">
       <div className="w-full max-w-md space-y-6">
         <header className="flex flex-col items-center text-center space-y-2">
-          <TeraLogo tone="dark" showTagline />
+          <TeraLogo tone="dark" />
         </header>
 
         <main

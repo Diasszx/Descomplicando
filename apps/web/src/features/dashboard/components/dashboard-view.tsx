@@ -17,8 +17,6 @@ import {
   Pencil,
   RotateCcw,
   ShieldCheck,
-  Sparkles,
-  Star,
   Trash2,
   UserCheck,
   UserPlus,
@@ -36,8 +34,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { useUserProfile } from '@/features/auth/hooks/use-user-profile';
-import { useGamesCatalog } from '@/features/games/hooks/use-games-catalog';
-import { useGameHistory } from '@/features/games/hooks/use-game-history';
 import { useClinicalContext } from '@/features/patients/context/clinical-context';
 import { PatientModal } from '@/features/patients/components/patient-modal';
 import { PatientAccessHistoryModal } from '@/features/patients/components/patient-access-history-modal';
@@ -49,7 +45,6 @@ import {
   PLAN_STATUS_LABELS,
 } from '@/features/patients/types';
 import { cn } from '@/lib/utils';
-import { calculateConsecutiveSessionDays } from '../utils/calculate-streak';
 
 interface NavItem {
   id: string;
@@ -82,22 +77,11 @@ export const DashboardView: React.FC = () => {
   const { session, firebaseUser, sessionError, retrySessionSync } = useAuth();
   const { selectedPatient, selectPatient, clearPatient } = useClinicalContext();
   const patientsQuery = usePatients(true);
-  const catalogQuery = useGamesCatalog();
-  const historyQuery = useGameHistory(undefined, 50);
   const deletePatientMutation = useDeletePatient();
 
   const patients = React.useMemo(
     () => patientsQuery.data?.items ?? [],
     [patientsQuery.data?.items],
-  );
-  const activePatientsCount = React.useMemo(
-    () => patients.filter((patient) => patient.activePlanStatus === 'ACTIVE').length,
-    [patients],
-  );
-  const gamesCount = catalogQuery.data?.items.length ?? 0;
-  const streakDays = React.useMemo(
-    () => calculateConsecutiveSessionDays(historyQuery.data?.items ?? []),
-    [historyQuery.data?.items],
   );
 
   const [isSidebarCollapsed, toggleSidebarCollapsed] = useSidebarCollapsed();
@@ -513,7 +497,6 @@ export const DashboardView: React.FC = () => {
     <div className="min-h-screen bg-background text-foreground flex flex-col font-sans antialiased">
       <AppTopbar
         homeTo="/dashboard"
-        subtitle="Plataforma Multidisciplinar • Atendimento Integrado"
         searchValue={searchQuery}
         onSearchChange={setSearchQuery}
         searchPlaceholder="Buscar paciente..."
@@ -627,11 +610,7 @@ export const DashboardView: React.FC = () => {
             className="relative overflow-hidden rounded-[20px] bg-tera-hero border border-topbar-foreground/15 p-6 sm:p-8 text-primary-foreground shadow-lg"
           >
             <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-              <div className="space-y-3 max-w-2xl z-10">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-cta-light px-3.5 py-1 text-xs font-bold text-cta-light-foreground shadow-xs">
-                  <Sparkles className="h-3.5 w-3.5 text-cta-light-icon" aria-hidden="true" />
-                  Painel Terapêutico Integrado
-                </span>
+              <div className="space-y-2.5 max-w-2xl z-10">
                 <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight text-topbar-foreground">
                   Bem-vindo(a), {firstName}!
                 </h1>
@@ -639,23 +618,6 @@ export const DashboardView: React.FC = () => {
                   Acompanhe seus pacientes, prescreva jogos e exercícios para casa, acompanhe o
                   progresso e fortaleça vínculos.
                 </p>
-
-                {/* 3 badges informativos translúcidos */}
-                <div className="flex flex-wrap items-center gap-2 pt-1">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-topbar-foreground/20 bg-topbar-foreground/15 px-3 py-1 text-xs font-semibold text-topbar-foreground tabular-nums">
-                    <Clock className="h-3.5 w-3.5 text-highlight" aria-hidden="true" />
-                    {streakDays} {streakDays === 1 ? 'dia seguido' : 'dias seguidos'}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-topbar-foreground/20 bg-topbar-foreground/15 px-3 py-1 text-xs font-semibold text-topbar-foreground tabular-nums">
-                    <Star className="h-3.5 w-3.5 text-highlight" aria-hidden="true" />
-                    {activePatientsCount} {activePatientsCount === 1 ? 'Ativo' : 'Ativos'}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-topbar-foreground/20 bg-topbar-foreground/15 px-3 py-1 text-xs font-semibold text-topbar-foreground tabular-nums">
-                    <Gamepad2 className="h-3.5 w-3.5 text-highlight" aria-hidden="true" />
-                    {gamesCount}{' '}
-                    {gamesCount === 1 ? 'Jogo / Atividade' : 'Jogos / Atividades'}
-                  </span>
-                </div>
               </div>
 
               <div className="flex items-center gap-4 shrink-0 z-10">

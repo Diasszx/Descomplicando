@@ -5,11 +5,9 @@ import { useAuth } from '@/features/auth/hooks/use-auth';
 import { RoleHomeShell, type RoleNavItem } from '@/features/auth/components/role-home-shell';
 import { usePatients } from '@/features/patients/hooks/use-patients';
 
-const ROLE_LABELS: Record<UserRole, string> = {
+const ROLE_LABELS: Partial<Record<UserRole, string>> = {
   ADMIN: 'Gestão do Sistema',
-  PROFISSIONAL: 'Plataforma Multidisciplinar • Área Clínica',
   PACIENTE: 'Meu Plano Terapêutico',
-  AUTONOMO: 'Plataforma Multidisciplinar • Atendimento Integrado',
 };
 
 export interface GamesAppShellProps {
@@ -43,9 +41,11 @@ export function GamesAppShell({ pageTitle, pageSubtitle, children }: GamesAppShe
     { id: 'history', label: 'Relatórios / Dashboard', icon: FileBarChart2, to: '/jogos/historico' },
   ];
 
+  const roleLabel = ROLE_LABELS[role];
+
   return (
     <RoleHomeShell
-      roleLabel={ROLE_LABELS[role]}
+      {...(roleLabel ? { roleLabel } : {})}
       {...(pageTitle ? { pageTitle } : {})}
       {...(pageSubtitle ? { pageSubtitle } : {})}
       navItems={navItems}

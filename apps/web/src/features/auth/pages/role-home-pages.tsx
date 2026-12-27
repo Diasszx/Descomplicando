@@ -87,7 +87,6 @@ export function ProfissionalHomePage() {
 
   return (
     <RoleHomeShell
-      roleLabel="Plataforma Multidisciplinar • Área Clínica"
       pageTitle="Painel do Fonoaudiólogo"
       pageSubtitle="Acompanhe seus pacientes, prescreva planos terapêuticos e acesse atividades clínicas."
       navItems={[

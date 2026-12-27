@@ -20,14 +20,12 @@ export const TeraLogoMark: React.FC<TeraLogoMarkProps> = ({ className }) => (
 );
 
 export interface TeraLogoProps {
-  showTagline?: boolean;
   tone?: 'light' | 'dark';
   compact?: boolean;
   className?: string;
 }
 
 export const TeraLogo: React.FC<TeraLogoProps> = ({
-  showTagline = true,
   tone = 'light',
   compact = false,
   className,
@@ -48,27 +46,15 @@ export const TeraLogo: React.FC<TeraLogoProps> = ({
       ) : (
         <TeraLogoMark className={compact ? 'h-8 w-8' : 'h-11 w-11'} />
       )}
-      <div className="min-w-0 leading-none">
-        <span
-          className={cn(
-            'block font-extrabold tracking-tight',
-            compact ? 'text-base' : 'text-xl',
-            isLight ? 'text-topbar-foreground' : 'text-foreground',
-          )}
-        >
-          Tera
-        </span>
-        {showTagline && (
-          <span
-            className={cn(
-              'mt-0.5 block truncate text-[10px] font-medium tracking-wide',
-              isLight ? 'text-topbar-muted' : 'text-muted-foreground',
-            )}
-          >
-            terapia • vínculo • cuidado
-          </span>
+      <span
+        className={cn(
+          'block font-extrabold tracking-tight leading-none',
+          compact ? 'text-base' : 'text-xl',
+          isLight ? 'text-topbar-foreground' : 'text-foreground',
         )}
-      </div>
+      >
+        Tera
+      </span>
     </div>
   );
 };
