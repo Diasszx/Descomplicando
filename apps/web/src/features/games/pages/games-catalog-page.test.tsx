@@ -81,16 +81,6 @@ vi.mock('../components/games-app-shell', () => ({
   GamesAppShell: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 
-vi.mock('../components/games-featured-banner', async () => {
-  const actual = await vi.importActual<typeof import('../components/games-featured-banner')>(
-    '../components/games-featured-banner',
-  );
-  return {
-    ...actual,
-    GamesFeaturedBanner: () => <div data-testid="featured-banner" />,
-  };
-});
-
 function renderCatalog() {
   return render(
     <MemoryRouter>
@@ -237,6 +227,19 @@ describe('GamesCatalogPage', () => {
     renderCatalog();
 
     expect(screen.queryByLabelText('Selecionar paciente')).not.toBeInTheDocument();
+  });
+
+  it('não exibe o banner de jogos em destaque nem o aviso de atendimento presencial ativo', () => {
+    mockState.selectedPatient = {
+      id: 'pat-1',
+      name: 'Lucas Silva',
+      ageGroup: 'Infantil (6-10)',
+    };
+    renderCatalog();
+
+    expect(screen.queryByRole('region', { name: 'Jogos em destaque' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Atendimento Presencial Ativo')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Selecionar paciente')).toHaveValue('pat-1');
   });
 
   it('exibe estado vazio e restaura todos os itens ao clicar em Limpar filtros', () => {

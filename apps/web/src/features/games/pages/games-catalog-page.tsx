@@ -9,14 +9,12 @@ import { Alert } from '@/components/ui/alert';
 import { resolveGameMediaUrl } from '@/lib/media-url';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/features/auth/hooks/use-auth';
-import { ActivePatientBanner } from '@/features/patients/components/active-patient-banner';
 import { useClinicalContext } from '@/features/patients/context/clinical-context';
 import { useClinicalPatients } from '@/features/patients/hooks/use-clinical-patients';
 import { useGamesCatalog } from '../hooks/use-games-catalog';
 import { GamesAppShell } from '../components/games-app-shell';
 import {
   DEFAULT_FEATURED_GAMES,
-  GamesFeaturedBanner,
   type FeaturedGameSlide,
 } from '../components/games-featured-banner';
 
@@ -200,14 +198,6 @@ export function GamesCatalogPage() {
         : {})}
     >
       <div className="space-y-6">
-        <GamesFeaturedBanner
-          games={games}
-          onlyAvailableGames={userRole === 'PACIENTE'}
-          onPlayGame={(slug) => navigate(`/jogos/${slug}`)}
-        />
-
-        <ActivePatientBanner showSelectorWhenEmpty={false} />
-
         {/* Barra de Filtros */}
         <section
           aria-label="Filtros do catálogo"
