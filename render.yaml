@@ -28,6 +28,22 @@ services:
         value: fono-prod-logs
       - key: AXIOM_TOKEN
         sync: false # Opcional: Token de ingestão do Axiom
+      - key: PUBLIC_API_URL
+        sync: false # Ex: https://fono-api-liaw.onrender.com
+      - key: WEB_APP_URL
+        sync: false # Ex: https://fono-web.onrender.com
+      - key: EMAIL_PROVIDER
+        value: resend
+      - key: RESEND_API_KEY
+        sync: false # Chave da API Resend
+      - key: EMAIL_FROM
+        sync: false # Ex: FonoGames <no-reply@seudominio.com.br>
+      - key: AI_CONNECTION_IDLE_DAYS_PROFESSIONAL
+        value: "30"
+      - key: AI_CONNECTION_IDLE_DAYS_DEFAULT
+        value: "90"
+      - key: AI_CONNECTION_EXPIRY_WARNING_DAYS
+        value: "7"
 
   # ----------------------------------------------------------------------------
   # 2. Frontend Web (React + Vite SPA) — Static Site (100% Gratuito c/ CDN Global)

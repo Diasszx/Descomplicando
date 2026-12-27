@@ -265,6 +265,25 @@ class AuthController extends Notifier<MobileAuthState> {
     }
   }
 
+  Future<MfaSetupResponseDto> startMfaSetup() {
+    return _repository.setupMfa();
+  }
+
+  Future<String?> verifyMfaCode(String code) async {
+    try {
+      final session = await _repository.verifyMfaCode(code);
+      await _applySession(session, evaluateBiometricPrompt: true);
+      return null;
+    } catch (error) {
+      final failure = AuthErrorMapper.fromError(error);
+      if (failure.shouldClearSession) {
+        await _repository.logout(notifyBackend: false);
+        state = AuthUnauthenticated(noticeMessage: failure.message);
+      }
+      return failure.message;
+    }
+  }
+
   Future<String?> sendPasswordReset({required String email}) async {
     try {
       await _repository.sendPasswordReset(email: email);
@@ -312,10 +331,11 @@ class AuthController extends Notifier<MobileAuthState> {
       return;
     }
 
-    // 2. Restrição estrita de perfis permitidos no mobile (US3 / FR-003)
+    // 2. Restrição estrita de perfis permitidos no mobile (ADMIN permanece bloqueado)
     final isAllowedRole =
         user.role == AuthSessionResponseDtoUserRole.paciente ||
-        user.role == AuthSessionResponseDtoUserRole.autonomo;
+        user.role == AuthSessionResponseDtoUserRole.autonomo ||
+        user.role == AuthSessionResponseDtoUserRole.profissional;
     if (!isAllowedRole) {
       await _repository.logout(notifyBackend: false);
       state = AuthRoleBlocked(
@@ -338,13 +358,13 @@ class AuthController extends Notifier<MobileAuthState> {
       return;
     }
 
-    // 5. MFA opcional ativo pela web -> bloqueio seguro orientativo
-    if (session.nextStep == AuthSessionResponseDtoNextStep.mfaSetup ||
-        session.nextStep == AuthSessionResponseDtoNextStep.mfaVerify) {
-      await _repository.logout(notifyBackend: false);
-      state = const AuthRequiresMfaUnsupported(
-        message: AuthErrorMapper.mfaUnsupportedMessage,
-      );
+    // 5. Fluxo MFA TOTP nativo (obrigatório para PROFISSIONAL e opcional para demais perfis)
+    if (session.nextStep == AuthSessionResponseDtoNextStep.mfaSetup) {
+      state = AuthRequiresMfaSetup(session: session);
+      return;
+    }
+    if (session.nextStep == AuthSessionResponseDtoNextStep.mfaVerify) {
+      state = AuthRequiresMfaVerify(session: session);
       return;
     }
 

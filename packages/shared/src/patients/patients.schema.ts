@@ -63,18 +63,61 @@ export const PatientBirthDateSchema = z
     'Informe uma data de nascimento válida (não pode ser futura).',
   );
 
-export const CreatePatientRequestSchema = z.object({
-  name: SanitizedNameSchema,
-  birthDate: PatientBirthDateSchema,
-  ageGroup: PatientAgeGroupSchema,
-  email: NormalizedEmailSchema,
-  temporaryPassword: PasswordSchema,
-  gameIds: z
-    .array(z.string().uuid('Identificador de jogo inválido.'))
-    .min(1, 'Selecione pelo menos um jogo disponível para liberar no plano terapêutico.')
-    .transform((ids) => Array.from(new Set(ids))),
-  weeklyGoal: WeeklyGoalInputSchema.optional(),
+export const PATIENT_ACTIVATION_METHODS = ['INVITE', 'TEMPORARY_PASSWORD'] as const;
+export const PatientActivationMethodSchema = z.enum(PATIENT_ACTIVATION_METHODS);
+export type PatientActivationMethod = z.infer<typeof PatientActivationMethodSchema>;
+
+export const PATIENT_ACTIVATION_STATUSES = [
+  'PENDING_CONFIRMATION',
+  'INVITE_PENDING',
+  'ACTIVE',
+] as const;
+export const PatientActivationStatusSchema = z.enum(PATIENT_ACTIVATION_STATUSES);
+export type PatientActivationStatus = z.infer<typeof PatientActivationStatusSchema>;
+
+export const PATIENT_CREATION_SOURCES = ['PANEL', 'AI'] as const;
+export const PatientCreationSourceSchema = z.enum(PATIENT_CREATION_SOURCES);
+export type PatientCreationSource = z.infer<typeof PatientCreationSourceSchema>;
+
+export const PATIENT_INVITE_DISPLAY_STATUSES = [
+  'SENT',
+  'SEND_FAILED',
+  'EXPIRED',
+  'ACCEPTED',
+] as const;
+export const PatientInviteDisplayStatusSchema = z.enum(PATIENT_INVITE_DISPLAY_STATUSES);
+export type PatientInviteDisplayStatus = z.infer<typeof PatientInviteDisplayStatusSchema>;
+
+export const PatientLatestInviteSchema = z.object({
+  status: PatientInviteDisplayStatusSchema,
+  sentAt: z.string().datetime(),
+  expiresAt: z.string().datetime(),
 });
+export type PatientLatestInvite = z.infer<typeof PatientLatestInviteSchema>;
+
+export const CreatePatientRequestSchema = z
+  .object({
+    name: SanitizedNameSchema,
+    birthDate: PatientBirthDateSchema,
+    ageGroup: PatientAgeGroupSchema,
+    email: NormalizedEmailSchema,
+    activationMethod: PatientActivationMethodSchema.default('INVITE'),
+    temporaryPassword: PasswordSchema.optional(),
+    gameIds: z
+      .array(z.string().uuid('Identificador de jogo inválido.'))
+      .min(1, 'Selecione pelo menos um jogo disponível para liberar no plano terapêutico.')
+      .transform((ids) => Array.from(new Set(ids))),
+    weeklyGoal: WeeklyGoalInputSchema.optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (data.activationMethod === 'TEMPORARY_PASSWORD' && !data.temporaryPassword) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['temporaryPassword'],
+        message: 'Informe uma senha temporária quando o modo de ativação for senha temporária.',
+      });
+    }
+  });
 export type CreatePatientRequest = z.infer<typeof CreatePatientRequestSchema>;
 export type CreatePatientFormInput = z.input<typeof CreatePatientRequestSchema>;
 
@@ -99,6 +142,9 @@ export const PatientSummarySchema = z.object({
   activePlanStatus: TherapeuticPlanStatusSchema.nullable(),
   lastLoginAt: z.string().datetime().nullable(),
   createdAt: z.string().datetime(),
+  activationStatus: PatientActivationStatusSchema.default('ACTIVE'),
+  creationSource: PatientCreationSourceSchema.default('PANEL'),
+  latestInvite: PatientLatestInviteSchema.nullable().default(null),
   releasedGames: z.array(PatientReleasedGameSchema),
   weeklyGoal: WeeklyGoalProgressSchema,
 });
@@ -131,3 +177,48 @@ export const UpdatePatientResponseSchema = z.object({
   patient: PatientSummarySchema,
 });
 export type UpdatePatientResponse = z.infer<typeof UpdatePatientResponseSchema>;
+
+export const ConfirmPatientInviteRequestSchema = z.object({
+  email: NormalizedEmailSchema.optional(),
+});
+export type ConfirmPatientInviteRequest = z.infer<
+  typeof ConfirmPatientInviteRequestSchema
+>;
+
+export const PatientInviteActionResponseSchema = z.object({
+  patient: PatientSummarySchema,
+  inviteSent: z.boolean(),
+});
+export type PatientInviteActionResponse = z.infer<
+  typeof PatientInviteActionResponseSchema
+>;
+
+export const ValidatePatientInviteResponseSchema = z.discriminatedUnion('valid', [
+  z.object({
+    valid: z.literal(true),
+    patientFirstName: z.string(),
+    professionalName: z.string(),
+    expiresAt: z.string().datetime(),
+  }),
+  z.object({
+    valid: z.literal(false),
+    reason: z.enum(['EXPIRED', 'ALREADY_USED', 'SUPERSEDED', 'INVALID']),
+  }),
+]);
+export type ValidatePatientInviteResponse = z.infer<
+  typeof ValidatePatientInviteResponseSchema
+>;
+
+export const AcceptPatientInviteRequestSchema = z.object({
+  token: z.string().trim().min(16, 'Token de convite inválido.').max(256),
+  password: PasswordSchema,
+});
+export type AcceptPatientInviteRequest = z.infer<typeof AcceptPatientInviteRequestSchema>;
+
+export const AcceptPatientInviteResponseSchema = z.object({
+  activated: z.literal(true),
+  email: NormalizedEmailSchema,
+});
+export type AcceptPatientInviteResponse = z.infer<
+  typeof AcceptPatientInviteResponseSchema
+>;

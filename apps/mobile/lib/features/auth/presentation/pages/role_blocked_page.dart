@@ -19,10 +19,6 @@ class RoleBlockedPage extends ConsumerWidget {
           'Acesso pelo portal web',
           message,
         ),
-      AuthRequiresMfaUnsupported(:final message) => (
-          'Verificação em duas etapas ativa',
-          message,
-        ),
       _ => (
           'Acesso restrito no aplicativo',
           AuthErrorMapper.roleBlockedMessage,

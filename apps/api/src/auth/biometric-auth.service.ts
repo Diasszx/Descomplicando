@@ -22,7 +22,11 @@ import { buildAuthSessionResponse } from './auth-state.helper';
 import type { CurrentAuthUser } from './decorators/current-user.decorator';
 
 const CHALLENGE_TTL_MS = 2 * 60 * 1000; // 2 minutos
-const ALLOWED_BIOMETRIC_ROLES = new Set<string>(['PACIENTE', 'AUTONOMO']);
+const ALLOWED_BIOMETRIC_ROLES = new Set<string>([
+  'PACIENTE',
+  'AUTONOMO',
+  'PROFISSIONAL',
+]);
 
 @Injectable()
 export class BiometricAuthService {
@@ -69,7 +73,7 @@ export class BiometricAuthService {
       throw new ForbiddenException({
         statusCode: 403,
         code: 'BIOMETRIC_ROLE_NOT_ALLOWED',
-        message: 'Acesso biométrico mobile disponível apenas para contas de paciente e autônomo.',
+        message: 'Acesso biométrico mobile não disponível para contas administrativas.',
       });
     }
 

@@ -1,7 +1,10 @@
 import { createZodDto } from 'nestjs-zod';
 import {
+  AiConnectionAuditListResponseSchema,
+  AiConnectionsListResponseSchema,
   AuthSessionResponseSchema,
   BiometricCredentialResponseSchema,
+  ConfirmPatientInviteRequestSchema,
   CreateBiometricChallengeRequestSchema,
   CreateBiometricChallengeResponseSchema,
   CreatePatientRequestSchema,
@@ -15,6 +18,7 @@ import {
   GameSessionSummarySchema,
   HealthResponseSchema,
   MfaSetupResponseSchema,
+  PatientInviteActionResponseSchema,
   PatientsListResponseSchema,
   RecordGameAttemptRequestSchema,
   RegisterBiometricCredentialRequestSchema,
@@ -93,4 +97,17 @@ export class UnregisterNotificationDeviceRequestDto extends createZodDto(
 ) {}
 export class UpdateNotificationPreferencesRequestDto extends createZodDto(
   UpdateNotificationPreferencesRequestSchema,
+) {}
+
+export class ConfirmPatientInviteRequestDto extends createZodDto(
+  ConfirmPatientInviteRequestSchema,
+) {}
+export class PatientInviteActionResponseDto extends createZodDto(
+  PatientInviteActionResponseSchema,
+) {}
+export class AiConnectionsListResponseDto extends createZodDto(
+  AiConnectionsListResponseSchema,
+) {}
+export class AiConnectionAuditListResponseDto extends createZodDto(
+  AiConnectionAuditListResponseSchema,
 ) {}

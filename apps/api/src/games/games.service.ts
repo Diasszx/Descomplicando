@@ -38,6 +38,7 @@ export class GamesService {
           deletedAt: null,
           planReleases: {
             some: {
+              removedAt: null,
               plan: {
                 patientId: patient.id,
                 status: 'ACTIVE',
@@ -105,6 +106,7 @@ export class GamesService {
       const release = await this.prisma.therapeuticPlanGame.findFirst({
         where: {
           gameId: game.id,
+          removedAt: null,
           plan: {
             patientId: patient.id,
             status: 'ACTIVE',
@@ -299,7 +301,7 @@ export class GamesService {
     });
 
     const releases = await this.prisma.therapeuticPlanGame.findMany({
-      where: { planId },
+      where: { planId, removedAt: null },
       select: { gameId: true },
     });
 

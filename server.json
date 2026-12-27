@@ -1,0 +1,17 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Diasszx/fonogames-mcp",
+  "title": "FonoGames",
+  "description": "Conector MCP do FonoGames para fonoaudiólogos, pacientes e usuários autônomos.",
+  "version": "0.1.0",
+  "repository": {
+    "url": "https://github.com/Diasszx/Descomplicando",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://descomplicando.onrender.com/mcp"
+    }
+  ]
+}

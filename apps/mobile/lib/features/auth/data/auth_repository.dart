@@ -17,6 +17,7 @@ class AuthRepository {
     required this._firebaseGateway,
     required this._authClient,
     required this._sessionStorage,
+    this.dio,
     BiometricAuthGateway? biometricGateway,
     BiometricEnrollmentStorage? biometricStorage,
     DateTime Function()? clock,
@@ -28,6 +29,7 @@ class AuthRepository {
   final FirebaseAuthGateway _firebaseGateway;
   final AuthClient _authClient;
   final SessionStorage _sessionStorage;
+  final Dio? dio;
   final BiometricAuthGateway _biometricGateway;
   final BiometricEnrollmentStorage _biometricStorage;
   final DateTime Function() _clock;
@@ -264,6 +266,26 @@ class AuthRepository {
     return _authClient.getAuthMe();
   }
 
+  Future<MfaSetupResponseDto> setupMfa() {
+    return _authClient.setupMfa();
+  }
+
+  Future<AuthSessionResponseDto> verifyMfaCode(String code) async {
+    final normalized = code.replaceAll(RegExp(r'\D'), '');
+    if (dio != null) {
+      final response = await dio!.post<Map<String, Object?>>(
+        '/auth/mfa/verify',
+        data: <String, Object?>{'code': normalized},
+      );
+      if (response.data != null) {
+        return AuthSessionResponseDto.fromJson(response.data!);
+      }
+    } else {
+      await _authClient.authControllerVerifyMfa();
+    }
+    return _authClient.getAuthMe();
+  }
+
   /// Dispara recuperação de senha; trata `user-not-found` silenciosamente para manter resposta neutra.
   Future<void> sendPasswordReset({required String email}) async {
     final normalizedEmail = AuthValidators.normalizeEmail(email);
@@ -311,6 +333,7 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
     firebaseGateway: ref.watch(firebaseAuthGatewayProvider),
     authClient: ref.watch(authClientProvider),
     sessionStorage: ref.watch(sessionStorageProvider),
+    dio: ref.watch(dioProvider),
     biometricGateway: ref.watch(biometricAuthGatewayProvider),
     biometricStorage: ref.watch(biometricEnrollmentStorageProvider),
   );

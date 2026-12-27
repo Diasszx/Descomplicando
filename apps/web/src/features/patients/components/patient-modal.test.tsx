@@ -147,18 +147,20 @@ describe('PatientModal', () => {
     fireEvent.click(screen.getByRole('button', { name: /Salvar Paciente/i }));
 
     await waitFor(() => {
-      expect(mutateAsyncMock).toHaveBeenCalledWith({
-        name: 'Pedro Henrique',
-        birthDate: '2019-05-15',
-        ageGroup: 'Escolar (6-9)',
-        email: 'pedro.henrique@paciente.fonogames.com',
-        temporaryPassword: 'Fono@1234',
-        gameIds: [REAL_GAME_ID],
-        weeklyGoal: {
-          daysOfWeek: [],
-          reminderTime: null,
-        },
-      });
+      expect(mutateAsyncMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: 'Pedro Henrique',
+          birthDate: '2019-05-15',
+          ageGroup: 'Escolar (6-9)',
+          email: 'pedro.henrique@paciente.fonogames.com',
+          temporaryPassword: 'Fono@1234',
+          gameIds: [REAL_GAME_ID],
+          weeklyGoal: {
+            daysOfWeek: [],
+            reminderTime: null,
+          },
+        }),
+      );
     });
 
     expect(onCreated).toHaveBeenCalledTimes(1);

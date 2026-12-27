@@ -18,8 +18,12 @@ import 'package:retrofit/retrofit.dart'
         Headers,
         Path;
 
+import 'models/confirm_patient_invite_request_dto.dart'
+    show ConfirmPatientInviteRequestDto;
 import 'models/create_patient_request_dto.dart' show CreatePatientRequestDto;
 import 'models/create_patient_response_dto.dart' show CreatePatientResponseDto;
+import 'models/patient_invite_action_response_dto.dart'
+    show PatientInviteActionResponseDto;
 import 'models/patients_list_response_dto.dart' show PatientsListResponseDto;
 import 'models/update_patient_request_dto.dart' show UpdatePatientRequestDto;
 import 'models/update_patient_response_dto.dart' show UpdatePatientResponseDto;
@@ -317,6 +321,126 @@ abstract class PatientsClient {
     @Path('patientId') required String patientId,
     @Body() required UpdatePatientRequestDto body,
   });
+  Future<PatientInviteActionResponseDto> _confirmPatientInviteWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Token ID JWT emitido pelo Firebase Authentication",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String patientId,
+    required ConfirmPatientInviteRequestDto body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+    );
+    final response = await _transport.request<dynamic>(
+      "/patients/" + patientId.toString() + "/invite/confirm",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return PatientInviteActionResponseDto.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  /// Confirma (e opcionalmente corrige o e-mail) e envia o convite de ativação de paciente criado pela IA
+  @POST('/patients/{patientId}/invite/confirm')
+  @Headers({'Content-Type': 'application/json'})
+  Future<PatientInviteActionResponseDto> confirmPatientInvite({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Token ID JWT emitido pelo Firebase Authentication",
+        },
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Path('patientId') required String patientId,
+    @Body() required ConfirmPatientInviteRequestDto body,
+  });
+  Future<PatientInviteActionResponseDto> _resendPatientInviteWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Token ID JWT emitido pelo Firebase Authentication",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String patientId,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+    );
+    final response = await _transport.request<dynamic>(
+      "/patients/" + patientId.toString() + "/invite/resend",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return PatientInviteActionResponseDto.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  /// Reenvia o convite de ativação de paciente e invalida links anteriores
+  @POST('/patients/{patientId}/invite/resend')
+  Future<PatientInviteActionResponseDto> resendPatientInvite({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Token ID JWT emitido pelo Firebase Authentication",
+        },
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Path('patientId') required String patientId,
+  });
 }
 
 class _PatientsClientWithOptions extends _PatientsClient {
@@ -486,6 +610,77 @@ class _PatientsClientWithOptions extends _PatientsClient {
             options: options,
             patientId: patientId,
             body: body,
+          );
+  }
+
+  @override
+  Future<PatientInviteActionResponseDto> confirmPatientInvite({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Token ID JWT emitido pelo Firebase Authentication",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String patientId,
+    required ConfirmPatientInviteRequestDto body,
+  }) {
+    return options == null
+        ? super.confirmPatientInvite(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            patientId: patientId,
+            body: body,
+          )
+        : _confirmPatientInviteWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            patientId: patientId,
+            body: body,
+          );
+  }
+
+  @override
+  Future<PatientInviteActionResponseDto> resendPatientInvite({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Token ID JWT emitido pelo Firebase Authentication",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String patientId,
+  }) {
+    return options == null
+        ? super.resendPatientInvite(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            patientId: patientId,
+          )
+        : _resendPatientInviteWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            patientId: patientId,
           );
   }
 }

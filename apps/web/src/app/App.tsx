@@ -25,6 +25,9 @@ import { GamesCatalogPage } from '@/features/games/pages/games-catalog-page';
 import { GamePlayPage } from '@/features/games/pages/game-play-page';
 import { GameHistoryPage } from '@/features/games/pages/game-history-page';
 import { PatientsPage } from '@/features/patients/pages/patients-page';
+import { ActivateAccountPage } from '@/features/auth/pages/activate-account-page';
+import { ConnectAiConsentPage } from '@/features/ai-connections/pages/connect-ai-consent-page';
+import { AiConnectionsPage } from '@/features/ai-connections/pages/ai-connections-page';
 
 export function App() {
   return (
@@ -150,6 +153,23 @@ export function App() {
               element={
                 <RoleRouteGuard allowedRoles={['ADMIN', 'PROFISSIONAL', 'PACIENTE', 'AUTONOMO']}>
                   <GamePlayPage />
+                </RoleRouteGuard>
+              }
+            />
+            <Route path="/ativar-conta" element={<ActivateAccountPage />} />
+            <Route
+              path="/conectar-ia"
+              element={
+                <RoleRouteGuard allowedRoles={['PROFISSIONAL', 'PACIENTE', 'AUTONOMO']}>
+                  <ConnectAiConsentPage />
+                </RoleRouteGuard>
+              }
+            />
+            <Route
+              path="/configuracoes/conexoes-ia"
+              element={
+                <RoleRouteGuard allowedRoles={['PROFISSIONAL', 'PACIENTE', 'AUTONOMO']}>
+                  <AiConnectionsPage />
                 </RoleRouteGuard>
               }
             />

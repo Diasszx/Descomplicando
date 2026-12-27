@@ -1,17 +1,22 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../features/ai_connections/presentation/pages/ai_connections_page.dart';
 import '../features/auth/application/auth_controller.dart';
 import '../features/auth/domain/auth_state.dart';
 import '../features/auth/presentation/pages/force_change_password_page.dart';
 import '../features/auth/presentation/pages/forgot_password_page.dart';
 import '../features/auth/presentation/pages/login_page.dart';
+import '../features/auth/presentation/pages/mfa_setup_page.dart';
+import '../features/auth/presentation/pages/mfa_verify_page.dart';
 import '../features/auth/presentation/pages/role_blocked_page.dart';
 import '../features/auth/presentation/pages/splash_auth_page.dart';
 import '../features/auth/presentation/pages/verify_email_page.dart';
 import '../features/games/presentation/pages/game_detail_page.dart';
 import '../features/games/presentation/pages/game_play_page.dart';
 import '../features/shell/presentation/pages/patient_shell_page.dart';
+import '../features/shell/presentation/pages/professional_shell_page.dart';
+import '../core/api/generated/api.dart';
 
 class _AuthRouterRefreshNotifier extends ChangeNotifier {
   void notify() => notifyListeners();
@@ -41,16 +46,21 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           (location == '/login' || location == '/forgot-password')
               ? null
               : '/login',
-        AuthRoleBlocked() || AuthRequiresMfaUnsupported() =>
+        AuthRoleBlocked() =>
           location == '/role-blocked' ? null : '/role-blocked',
         AuthRequiresEmailVerification() =>
           location == '/verify-email' ? null : '/verify-email',
         AuthRequiresPasswordChange() =>
           location == '/change-password' ? null : '/change-password',
-        AuthAuthenticated() =>
-          (location == '/shell' || location.startsWith('/games/'))
-              ? null
-              : '/shell',
+        AuthRequiresMfaSetup() =>
+          location == '/mfa/setup' ? null : '/mfa/setup',
+        AuthRequiresMfaVerify() =>
+          location == '/mfa/verify' ? null : '/mfa/verify',
+        AuthAuthenticated() => (location == '/shell' ||
+                location == '/conexoes-ia' ||
+                location.startsWith('/games/'))
+            ? null
+            : '/shell',
       };
     },
     routes: [
@@ -75,12 +85,32 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const ForceChangePasswordPage(),
       ),
       GoRoute(
+        path: '/mfa/setup',
+        builder: (context, state) => const MfaSetupPage(),
+      ),
+      GoRoute(
+        path: '/mfa/verify',
+        builder: (context, state) => const MfaVerifyPage(),
+      ),
+      GoRoute(
         path: '/role-blocked',
         builder: (context, state) => const RoleBlockedPage(),
       ),
       GoRoute(
         path: '/shell',
-        builder: (context, state) => const PatientShellPage(),
+        builder: (context, state) {
+          final authState = ref.read(authControllerProvider);
+          if (authState is AuthAuthenticated &&
+              authState.session.user.role ==
+                  AuthSessionResponseDtoUserRole.profissional) {
+            return const ProfessionalShellPage();
+          }
+          return const PatientShellPage();
+        },
+      ),
+      GoRoute(
+        path: '/conexoes-ia',
+        builder: (context, state) => const AiConnectionsPage(),
       ),
       GoRoute(
         path: '/games/:slug',

@@ -186,10 +186,11 @@ void main() {
     });
   });
 
-  group('US3 — Restrição de perfis ADMIN/PROFISSIONAL, conta inativa e MFA', () {
-    test('bloqueia PROFISSIONAL e limpa cofre imediatamente', () async {
+  group('US1 (010) — Acesso PROFISSIONAL com MFA, bloqueio exclusivo de ADMIN e conta inativa', () {
+    test('permite PROFISSIONAL e direciona para MFA_VERIFY quando pendente', () async {
       authClient.syncResponse = buildSessionDto(
         role: AuthSessionResponseDtoUserRole.profissional,
+        nextStep: AuthSessionResponseDtoNextStep.mfaVerify,
       );
       final container = createContainer();
       addTearDown(container.dispose);
@@ -199,9 +200,8 @@ void main() {
             password: 'Password123',
           );
 
-      expect(container.read(authControllerProvider), isA<AuthRoleBlocked>());
-      expect(storage.token, isNull);
-      expect(firebaseGateway.signOutCalls, 1);
+      expect(container.read(authControllerProvider), isA<AuthRequiresMfaVerify>());
+      expect(storage.token, isNotNull);
     });
 
     test('bloqueia ADMIN e limpa cofre imediatamente', () async {
@@ -236,7 +236,7 @@ void main() {
       expect(firebaseGateway.signOutCalls, 1);
     });
 
-    test('bloqueia com segurança quando MFA opcional está pendente', () async {
+    test('conduz para tela nativa MFA_VERIFY quando MFA opcional está pendente', () async {
       authClient.syncResponse = buildSessionDto(
         nextStep: AuthSessionResponseDtoNextStep.mfaVerify,
       );
@@ -250,9 +250,9 @@ void main() {
 
       expect(
         container.read(authControllerProvider),
-        isA<AuthRequiresMfaUnsupported>(),
+        isA<AuthRequiresMfaVerify>(),
       );
-      expect(storage.token, isNull);
+      expect(storage.token, isNotNull);
     });
   });
 }
