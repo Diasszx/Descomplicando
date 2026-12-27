@@ -204,7 +204,7 @@ export const DashboardView: React.FC = () => {
               <span className="flex flex-1 items-center justify-between gap-2 min-w-0 animate-in fade-in duration-200">
                 <span className="truncate">{item.label}</span>
                 {item.id === 'patients' && (
-                  <span className="inline-flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded-full bg-sidebar-foreground/20 px-1.5 text-[10px] font-bold text-sidebar-foreground tabular-nums">
+                  <span className="inline-flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded-full bg-warm-amber px-1.5 text-[10px] font-bold text-warm-amber-foreground tabular-nums">
                     {patients.length}
                   </span>
                 )}
@@ -383,7 +383,7 @@ export const DashboardView: React.FC = () => {
                           {patient.name}
                         </h3>
                         {isSelected && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-highlight px-2 py-0.5 text-[10px] font-bold text-highlight-foreground shrink-0">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-warm-amber px-2 py-0.5 text-[10px] font-bold text-warm-amber-foreground shrink-0">
                             Selecionado
                           </span>
                         )}
@@ -391,7 +391,14 @@ export const DashboardView: React.FC = () => {
                       <p className="text-[11px] text-patient-dark-muted mt-0.5 font-medium">
                         {formatPatientAgeLabel(patient.birthDate)} • {patient.ageGroup}
                       </p>
-                      <span className="inline-block mt-1.5 text-[10px] px-2.5 py-0.5 rounded-full bg-patient-dark-foreground/15 border border-patient-dark-foreground/15 text-patient-dark-foreground font-semibold">
+                      <span
+                        className={cn(
+                          'inline-block mt-1.5 text-[10px] px-2.5 py-0.5 rounded-full border font-semibold',
+                          patient.activePlanStatus === 'ACTIVE'
+                            ? 'bg-warm-amber/15 border-warm-amber/40 text-warm-amber'
+                            : 'bg-patient-dark-foreground/15 border-patient-dark-foreground/15 text-patient-dark-foreground',
+                        )}
+                      >
                         Plano {planStatusLabel}
                       </span>
                     </div>
@@ -457,7 +464,7 @@ export const DashboardView: React.FC = () => {
                     </div>
                   </div>
                   <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-patient-dark-foreground/15 border border-patient-dark-foreground/10 px-2.5 py-0.5 text-[10px] font-semibold text-patient-dark-foreground">
-                    <Gamepad2 className="h-3 w-3 text-highlight" aria-hidden="true" />
+                    <Gamepad2 className="h-3 w-3 text-warm-coral" aria-hidden="true" />
                     {patient.releasedGames.length}{' '}
                     {patient.releasedGames.length === 1 ? 'jogo' : 'jogos'}
                   </span>
@@ -510,7 +517,7 @@ export const DashboardView: React.FC = () => {
           >
             <Bell className="w-4 h-4" aria-hidden="true" />
             <span
-              className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-highlight ring-2 ring-topbar"
+              className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-warm-coral ring-2 ring-topbar"
               aria-hidden="true"
             />
           </button>

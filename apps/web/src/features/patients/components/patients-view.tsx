@@ -238,7 +238,7 @@ export const PatientsView: React.FC<PatientsViewProps> = ({ onNavigateToGames })
                           {patient.name}
                         </h2>
                         {isSelected && (
-                          <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-highlight text-highlight-foreground font-bold shrink-0">
+                          <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-warm-amber text-warm-amber-foreground font-bold shrink-0">
                             <UserCheck className="w-3 h-3" aria-hidden="true" /> Ativo
                           </span>
                         )}
@@ -248,7 +248,13 @@ export const PatientsView: React.FC<PatientsViewProps> = ({ onNavigateToGames })
                       </p>
                     </div>
 
-                    <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-patient-dark-foreground/15 border border-patient-dark-foreground/15 text-patient-dark-foreground font-semibold shrink-0">
+                    <span
+                      className={`text-[10px] px-2.5 py-0.5 rounded-full border font-semibold shrink-0 ${
+                        patient.activePlanStatus === 'ACTIVE'
+                          ? 'bg-warm-amber/15 border-warm-amber/40 text-warm-amber'
+                          : 'bg-patient-dark-foreground/15 border-patient-dark-foreground/15 text-patient-dark-foreground'
+                      }`}
+                    >
                       Plano {planStatusLabel}
                     </span>
                   </div>

@@ -79,7 +79,7 @@ export function RoleHomeShell({
               <span className="flex flex-1 items-center justify-between gap-2 min-w-0">
                 <span className="truncate">{item.label}</span>
                 {typeof item.badge === 'number' && (
-                  <span className="inline-flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded-full bg-sidebar-foreground/20 px-1.5 text-[10px] font-bold text-sidebar-foreground tabular-nums">
+                  <span className="inline-flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded-full bg-warm-amber px-1.5 text-[10px] font-bold text-warm-amber-foreground tabular-nums">
                     {item.badge}
                   </span>
                 )}

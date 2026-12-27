@@ -57,6 +57,24 @@
     --brand-light-subtle: 195 65% 94%;
     --brand-light-foreground: 0 0% 100%;
 
+    /* Paleta Quente Tera (Terracota / Coral Suave #E86F52 + Âmbar Dourado #F2A93B + Pêssego Claro #FDF0E8) */
+    --warm-coral: 12 77% 62%;
+    --warm-coral-hover: 11 66% 54%;
+    --warm-coral-strong: 10 61% 47%;
+    --warm-coral-foreground: 0 0% 100%;
+    --warm-coral-subtle: 23 84% 95%;
+    --warm-coral-subtle-foreground: 12 65% 36%;
+
+    --warm-amber: 36 87% 59%;
+    --warm-amber-hover: 36 74% 51%;
+    --warm-amber-foreground: 197 78% 18%;
+    --warm-amber-subtle: 40 92% 95%;
+    --warm-amber-subtle-foreground: 35 85% 30%;
+
+    --warm-peach: 23 84% 95%;
+    --warm-peach-border: 23 71% 85%;
+    --warm-peach-foreground: 12 58% 36%;
+
     /* Superfície Escura (Topbar / Sidebar #0A4054 → #083A4F) */
     --surface-dark: 196 79% 18%;
     --surface-dark-end: 198 82% 17%;
@@ -180,6 +198,23 @@
     --brand-light-subtle: 196 52% 20%;
     --brand-light-foreground: 198 76% 10%;
 
+    --warm-coral: 12 80% 66%;
+    --warm-coral-hover: 11 76% 58%;
+    --warm-coral-strong: 11 72% 52%;
+    --warm-coral-foreground: 0 0% 100%;
+    --warm-coral-subtle: 14 45% 20%;
+    --warm-coral-subtle-foreground: 20 88% 82%;
+
+    --warm-amber: 36 90% 62%;
+    --warm-amber-hover: 36 85% 54%;
+    --warm-amber-foreground: 197 78% 14%;
+    --warm-amber-subtle: 36 45% 20%;
+    --warm-amber-subtle-foreground: 40 90% 80%;
+
+    --warm-peach: 18 42% 19%;
+    --warm-peach-border: 18 48% 32%;
+    --warm-peach-foreground: 23 86% 84%;
+
     --surface-dark: 198 76% 12%;
     --surface-dark-end: 199 80% 10%;
     --surface-dark-foreground: 198 30% 95%;
@@ -296,6 +331,7 @@
     background-color: hsl(var(--primary));
     background-image:
       radial-gradient(circle at 82% 20%, hsl(var(--highlight) / 0.28) 0%, transparent 45%),
+      radial-gradient(circle at 86% 80%, hsl(var(--warm-coral) / 0.22) 0%, transparent 44%),
       radial-gradient(circle at 12% 88%, hsl(var(--surface-dark) / 0.45) 0%, transparent 48%),
       linear-gradient(
         125deg,

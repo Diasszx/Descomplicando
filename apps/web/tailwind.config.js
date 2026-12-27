@@ -53,6 +53,28 @@ export default {
             foreground: 'hsl(var(--brand-amber-foreground))',
           },
         },
+        warm: {
+          coral: {
+            DEFAULT: 'hsl(var(--warm-coral))',
+            hover: 'hsl(var(--warm-coral-hover))',
+            strong: 'hsl(var(--warm-coral-strong))',
+            foreground: 'hsl(var(--warm-coral-foreground))',
+            subtle: 'hsl(var(--warm-coral-subtle))',
+            'subtle-foreground': 'hsl(var(--warm-coral-subtle-foreground))',
+          },
+          amber: {
+            DEFAULT: 'hsl(var(--warm-amber))',
+            hover: 'hsl(var(--warm-amber-hover))',
+            foreground: 'hsl(var(--warm-amber-foreground))',
+            subtle: 'hsl(var(--warm-amber-subtle))',
+            'subtle-foreground': 'hsl(var(--warm-amber-subtle-foreground))',
+          },
+          peach: {
+            DEFAULT: 'hsl(var(--warm-peach))',
+            border: 'hsl(var(--warm-peach-border))',
+            foreground: 'hsl(var(--warm-peach-foreground))',
+          },
+        },
         secondary: {
           DEFAULT: 'hsl(var(--secondary))',
           foreground: 'hsl(var(--secondary-foreground))',

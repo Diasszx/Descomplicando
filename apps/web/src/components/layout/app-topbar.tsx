@@ -179,9 +179,9 @@ export const AppTopbar: React.FC<AppTopbarProps> = ({
             <div
               role="status"
               aria-live="polite"
-              className="hidden lg:inline-flex items-center gap-2 rounded-full border border-highlight/55 bg-patient-dark-surface/80 px-3 py-1 text-xs text-topbar-foreground min-w-0"
+              className="hidden lg:inline-flex items-center gap-2 rounded-full border border-warm-amber/55 bg-patient-dark-surface/80 px-3 py-1 text-xs text-topbar-foreground min-w-0"
             >
-              <span className="h-2 w-2 shrink-0 rounded-full bg-highlight" aria-hidden="true" />
+              <span className="h-2 w-2 shrink-0 rounded-full bg-warm-amber" aria-hidden="true" />
               <span className="text-topbar-muted">Paciente:</span>
               <span className="max-w-[150px] truncate font-semibold">{selectedPatient.name}</span>
               <button
@@ -217,7 +217,7 @@ export const AppTopbar: React.FC<AppTopbarProps> = ({
                 {isDark ? (
                   <Moon className="h-3.5 w-3.5 text-cta-light-icon" aria-hidden="true" />
                 ) : (
-                  <Sun className="h-3.5 w-3.5 text-cta-light-icon" aria-hidden="true" />
+                  <Sun className="h-3.5 w-3.5 text-warm-amber" aria-hidden="true" />
                 )}
               </span>
             </button>
@@ -328,7 +328,7 @@ export const AppTopbar: React.FC<AppTopbarProps> = ({
                     )}
                   </span>
                   <span
-                    className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-highlight ring-2 ring-topbar"
+                    className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-warm-amber ring-2 ring-topbar"
                     aria-hidden="true"
                   />
                 </span>
@@ -409,7 +409,7 @@ export const AppTopbar: React.FC<AppTopbarProps> = ({
                         <CreditCard className="h-4 w-4 text-primary" aria-hidden="true" />
                         <span>Ver plano</span>
                       </span>
-                      <span className="rounded-full bg-highlight-subtle px-2 py-0.5 text-[10px] font-bold text-highlight-foreground">
+                      <span className="rounded-full border border-warm-amber/35 bg-warm-amber-subtle px-2 py-0.5 text-[10px] font-bold text-warm-amber-subtle-foreground">
                         Ativo
                       </span>
                     </button>

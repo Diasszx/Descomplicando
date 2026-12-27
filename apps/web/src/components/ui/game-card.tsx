@@ -97,14 +97,14 @@ export const GameCard = React.forwardRef<HTMLDivElement, GameCardProps>(
               className={cn(
                 'absolute top-2.5 left-2.5 z-10 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold tracking-wide shadow-sm backdrop-blur-xs',
                 kindBadge === 'Exercício'
-                  ? 'bg-patient-dark text-patient-dark-foreground border border-highlight/50'
+                  ? 'bg-warm-coral-strong text-warm-coral-foreground border border-warm-peach/35'
                   : 'bg-primary text-primary-foreground border border-topbar-foreground/20',
               )}
             >
               {kindBadge === 'Exercício' ? (
-                <Mic className="h-3.5 w-3.5 shrink-0 text-highlight" aria-hidden="true" />
+                <Mic className="h-3.5 w-3.5 shrink-0 text-warm-amber-subtle" aria-hidden="true" />
               ) : (
-                <Gamepad2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <Gamepad2 className="h-3.5 w-3.5 shrink-0 text-warm-amber" aria-hidden="true" />
               )}
               <span>{kindBadge}</span>
             </span>
@@ -152,7 +152,7 @@ export const GameCard = React.forwardRef<HTMLDivElement, GameCardProps>(
               {skills.map((skill) => (
                 <span
                   key={skill}
-                  className="inline-flex items-center rounded-full bg-accent text-accent-foreground border border-border/70 px-2.5 py-0.5 text-[11px] font-semibold leading-tight"
+                  className="inline-flex items-center rounded-full bg-warm-peach text-warm-peach-foreground border border-warm-peach-border px-2.5 py-0.5 text-[11px] font-semibold leading-tight"
                 >
                   {skill}
                 </span>

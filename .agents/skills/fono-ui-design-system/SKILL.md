@@ -50,6 +50,9 @@ Este documento é a especificação canônica do **Design System** da **FonoGame
 | **Status Fácil / Positivo** | Verde Clínico (`#1cb533`) | `--status-easy: 129 78% 40%` | `text-status-easy`, `border-status-easy` | `fonoExt.statusEasy` | Nível fácil, sucesso e borda 3D do botão `highlight` |
 | **Status Médio** | Âmbar (`#b27c34`) | `--status-medium: 38 55% 45%` | `text-status-medium` | `fonoExt.statusMedium` | Nível médio / atenção |
 | **Status Difícil / Erro** | Vermelho (`#ef4444`) | `--destructive: 0 84.2% 60.2%` | `bg-destructive`, `text-destructive` | `colorScheme.error` | Erros de validação e ações destrutivas |
+| **Quente Coral / Terracota** | Coral Suave (`#E86F52`) | `--warm-coral` / `--warm-coral-strong` | `bg-warm-coral`, `bg-warm-coral-strong`, `text-warm-coral` | `warm.coral` | Selo *Exercício*, indicador de notificações e detalhes da ilustração |
+| **Quente Âmbar Dourado** | Âmbar Dourado (`#F2A93B`) | `--warm-amber` / `--warm-amber-subtle` | `bg-warm-amber`, `text-warm-amber`, `bg-warm-amber-subtle` | `warm.amber` | Badges *Ativo*/*Selecionado*, contadores da sidebar e detalhes da ilustração |
+| **Quente Pêssego Claro** | Pêssego Claro (`#FDF0E8`) | `--warm-peach` / `--warm-peach-border` | `bg-warm-peach`, `border-warm-peach-border`, `text-warm-peach-foreground` | `warm.peach` | Tags de habilidades trabalhadas e badges suaves |
 
 ### Arquitetura de Shell & Hero Banner (Tera)
 - **Fundo Geral (`bg-background`)**: Cinza-Azulado muito claro (`#F4F7F9`) em Light Mode e Petróleo Profundo em Dark Mode.

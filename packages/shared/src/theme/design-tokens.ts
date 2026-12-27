@@ -61,6 +61,23 @@ export interface ColorPalette {
     readonly lightForeground: string;
   };
 
+  readonly warm: {
+    readonly coral: string;
+    readonly coralHover: string;
+    readonly coralStrong: string;
+    readonly coralForeground: string;
+    readonly coralSubtle: string;
+    readonly coralSubtleForeground: string;
+    readonly amber: string;
+    readonly amberHover: string;
+    readonly amberForeground: string;
+    readonly amberSubtle: string;
+    readonly amberSubtleForeground: string;
+    readonly peach: string;
+    readonly peachBorder: string;
+    readonly peachForeground: string;
+  };
+
   readonly topbar: {
     readonly bg: string;
     readonly foreground: string;
@@ -139,6 +156,23 @@ export const lightPalette: ColorPalette = {
     lightHover: '#118fb0',
     lightSubtle: '#e5f5fa',
     lightForeground: '#ffffff',
+  },
+
+  warm: {
+    coral: '#e86f52',
+    coralHover: '#d65a3d',
+    coralStrong: '#c1462e',
+    coralForeground: '#ffffff',
+    coralSubtle: '#fdf0e8',
+    coralSubtleForeground: '#97361e',
+    amber: '#f2a93b',
+    amberHover: '#de9324',
+    amberForeground: '#0a3d52',
+    amberSubtle: '#fef6e6',
+    amberSubtleForeground: '#8c560b',
+    peach: '#fdf0e8',
+    peachBorder: '#f4d3be',
+    peachForeground: '#913b27',
   },
 
   topbar: {
@@ -250,6 +284,23 @@ export const darkPalette: ColorPalette = {
     lightHover: '#1298b8',
     lightSubtle: '#183f4d',
     lightForeground: '#07222d',
+  },
+
+  warm: {
+    coral: '#ee8063',
+    coralHover: '#e56847',
+    coralStrong: '#dc5834',
+    coralForeground: '#ffffff',
+    coralSubtle: '#4a261c',
+    coralSubtleForeground: '#f9cbb6',
+    amber: '#f6b846',
+    amberHover: '#e8a223',
+    amberForeground: '#083141',
+    amberSubtle: '#4a361c',
+    amberSubtleForeground: '#f8dca0',
+    peach: '#452b1c',
+    peachBorder: '#79462a',
+    peachForeground: '#f9d4be',
   },
 
   topbar: {
