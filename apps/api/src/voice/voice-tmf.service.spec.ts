@@ -14,8 +14,10 @@ const PROFESSIONAL_USER: CurrentAuthUser = {
   mustChangePassword: false,
   mfaEnabled: true,
   mfaRequired: false,
+  mfaVerifiedForCurrentLogin: true,
+  firebaseAuthTime: 1000,
+  nextStep: 'READY',
   lastLoginAt: null,
-  authTime: 1000,
 };
 
 const PATIENT_USER: CurrentAuthUser = {
@@ -29,8 +31,10 @@ const PATIENT_USER: CurrentAuthUser = {
   mustChangePassword: false,
   mfaEnabled: false,
   mfaRequired: false,
+  mfaVerifiedForCurrentLogin: true,
+  firebaseAuthTime: 1000,
+  nextStep: 'READY',
   lastLoginAt: null,
-  authTime: 1000,
 };
 
 const OTHER_PROF_USER: CurrentAuthUser = {
@@ -42,8 +46,31 @@ const OTHER_PROF_USER: CurrentAuthUser = {
 describe('VoiceTmfService', () => {
   const now = new Date('2026-12-27T12:00:00.000Z');
 
-  function createPrismaMock() {
-    const prisma = {
+  interface PrismaMockShape {
+    patient: { findFirst: jest.Mock };
+    professional: { findFirst: jest.Mock };
+    voiceTmfPrescription: {
+      updateMany: jest.Mock;
+      create: jest.Mock;
+      findFirst: jest.Mock;
+      findUnique: jest.Mock;
+    };
+    voiceTmfSession: {
+      create: jest.Mock;
+      findFirst: jest.Mock;
+      update: jest.Mock;
+      findMany: jest.Mock;
+    };
+    voiceTmfAttempt: {
+      upsert: jest.Mock;
+      findMany: jest.Mock;
+      findUnique: jest.Mock;
+    };
+    $transaction: jest.Mock;
+  }
+
+  function createPrismaMock(): PrismaMockShape {
+    const prisma: PrismaMockShape = {
       patient: { findFirst: jest.fn() },
       professional: { findFirst: jest.fn() },
       voiceTmfPrescription: {
@@ -63,8 +90,11 @@ describe('VoiceTmfService', () => {
         findMany: jest.fn(),
         findUnique: jest.fn(),
       },
-      $transaction: jest.fn((cb: (tx: unknown) => Promise<unknown>) => cb(prisma)),
+      $transaction: jest.fn(),
     };
+    prisma.$transaction.mockImplementation((cb: (tx: PrismaMockShape) => Promise<unknown>) =>
+      cb(prisma),
+    );
     return prisma;
   }
 
@@ -139,11 +169,13 @@ describe('VoiceTmfService', () => {
       maxDurationSeconds: 15,
       intervalSeconds: 5,
     });
-    prisma.voiceTmfSession.create.mockImplementation(async ({ data }) => ({
-      id: '66666666-6666-4666-8666-666666666666',
-      ...data,
-      startedAt: now,
-    }));
+    prisma.voiceTmfSession.create.mockImplementation(
+      async ({ data }: { data: Record<string, unknown> }) => ({
+        id: '66666666-6666-4666-8666-666666666666',
+        ...data,
+        startedAt: now,
+      }),
+    );
 
     const service = new VoiceTmfService(prisma as unknown as PrismaService);
     const result = await service.startSession(PATIENT_USER, {
@@ -191,16 +223,18 @@ describe('VoiceTmfService', () => {
       aboveMaxCount: 0,
     });
 
-    prisma.voiceTmfAttempt.upsert.mockImplementation(async ({ create }) => ({
-      id: '77777777-7777-4777-8777-777777777777',
-      sessionId: create.sessionId,
-      attemptNumber: create.attemptNumber,
-      durationMs: create.durationMs,
-      evaluationStatus: create.evaluationStatus,
-      audioMimeType: create.audioMimeType,
-      audioSizeBytes: create.audioSizeBytes,
-      createdAt: now,
-    }));
+    prisma.voiceTmfAttempt.upsert.mockImplementation(
+      async ({ create }: { create: Record<string, unknown> }) => ({
+        id: '77777777-7777-4777-8777-777777777777',
+        sessionId: create.sessionId,
+        attemptNumber: create.attemptNumber,
+        durationMs: create.durationMs,
+        evaluationStatus: create.evaluationStatus,
+        audioMimeType: create.audioMimeType,
+        audioSizeBytes: create.audioSizeBytes,
+        createdAt: now,
+      }),
+    );
 
     const service = new VoiceTmfService(prisma as unknown as PrismaService);
     const attempt = await service.recordAttempt(PATIENT_USER, '66666666-6666-4666-8666-666666666666', {
@@ -219,26 +253,28 @@ describe('VoiceTmfService', () => {
       { ...attempt, createdAt: now, attemptNumber: 2, durationMs: 12000, evaluationStatus: 'WITHIN_RANGE' },
       { ...attempt, createdAt: now, attemptNumber: 3, durationMs: 17500, evaluationStatus: 'ABOVE_MAX' },
     ]);
-    prisma.voiceTmfSession.update.mockImplementation(async ({ data }) => ({
-      id: '66666666-6666-4666-8666-666666666666',
-      prescriptionId: null,
-      patientId: '33333333-3333-4333-8333-333333333333',
-      patient: {
-        id: '33333333-3333-4333-8333-333333333333',
-        name: 'Lucas',
-        userId: PATIENT_USER.id,
-        professionalId: '44444444-4444-4444-8444-444444444444',
-      },
-      executedByUserId: PATIENT_USER.id,
-      origin: 'CASA_REMOTO',
-      targetPhoneme: 'A',
-      repetitions: 3,
-      minDurationSeconds: 8,
-      maxDurationSeconds: 15,
-      intervalSeconds: 5,
-      startedAt: now,
-      ...data,
-    }));
+    prisma.voiceTmfSession.update.mockImplementation(
+      async ({ data }: { data: Record<string, unknown> }) => ({
+        id: '66666666-6666-4666-8666-666666666666',
+        prescriptionId: null,
+        patientId: '33333333-3333-4333-8333-333333333333',
+        patient: {
+          id: '33333333-3333-4333-8333-333333333333',
+          name: 'Lucas',
+          userId: PATIENT_USER.id,
+          professionalId: '44444444-4444-4444-8444-444444444444',
+        },
+        executedByUserId: PATIENT_USER.id,
+        origin: 'CASA_REMOTO',
+        targetPhoneme: 'A',
+        repetitions: 3,
+        minDurationSeconds: 8,
+        maxDurationSeconds: 15,
+        intervalSeconds: 5,
+        startedAt: now,
+        ...data,
+      }),
+    );
 
     const summary = await service.finishSession(
       PATIENT_USER,

@@ -224,7 +224,7 @@ export class VoiceTmfService {
   }
 
   private decodeAudioPayload(audioBase64: string, audioMimeType: string): {
-    buffer: Buffer;
+    bytes: Uint8Array<ArrayBuffer>;
     mimeType: string;
   } {
     const cleaned = audioBase64.includes(',') ? (audioBase64.split(',').pop() ?? '') : audioBase64;
@@ -238,7 +238,8 @@ export class VoiceTmfService {
     }
 
     const mimeType = normalizeAudioMimeType(audioMimeType);
-    return { buffer, mimeType };
+    const bytes: Uint8Array<ArrayBuffer> = Uint8Array.from(buffer);
+    return { bytes, mimeType };
   }
 
   async upsertPrescription(
@@ -463,15 +464,15 @@ export class VoiceTmfService {
       );
     }
 
-    let audioBuffer: Buffer | null = null;
+    let audioBytes: Uint8Array<ArrayBuffer> | null = null;
     let audioMimeType: string | null = null;
     let audioSizeBytes = 0;
 
     if (body.audioBase64 && body.audioMimeType) {
       const decoded = this.decodeAudioPayload(body.audioBase64, body.audioMimeType);
-      audioBuffer = decoded.buffer;
+      audioBytes = decoded.bytes;
       audioMimeType = decoded.mimeType;
-      audioSizeBytes = decoded.buffer.length;
+      audioSizeBytes = decoded.bytes.byteLength;
     }
 
     const evaluationStatus = evaluateTmfDuration(
@@ -492,14 +493,14 @@ export class VoiceTmfService {
         attemptNumber: body.attemptNumber,
         durationMs: body.durationMs,
         evaluationStatus,
-        audioData: audioBuffer,
+        audioData: audioBytes,
         audioMimeType,
         audioSizeBytes,
       },
       update: {
         durationMs: body.durationMs,
         evaluationStatus,
-        audioData: audioBuffer,
+        audioData: audioBytes,
         audioMimeType,
         audioSizeBytes,
       },

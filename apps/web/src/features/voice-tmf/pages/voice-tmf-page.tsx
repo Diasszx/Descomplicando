@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { Link } from 'react-router-dom';
+import axios from 'axios';
 import { toast } from 'sonner';
 import { ArrowLeft, Loader2, Mic, Play } from 'lucide-react';
 import type {
@@ -24,6 +25,22 @@ import {
 } from '../hooks/use-voice-tmf';
 
 type TmfViewStage = 'config' | 'execute' | 'summary';
+
+function extractVoiceErrorMessage(error: unknown, fallback: string): string {
+  if (axios.isAxiosError(error)) {
+    if (error.response?.status === 404) {
+      return 'O endpoint de Tempo Máximo de Fonação ainda não está disponível na API (aguarde o deploy concluir ou reinicie o servidor local).';
+    }
+    const data = error.response?.data as { message?: unknown } | undefined;
+    if (typeof data?.message === 'string' && data.message.trim().length > 0) {
+      return data.message;
+    }
+    if (Array.isArray(data?.message) && typeof data.message[0] === 'string') {
+      return data.message[0];
+    }
+  }
+  return fallback;
+}
 
 export function VoiceTmfPage() {
   const { session } = useAuth();
@@ -58,8 +75,10 @@ export function VoiceTmfPage() {
       setActiveSession(started);
       setSummary(null);
       setStage('execute');
-    } catch {
-      setPageError('Não foi possível iniciar o teste agora. Tente novamente.');
+    } catch (error) {
+      setPageError(
+        extractVoiceErrorMessage(error, 'Não foi possível iniciar o teste agora. Tente novamente.'),
+      );
     }
   };
 
@@ -75,8 +94,10 @@ export function VoiceTmfPage() {
       toast.success(
         `Prescrição de TMF (letra ${config.targetPhoneme}) salva para ${selectedPatient.name}!`,
       );
-    } catch {
-      setPageError('Não foi possível salvar a prescrição para este paciente.');
+    } catch (error) {
+      setPageError(
+        extractVoiceErrorMessage(error, 'Não foi possível salvar a prescrição para este paciente.'),
+      );
     }
   };
 
@@ -87,8 +108,10 @@ export function VoiceTmfPage() {
       setActiveSession(started);
       setSummary(null);
       setStage('execute');
-    } catch {
-      setPageError('Não foi possível iniciar seu exercício prescrito agora.');
+    } catch (error) {
+      setPageError(
+        extractVoiceErrorMessage(error, 'Não foi possível iniciar seu exercício prescrito agora.'),
+      );
     }
   };
 

@@ -57,56 +57,59 @@ export const TmfExecutionStep: React.FC<TmfExecutionStepProps> = ({
     return () => window.clearTimeout(timer);
   }, [restSecondsLeft]);
 
-  const submitRecordedAttempt = async (recorded: RecordedAudioResult, attemptNumber: number) => {
-    setUploadError(null);
-    setPendingRetry(null);
-    try {
-      const saved = await recordAttemptMutation.mutateAsync({
-        sessionId: session.sessionId,
-        payload: {
-          attemptNumber,
-          durationMs: recorded.durationMs,
-          ...(recorded.base64
-            ? {
-                audioBase64: recorded.base64,
-                audioMimeType: recorded.mimeType,
-              }
-            : {}),
-        },
-      });
-
-      const nextList = [
-        ...completedAttempts.filter((a) => a.attemptNumber !== attemptNumber),
-        saved,
-      ].sort((a, b) => a.attemptNumber - b.attemptNumber);
-      setCompletedAttempts(nextList);
-
-      if (attemptNumber >= session.repetitions) {
-        const summary = await finishSessionMutation.mutateAsync({
+  const submitRecordedAttempt = React.useCallback(
+    async (recorded: RecordedAudioResult, attemptNumber: number) => {
+      setUploadError(null);
+      setPendingRetry(null);
+      try {
+        const saved = await recordAttemptMutation.mutateAsync({
           sessionId: session.sessionId,
-          payload: { status: 'COMPLETED' },
+          payload: {
+            attemptNumber,
+            durationMs: recorded.durationMs,
+            ...(recorded.base64
+              ? {
+                  audioBase64: recorded.base64,
+                  audioMimeType: recorded.mimeType,
+                }
+              : {}),
+          },
         });
-        onComplete(summary);
-      } else {
-        setCurrentAttempt(attemptNumber + 1);
-        recorder.resetTimer();
-        if (session.intervalSeconds > 0) {
-          setRestSecondsLeft(session.intervalSeconds);
+
+        setCompletedAttempts((prev) =>
+          [...prev.filter((a) => a.attemptNumber !== attemptNumber), saved].sort(
+            (a, b) => a.attemptNumber - b.attemptNumber,
+          ),
+        );
+
+        if (attemptNumber >= session.repetitions) {
+          const summary = await finishSessionMutation.mutateAsync({
+            sessionId: session.sessionId,
+            payload: { status: 'COMPLETED' },
+          });
+          onComplete(summary);
+        } else {
+          setCurrentAttempt(attemptNumber + 1);
+          recorder.resetTimer();
+          if (session.intervalSeconds > 0) {
+            setRestSecondsLeft(session.intervalSeconds);
+          }
         }
+      } catch {
+        setPendingRetry(recorded);
+        setUploadError(
+          'Não foi possível salvar a gravação desta tentativa. Clique em tentar novamente.',
+        );
       }
-    } catch {
-      setPendingRetry(recorded);
-      setUploadError(
-        'Não foi possível salvar a gravação desta tentativa. Clique em tentar novamente.',
-      );
-    }
-  };
+    },
+    [recordAttemptMutation, finishSessionMutation, session, onComplete, recorder],
+  );
 
   const handleStopAndSave = React.useCallback(async () => {
     const result = await recorder.stopRecording();
     if (!result) return;
     await submitRecordedAttempt(result, currentAttempt);
-  }, [recorder, currentAttempt, completedAttempts, session]);
+  }, [recorder, currentAttempt, submitRecordedAttempt]);
 
   // Limite de segurança de gravação contínua (120 s)
   React.useEffect(() => {
