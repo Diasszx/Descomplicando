@@ -1,4 +1,4 @@
-import { FileBarChart2, Gamepad2, Home, Users } from 'lucide-react';
+import { CalendarDays, FileBarChart2, Gamepad2, Home, Users } from 'lucide-react';
 import { ROLE_HOME_ROUTES } from '@fono/shared';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { RoleHomeShell } from '@/features/auth/components/role-home-shell';
@@ -23,6 +23,7 @@ export function PatientsPage() {
           ...(typeof patientsCount === 'number' ? { badge: patientsCount } : {}),
         },
         { id: 'games', label: 'Jogos & Exercícios', icon: Gamepad2, to: '/jogos' },
+        { id: 'calendar', label: 'Calendário', icon: CalendarDays, to: '/calendario' },
         {
           id: 'history',
           label: 'Relatórios / Dashboard',

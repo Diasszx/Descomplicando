@@ -48,6 +48,7 @@ function getFirstName(name: string): string {
 
 export interface AppTopbarProps {
   homeTo?: string | undefined;
+  title?: string | undefined;
   subtitle?: string | undefined;
   onOpenMobileMenu?: (() => void) | undefined;
   rightSlot?: React.ReactNode | undefined;
@@ -59,6 +60,7 @@ export interface AppTopbarProps {
 
 export const AppTopbar: React.FC<AppTopbarProps> = ({
   homeTo,
+  title,
   subtitle,
   onOpenMobileMenu,
   rightSlot,
@@ -164,7 +166,7 @@ export const AppTopbar: React.FC<AppTopbarProps> = ({
               to={resolvedHomeTo}
               className="flex items-center rounded-xl py-1 pr-2 min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <TeraLogo tone="light" />
+              <TeraLogo tone="light" label={title} />
             </Link>
 
             {subtitle && subtitle.trim().length > 0 && (

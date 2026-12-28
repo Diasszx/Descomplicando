@@ -28,7 +28,6 @@ export interface RoleHomeShellProps {
 export function RoleHomeShell({
   roleLabel,
   pageTitle,
-  pageSubtitle,
   navItems,
   showOptionalMfaAction = false,
   children,
@@ -39,25 +38,43 @@ export function RoleHomeShell({
   const [isSidebarCollapsed, toggleSidebarCollapsed] = useSidebarCollapsed();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
 
-  const hasRouteMatch = navItems.some(
-    (item) => item.to && (location.pathname === item.to || location.pathname.startsWith(`${item.to}/`)),
-  );
+  const isNavItemSelected = (item: RoleNavItem) => {
+    if (!item.to) return false;
+    if (location.pathname === item.to) return true;
+    if (item.to === '/jogos') {
+      return (
+        (location.pathname.startsWith('/jogos/') && location.pathname !== '/jogos/historico') ||
+        location.pathname.startsWith('/exercicios/')
+      );
+    }
+    return false;
+  };
+
+  const hasRouteMatch = navItems.some(isNavItemSelected);
 
   const user = session?.user;
   const homeTo = user ? ROLE_HOME_ROUTES[user.role] : '/';
+  const isHomeRoute =
+    location.pathname === homeTo || location.pathname === '/' || location.pathname === '/dashboard';
+
+  const exactNavMatch = navItems.find((item) => item.to && location.pathname === item.to);
+  const activeNavItem =
+    exactNavMatch ??
+    (hasRouteMatch
+      ? navItems.find(isNavItemSelected)
+      : navItems.find((item) => item.id === activeNav));
+
+  const topbarTitle = isHomeRoute
+    ? undefined
+    : exactNavMatch
+      ? exactNavMatch.label
+      : (pageTitle ?? activeNavItem?.label);
 
   const renderNavItems = (collapsed: boolean) => (
     <nav className="space-y-1.5" aria-label="Menu principal">
       {navItems.map((item) => {
         const Icon = item.icon;
-        const isRouteSelected = item.to
-          ? location.pathname === item.to ||
-            (item.to !== '/jogos/historico' &&
-              item.to === '/jogos' &&
-              location.pathname.startsWith('/jogos/') &&
-              location.pathname !== '/jogos/historico')
-          : false;
-        const isSelected = hasRouteMatch ? isRouteSelected : activeNav === item.id;
+        const isSelected = hasRouteMatch ? isNavItemSelected(item) : activeNav === item.id;
         const itemClasses = cn(
           'relative w-full flex items-center rounded-xl text-sm font-medium transition-all duration-200',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
@@ -159,6 +176,7 @@ export function RoleHomeShell({
     <div className="min-h-screen bg-background text-foreground flex flex-col font-sans antialiased">
       <AppTopbar
         homeTo={homeTo}
+        {...(topbarTitle ? { title: topbarTitle } : {})}
         {...(roleLabel ? { subtitle: roleLabel } : {})}
         onOpenMobileMenu={() => setIsMobileMenuOpen(true)}
       />
@@ -238,20 +256,7 @@ export function RoleHomeShell({
           </div>
         </aside>
 
-        <main className="flex-1 flex flex-col p-6 lg:p-10 space-y-8 overflow-y-auto">
-          {(pageTitle || pageSubtitle) && (
-            <header>
-              {pageTitle && (
-                <h1 className="text-2xl lg:text-3xl font-extrabold text-foreground tracking-tight">
-                  {pageTitle}
-                </h1>
-              )}
-              {pageSubtitle && (
-                <p className="text-sm text-muted-foreground mt-0.5">{pageSubtitle}</p>
-              )}
-            </header>
-          )}
-
+        <main className="flex-1 flex flex-col p-6 lg:p-10 space-y-6 overflow-y-auto">
           {children}
         </main>
       </div>

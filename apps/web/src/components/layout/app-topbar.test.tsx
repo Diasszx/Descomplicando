@@ -117,6 +117,18 @@ describe('AppTopbar', () => {
     expect(screen.getByText('Brenda')).toBeInTheDocument();
   });
 
+  it('substitui o texto Tera pelo nome da sessão quando title é informado', () => {
+    render(
+      <MemoryRouter>
+        <AppTopbar title="Calendário" />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByText('Calendário')).toBeInTheDocument();
+    expect(screen.queryByText('Tera')).not.toBeInTheDocument();
+    expect(document.querySelector('img[src="/images/logo-tera.png"]')).toBeInTheDocument();
+  });
+
   it('alterna entre modo claro e escuro e adiciona classe dark no documentElement', () => {
     document.documentElement.classList.remove('dark');
     render(

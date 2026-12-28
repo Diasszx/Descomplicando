@@ -22,15 +22,18 @@ export const TeraLogoMark: React.FC<TeraLogoMarkProps> = ({ className }) => (
 export interface TeraLogoProps {
   tone?: 'light' | 'dark';
   compact?: boolean;
+  label?: string | undefined;
   className?: string;
 }
 
 export const TeraLogo: React.FC<TeraLogoProps> = ({
   tone = 'light',
   compact = false,
+  label,
   className,
 }) => {
   const isLight = tone === 'light';
+  const displayLabel = label?.trim() || 'Tera';
 
   return (
     <div className={cn('inline-flex items-center gap-2.5 min-w-0', className)}>
@@ -48,12 +51,12 @@ export const TeraLogo: React.FC<TeraLogoProps> = ({
       )}
       <span
         className={cn(
-          'block font-extrabold tracking-tight leading-none',
-          compact ? 'text-base' : 'text-xl',
+          'block font-extrabold tracking-tight leading-none truncate',
+          compact ? 'text-base' : 'text-lg sm:text-xl',
           isLight ? 'text-topbar-foreground' : 'text-foreground',
         )}
       >
-        Tera
+        {displayLabel}
       </span>
     </div>
   );

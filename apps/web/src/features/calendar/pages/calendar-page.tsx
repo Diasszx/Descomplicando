@@ -149,15 +149,8 @@ export function CalendarPage() {
     }
   };
 
-  const pageSubtitle =
-    userRole === 'PACIENTE'
-      ? 'Acompanhe os dias em que você praticou, sua sequência e quais jogos foram realizados.'
-      : selectedPatient
-        ? `Visualizando frequência e engajamento de ${selectedPatient.name}.`
-        : 'Selecione um paciente para acompanhar os dias de uso e os jogos praticados.';
-
   return (
-    <GamesAppShell pageTitle="Calendário de Engajamento" pageSubtitle={pageSubtitle}>
+    <GamesAppShell>
       <div className="space-y-6">
         {/* Seletor de paciente para terapeuta */}
         {canManagePatients && (

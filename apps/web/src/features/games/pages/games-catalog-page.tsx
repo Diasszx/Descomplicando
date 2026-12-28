@@ -209,14 +209,7 @@ export function GamesCatalogPage() {
   };
 
   return (
-    <GamesAppShell
-      {...(userRole === 'PACIENTE'
-        ? {
-            pageTitle: 'Minhas Atividades',
-            pageSubtitle: 'Escolha uma atividade liberada pelo seu fonoaudiólogo para começar.',
-          }
-        : {})}
-    >
+    <GamesAppShell>
       <div className="space-y-6">
         {/* Barra de Filtros */}
         <section

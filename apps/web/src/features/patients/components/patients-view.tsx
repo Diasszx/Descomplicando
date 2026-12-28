@@ -107,31 +107,9 @@ export const PatientsView: React.FC<PatientsViewProps> = ({ onNavigateToGames })
 
   return (
     <div className="space-y-6">
-      {/* Header da Tela com Ações Principais */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-bold text-foreground">
-            Gestão de Pacientes &amp; Prontuários
-          </h1>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Cadastre pacientes, libere jogos ativos do catálogo e alterne o contexto de atendimento.
-          </p>
-        </div>
-
-        <Button
-          type="button"
-          variant="gamified"
-          onClick={handleOpenCreateModal}
-          className="h-10 px-4 rounded-xl text-xs flex items-center gap-2 self-start sm:self-auto"
-        >
-          <UserPlus className="w-4 h-4" aria-hidden="true" />
-          <span>Cadastrar Novo Paciente</span>
-        </Button>
-      </div>
-
-      {/* Barra de Busca */}
-      <div className="bg-card p-3 rounded-2xl border border-border">
-        <div className="relative flex items-center">
+      {/* Barra de Busca e Ação Principal */}
+      <div className="flex flex-col sm:flex-row sm:items-center gap-3 bg-card p-3 rounded-2xl border border-border">
+        <div className="relative flex flex-1 items-center">
           <Search
             className="w-4 h-4 text-muted-foreground absolute left-3.5 pointer-events-none"
             aria-hidden="true"
@@ -145,6 +123,16 @@ export const PatientsView: React.FC<PatientsViewProps> = ({ onNavigateToGames })
             className="w-full h-10 pl-10 pr-4 text-xs rounded-xl bg-background border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 text-foreground"
           />
         </div>
+
+        <Button
+          type="button"
+          variant="gamified"
+          onClick={handleOpenCreateModal}
+          className="h-10 shrink-0 px-4 rounded-xl text-xs flex items-center gap-2 self-start sm:self-auto"
+        >
+          <UserPlus className="w-4 h-4" aria-hidden="true" />
+          <span>Cadastrar Novo Paciente</span>
+        </Button>
       </div>
 
       {/* Estados: Loading, Error, Empty, Lista */}

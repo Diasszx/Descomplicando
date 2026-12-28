@@ -140,12 +140,8 @@ export function GameHistoryPage() {
     });
   };
 
-  const pageSubtitle = canManagePatients
-    ? 'Filtre, expanda cada paciente e acompanhe os gráficos de evolução agrupados por jogo ou exercício.'
-    : 'Acompanhe seus resultados agrupados por jogo e exercício com gráficos de evolução.';
-
   return (
-    <GamesAppShell pageTitle="Relatórios & Dashboard" pageSubtitle={pageSubtitle}>
+    <GamesAppShell>
       <div className="space-y-6">
         {/* Barra de Filtros */}
         <section
