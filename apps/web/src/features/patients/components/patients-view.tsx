@@ -2,6 +2,7 @@ import * as React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import {
+  CalendarDays,
   Clock,
   Gamepad2,
   Mail,
@@ -345,6 +346,23 @@ export const PatientsView: React.FC<PatientsViewProps> = ({ onNavigateToGames })
                       <span>Selecionar Paciente</span>
                     </button>
                   )}
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      selectPatient({
+                        id: patient.id,
+                        name: patient.name,
+                        ageGroup: patient.ageGroup,
+                      });
+                      navigate('/calendario');
+                    }}
+                    aria-label={`Ver calendário de ${patient.name}`}
+                    title="Ver calendário de uso"
+                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-patient-dark-foreground/20 bg-patient-dark-surface/80 hover:bg-warm-amber/20 hover:border-warm-amber/50 text-patient-dark-foreground hover:text-warm-amber transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <CalendarDays className="w-4 h-4" aria-hidden="true" />
+                  </button>
 
                   <button
                     type="button"

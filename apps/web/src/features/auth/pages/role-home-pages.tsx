@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 import {
   BookOpen,
+  CalendarDays,
   ClipboardList,
   FileBarChart2,
   Gamepad2,
@@ -18,6 +19,8 @@ import { GameCard, type GameCategoryTheme } from '@/components/ui/game-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { resolveGameMediaUrl } from '@/lib/media-url';
 import { useGamesCatalog } from '@/features/games/hooks/use-games-catalog';
+import { useGameHistory } from '@/features/games/hooks/use-game-history';
+import { buildGameCardProgress } from '@/features/games/utils/patient-progress';
 import { usePatients } from '@/features/patients/hooks/use-patients';
 import { RoleHomeShell } from '../components/role-home-shell';
 
@@ -99,6 +102,7 @@ export function ProfissionalHomePage() {
           ...(typeof patientsCount === 'number' ? { badge: patientsCount } : {}),
         },
         { id: 'games', label: 'Jogos & Exercícios', icon: Gamepad2, to: '/jogos' },
+        { id: 'calendar', label: 'Calendário', icon: CalendarDays, to: '/calendario' },
         {
           id: 'history',
           label: 'Relatórios / Dashboard',
@@ -172,7 +176,9 @@ export function ProfissionalHomePage() {
 export function PacienteHomePage() {
   const navigate = useNavigate();
   const catalogQuery = useGamesCatalog();
+  const historyQuery = useGameHistory(undefined, 50, true);
   const games = catalogQuery.data?.items ?? [];
+  const gameSessions = historyQuery.data?.items ?? [];
 
   return (
     <RoleHomeShell
@@ -182,6 +188,7 @@ export function PacienteHomePage() {
       showOptionalMfaAction
       navItems={[
         { id: 'overview', label: 'Jogos', icon: Gamepad2, to: '/jogos' },
+        { id: 'calendar', label: 'Calendário', icon: CalendarDays, to: '/calendario' },
         { id: 'lessons', label: 'Plano Terapêutico', icon: BookOpen, to: '/paciente' },
       ]}
     >
@@ -200,6 +207,13 @@ export function PacienteHomePage() {
             >
               <Gamepad2 className="mr-1.5 h-4 w-4" aria-hidden="true" />
               Ver minhas atividades
+            </Link>
+            <Link
+              to="/calendario"
+              className="inline-flex h-9 items-center justify-center rounded-xl border border-warm-peach-border bg-warm-peach px-3 text-sm font-semibold text-warm-peach-foreground transition-colors hover:bg-warm-amber-subtle focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <CalendarDays className="mr-1.5 h-4 w-4" aria-hidden="true" />
+              Meu Calendário
             </Link>
             <Link
               to="/jogos/historico"
@@ -257,6 +271,8 @@ export function PacienteHomePage() {
                 category={game.categoryLabel}
                 itemsCount={game.levelsCount}
                 unitLabel={game.levelsCount === 1 ? 'Nível' : 'Níveis'}
+                kindBadge="Jogo"
+                progress={buildGameCardProgress(game.id, game.levelsCount, gameSessions, 'Minha evolução')}
                 theme={GAME_THEME_MAP[game.theme]}
                 {...(game.coverImagePath
                   ? { imageUrl: resolveGameMediaUrl(game.coverImagePath) }

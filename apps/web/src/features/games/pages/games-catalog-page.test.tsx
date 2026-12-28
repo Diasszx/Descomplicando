@@ -16,6 +16,8 @@ const mockState = {
     { id: 'pat-1', name: 'Lucas Silva', ageGroup: 'Infantil (6-10)' },
     { id: 'pat-2', name: 'Maria Souza', ageGroup: 'Adulto' },
   ],
+  gameSessions: [] as Array<Record<string, unknown>>,
+  tmfSessions: [] as Array<Record<string, unknown>>,
   games: [
     {
       id: 'game-1',
@@ -77,6 +79,24 @@ vi.mock('../hooks/use-games-catalog', () => ({
   }),
 }));
 
+vi.mock('../hooks/use-game-history', () => ({
+  useGameHistory: () => ({
+    data: { items: mockState.gameSessions },
+    isLoading: false,
+    isError: false,
+    refetch: vi.fn(),
+  }),
+}));
+
+vi.mock('@/features/voice-tmf/hooks/use-voice-tmf', () => ({
+  useVoiceTmfHistory: () => ({
+    data: { items: mockState.tmfSessions },
+    isLoading: false,
+    isError: false,
+    refetch: vi.fn(),
+  }),
+}));
+
 vi.mock('../components/games-app-shell', () => ({
   GamesAppShell: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
@@ -93,6 +113,8 @@ describe('GamesCatalogPage', () => {
   beforeEach(() => {
     mockState.role = 'PROFISSIONAL';
     mockState.selectedPatient = null;
+    mockState.gameSessions = [];
+    mockState.tmfSessions = [];
     mockNavigate.mockReset();
     mockSelectPatient.mockReset();
     mockClearPatient.mockReset();
@@ -240,6 +262,67 @@ describe('GamesCatalogPage', () => {
     expect(screen.queryByRole('region', { name: 'Jogos em destaque' })).not.toBeInTheDocument();
     expect(screen.queryByText('Atendimento Presencial Ativo')).not.toBeInTheDocument();
     expect(screen.getByLabelText('Selecionar paciente')).toHaveValue('pat-1');
+  });
+
+  it('exibe barra de evolução no card com níveis e percentual atingido pelo paciente', () => {
+    mockState.selectedPatient = {
+      id: 'pat-1',
+      name: 'Lucas Silva',
+      ageGroup: 'Infantil (6-10)',
+    };
+    mockState.gameSessions = [
+      {
+        id: 'sess-1',
+        gameId: 'game-1',
+        gameName: 'Associação Som-Imagem',
+        gameSlug: 'associacao-som-imagem',
+        levelId: 'lvl-1',
+        levelNumber: 1,
+        levelTitle: 'Nível 1',
+        patientId: 'pat-1',
+        patientName: 'Lucas Silva',
+        origin: 'CASA_REMOTO',
+        status: 'COMPLETED',
+        startedAt: '2026-12-20T14:00:00.000Z',
+        endedAt: '2026-12-20T14:02:00.000Z',
+        correctCount: 8,
+        errorCount: 2,
+        totalAttempts: 10,
+        durationSeconds: 120,
+        accuracyPercentage: 80,
+      },
+      {
+        id: 'sess-2',
+        gameId: 'game-1',
+        gameName: 'Associação Som-Imagem',
+        gameSlug: 'associacao-som-imagem',
+        levelId: 'lvl-2',
+        levelNumber: 2,
+        levelTitle: 'Nível 2',
+        patientId: 'pat-1',
+        patientName: 'Lucas Silva',
+        origin: 'CASA_REMOTO',
+        status: 'COMPLETED',
+        startedAt: '2026-12-21T14:00:00.000Z',
+        endedAt: '2026-12-21T14:02:00.000Z',
+        correctCount: 9,
+        errorCount: 1,
+        totalAttempts: 10,
+        durationSeconds: 120,
+        accuracyPercentage: 90,
+      },
+    ];
+
+    renderCatalog();
+
+    const progressBar = screen.getByRole('progressbar', {
+      name: 'Evolução em Associação Som-Imagem: 67%',
+    });
+    expect(progressBar).toHaveAttribute('aria-valuenow', '67');
+    expect(screen.getByText('67%')).toBeInTheDocument();
+    expect(screen.getByText('N1')).toBeInTheDocument();
+    expect(screen.getByText('N2')).toBeInTheDocument();
+    expect(screen.getByText('N3')).toBeInTheDocument();
   });
 
   it('exibe estado vazio e restaura todos os itens ao clicar em Limpar filtros', () => {

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { FileBarChart2, Gamepad2, Home, Users } from 'lucide-react';
+import { CalendarDays, FileBarChart2, Gamepad2, Home, Users } from 'lucide-react';
 import { ROLE_HOME_ROUTES, type UserRole } from '@fono/shared';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { RoleHomeShell, type RoleNavItem } from '@/features/auth/components/role-home-shell';
@@ -38,6 +38,7 @@ export function GamesAppShell({ pageTitle, pageSubtitle, children }: GamesAppShe
         ]
       : []),
     { id: 'games', label: 'Jogos & Exercícios', icon: Gamepad2, to: '/jogos' },
+    { id: 'calendar', label: 'Calendário', icon: CalendarDays, to: '/calendario' },
     { id: 'history', label: 'Relatórios / Dashboard', icon: FileBarChart2, to: '/jogos/historico' },
   ];
 

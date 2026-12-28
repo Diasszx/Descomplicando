@@ -1,14 +1,17 @@
 import { useQuery } from '@tanstack/react-query';
 import { gamesApiService } from '../services/games-api.service';
 
-export function getGameHistoryQueryKey(patientId?: string) {
-  return ['games', 'history', patientId ?? null] as const;
+export function getGameHistoryQueryKey(patientId?: string, limit?: number) {
+  return limit !== undefined
+    ? (['games', 'history', patientId ?? null, limit] as const)
+    : (['games', 'history', patientId ?? null] as const);
 }
 
-export function useGameHistory(patientId?: string, limit = 20) {
+export function useGameHistory(patientId?: string, limit = 20, enabled = true) {
   return useQuery({
-    queryKey: getGameHistoryQueryKey(patientId),
+    queryKey: getGameHistoryQueryKey(patientId, limit),
     queryFn: () => gamesApiService.listHistory(patientId, limit),
+    enabled,
   });
 }
 

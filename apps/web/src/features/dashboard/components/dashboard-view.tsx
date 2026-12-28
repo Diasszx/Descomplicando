@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import {
   AlertTriangle,
   Bell,
+  CalendarDays,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -57,6 +58,7 @@ const NAV_ITEMS: NavItem[] = [
   { id: 'home', label: 'Painel Inicial', icon: Home },
   { id: 'patients', label: 'Pacientes', icon: Users, to: '/pacientes' },
   { id: 'games', label: 'Jogos & Exercícios', icon: Gamepad2, to: '/jogos' },
+  { id: 'calendar', label: 'Calendário', icon: CalendarDays, to: '/calendario' },
   { id: 'history', label: 'Relatórios / Dashboard', icon: FileBarChart2, to: '/jogos/historico' },
 ];
 
@@ -414,6 +416,22 @@ export const DashboardView: React.FC = () => {
                       className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-patient-dark-foreground/15 bg-patient-dark-surface/60 text-patient-dark-muted hover:bg-patient-dark-foreground/15 hover:text-patient-dark-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        selectPatient({
+                          id: patient.id,
+                          name: patient.name,
+                          ageGroup: patient.ageGroup,
+                        });
+                        navigate('/calendario');
+                      }}
+                      aria-label={`Ver calendário de ${patient.name}`}
+                      title="Ver calendário de uso"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-patient-dark-foreground/15 bg-patient-dark-surface/60 text-patient-dark-muted hover:bg-warm-amber/20 hover:border-warm-amber/50 hover:text-warm-amber transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                     <button
                       type="button"

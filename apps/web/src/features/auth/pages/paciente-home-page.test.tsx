@@ -12,6 +12,15 @@ vi.mock('@/features/games/hooks/use-games-catalog', () => ({
   useGamesCatalog: () => mockUseGamesCatalog(),
 }));
 
+vi.mock('@/features/games/hooks/use-game-history', () => ({
+  useGameHistory: () => ({
+    data: { items: [] },
+    isLoading: false,
+    isError: false,
+    refetch: vi.fn(),
+  }),
+}));
+
 vi.mock('../components/role-home-shell', () => ({
   RoleHomeShell: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));

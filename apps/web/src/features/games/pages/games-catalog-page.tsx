@@ -12,6 +12,13 @@ import { useAuth } from '@/features/auth/hooks/use-auth';
 import { useClinicalContext } from '@/features/patients/context/clinical-context';
 import { useClinicalPatients } from '@/features/patients/hooks/use-clinical-patients';
 import { useGamesCatalog } from '../hooks/use-games-catalog';
+import { useGameHistory } from '../hooks/use-game-history';
+import { useVoiceTmfHistory } from '@/features/voice-tmf/hooks/use-voice-tmf';
+import {
+  buildGameCardProgress,
+  buildPlaceholderGameProgress,
+  buildTmfCardProgress,
+} from '../utils/patient-progress';
 import { GamesAppShell } from '../components/games-app-shell';
 import {
   DEFAULT_FEATURED_GAMES,
@@ -102,12 +109,25 @@ export function GamesCatalogPage() {
   const patientsQuery = useClinicalPatients(canManagePatients);
   const catalogQuery = useGamesCatalog();
 
+  const shouldLoadProgress = userRole === 'PACIENTE' || Boolean(selectedPatient);
+  const progressPatientId = canManagePatients ? selectedPatient?.id : undefined;
+  const gameHistoryQuery = useGameHistory(progressPatientId, 50, shouldLoadProgress);
+  const tmfHistoryQuery = useVoiceTmfHistory(progressPatientId, 50, shouldLoadProgress);
+
   const [searchQuery, setSearchQuery] = useState('');
   const [kindFilter, setKindFilter] = useState<CatalogKindFilter>('all');
   const [selectedSkill, setSelectedSkill] = useState('');
 
   const games = useMemo(() => catalogQuery.data?.items ?? [], [catalogQuery.data?.items]);
   const patients = patientsQuery.data?.items ?? [];
+  const progressGameSessions = useMemo(
+    () => gameHistoryQuery.data?.items ?? [],
+    [gameHistoryQuery.data?.items],
+  );
+  const progressTmfSessions = useMemo(
+    () => tmfHistoryQuery.data?.items ?? [],
+    [tmfHistoryQuery.data?.items],
+  );
 
   const allActivities = useMemo<CatalogActivityItem[]>(() => {
     const gameItems: CatalogActivityItem[] = games.map((game) => {
@@ -419,26 +439,37 @@ export function GamesCatalogPage() {
             aria-label="Lista de jogos e exercícios disponíveis"
             className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
           >
-            {filteredActivities.map((item, index) => (
-              <GameCard
-                key={item.id}
-                id={item.id}
-                title={item.title}
-                category={item.category}
-                itemsCount={item.itemsCount}
-                {...(item.unitLabel ? { unitLabel: item.unitLabel } : {})}
-                {...(item.footerMeta ? { footerMeta: item.footerMeta } : {})}
-                kindBadge={item.kindBadge}
-                skills={item.skills}
-                actionLabel={item.actionLabel}
-                theme={item.theme}
-                {...(item.imageUrl ? { imageUrl: item.imageUrl } : {})}
-                imageAlt={item.imageAlt}
-                style={{ animationDelay: `${index * 50}ms` }}
-                className="animate-stagger-in"
-                onPlay={() => navigate(item.route)}
-              />
-            ))}
+            {filteredActivities.map((item, index) => {
+              const cardProgress = shouldLoadProgress
+                ? item.kind === 'exercicio'
+                  ? buildTmfCardProgress(progressTmfSessions)
+                  : buildGameCardProgress(item.id, item.itemsCount, progressGameSessions)
+                : canManagePatients
+                  ? buildPlaceholderGameProgress(item.itemsCount, item.kind === 'exercicio')
+                  : undefined;
+
+              return (
+                <GameCard
+                  key={item.id}
+                  id={item.id}
+                  title={item.title}
+                  category={item.category}
+                  itemsCount={item.itemsCount}
+                  {...(item.unitLabel ? { unitLabel: item.unitLabel } : {})}
+                  {...(item.footerMeta ? { footerMeta: item.footerMeta } : {})}
+                  kindBadge={item.kindBadge}
+                  skills={item.skills}
+                  progress={cardProgress}
+                  actionLabel={item.actionLabel}
+                  theme={item.theme}
+                  {...(item.imageUrl ? { imageUrl: item.imageUrl } : {})}
+                  imageAlt={item.imageAlt}
+                  style={{ animationDelay: `${index * 50}ms` }}
+                  className="animate-stagger-in"
+                  onPlay={() => navigate(item.route)}
+                />
+              );
+            })}
           </section>
         )}
       </div>
