@@ -204,7 +204,14 @@ export const DashboardView: React.FC = () => {
             />
             {!collapsed && (
               <span className="flex flex-1 items-center justify-between gap-2 min-w-0 animate-in fade-in duration-200">
-                <span className="truncate">{item.label}</span>
+                <span
+                  className={cn(
+                    'font-session uppercase tracking-[0.12em] text-[11px] truncate',
+                    isSelected ? 'font-semibold' : 'font-medium',
+                  )}
+                >
+                  {item.label}
+                </span>
                 {item.id === 'patients' && (
                   <span className="inline-flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded-full bg-warm-amber px-1.5 text-[10px] font-bold text-warm-amber-foreground tabular-nums">
                     {patients.length}

@@ -168,6 +168,7 @@ export default {
       },
       fontFamily: {
         sans: ['Inter', 'sans-serif'],
+        session: ['Montserrat', 'Inter', 'sans-serif'],
       },
       borderRadius: {
         '3xl': '1.25rem',

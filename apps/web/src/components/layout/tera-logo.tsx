@@ -33,7 +33,9 @@ export const TeraLogo: React.FC<TeraLogoProps> = ({
   className,
 }) => {
   const isLight = tone === 'light';
-  const displayLabel = label?.trim() || 'Tera';
+  const trimmedLabel = label?.trim();
+  const isSessionLabel = Boolean(trimmedLabel && trimmedLabel.toLowerCase() !== 'tera');
+  const displayLabel = trimmedLabel || 'Tera';
 
   return (
     <div className={cn('inline-flex items-center gap-2.5 min-w-0', className)}>
@@ -51,8 +53,10 @@ export const TeraLogo: React.FC<TeraLogoProps> = ({
       )}
       <span
         className={cn(
-          'block font-extrabold tracking-tight leading-none truncate',
-          compact ? 'text-base' : 'text-lg sm:text-xl',
+          'block leading-none truncate',
+          isSessionLabel
+            ? 'font-session uppercase font-medium tracking-[0.18em] text-sm sm:text-base'
+            : cn('font-extrabold tracking-tight', compact ? 'text-base' : 'text-lg sm:text-xl'),
           isLight ? 'text-topbar-foreground' : 'text-foreground',
         )}
       >
