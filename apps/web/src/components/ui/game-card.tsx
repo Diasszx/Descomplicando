@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Check, Gamepad2, Mic, Play } from 'lucide-react';
+import { Gamepad2, Mic, Play } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export type GameCategoryTheme = 'rose' | 'emerald' | 'purple' | 'blue' | 'amber';
@@ -10,13 +10,13 @@ export interface GameCardLevelProgress {
   levelNumber: number;
   label: string;
   status: GameLevelProgressStatus;
-  bestAccuracy?: number | undefined;
+  percentage: number;
 }
 
 export interface GameCardProgress {
   label: string;
-  percentage: number;
   levels: readonly GameCardLevelProgress[];
+  percentage?: number | undefined;
   hint?: string | undefined;
 }
 
@@ -177,98 +177,72 @@ export const GameCard = React.forwardRef<HTMLDivElement, GameCardProps>(
             </div>
           )}
 
-          {progress && (() => {
-            const safePercentage = Math.max(0, Math.min(100, Math.round(progress.percentage)));
-            const visibleLevels = progress.levels.slice(0, 6);
-            const hiddenLevelsCount = Math.max(0, progress.levels.length - visibleLevels.length);
-            const percentageToneClass =
-              safePercentage >= 100
-                ? 'text-status-easy'
-                : safePercentage > 0
-                  ? 'text-primary'
-                  : 'text-muted-foreground';
-            const fillToneClass =
-              safePercentage >= 100 ? 'bg-status-easy' : 'bg-primary';
-
-            return (
-              <div className="mt-3 pt-2.5 border-t border-border/40 space-y-2">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-semibold text-muted-foreground truncate">
-                    {progress.label}
-                  </span>
-                  <span className={cn('text-xs font-extrabold tabular-nums shrink-0', percentageToneClass)}>
-                    {safePercentage}%
-                  </span>
-                </div>
-
-                <div
-                  role="progressbar"
-                  aria-valuenow={safePercentage}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-label={`Evolução em ${title}: ${safePercentage}%`}
-                  className="h-2 w-full rounded-full bg-muted overflow-hidden"
-                >
-                  <div
-                    className={cn('h-full rounded-full transition-all duration-300 ease-out', fillToneClass)}
-                    style={{ width: `${safePercentage}%` }}
-                  />
-                </div>
-
-                {visibleLevels.length > 0 && (
-                  <div
-                    className="flex flex-wrap items-center gap-1"
-                    aria-label="Níveis do jogo"
-                  >
-                    {visibleLevels.map((lvl) => {
-                      const statusText =
-                        lvl.status === 'completed'
-                          ? 'Concluído'
-                          : lvl.status === 'in_progress'
-                            ? 'Em andamento'
-                            : 'Pendente';
-                      const accuracySuffix =
-                        typeof lvl.bestAccuracy === 'number'
-                          ? ` (${Math.round(lvl.bestAccuracy)}%)`
-                          : '';
-
-                      return (
-                        <span
-                          key={`${lvl.levelNumber}-${lvl.label}`}
-                          title={`${lvl.label}: ${statusText}${accuracySuffix}`}
-                          className={cn(
-                            'inline-flex items-center gap-0.5 rounded-full border px-2 py-0.5 text-[10px] font-bold leading-none tabular-nums',
-                            lvl.status === 'completed' &&
-                              'bg-status-easy/15 border-status-easy/40 text-status-easy',
-                            lvl.status === 'in_progress' &&
-                              'bg-warm-amber-subtle border-warm-amber/50 text-warm-amber-subtle-foreground',
-                            lvl.status === 'pending' &&
-                              'bg-muted border-border/70 text-muted-foreground',
-                          )}
-                        >
-                          {lvl.status === 'completed' && (
-                            <Check className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
-                          )}
-                          <span>{lvl.label}</span>
-                        </span>
-                      );
-                    })}
-                    {hiddenLevelsCount > 0 && (
-                      <span className="inline-flex items-center rounded-full border border-border/70 bg-muted px-2 py-0.5 text-[10px] font-bold leading-none text-muted-foreground tabular-nums">
-                        +{hiddenLevelsCount}
-                      </span>
-                    )}
-                  </div>
-                )}
-
-                {progress.hint && (
-                  <p className="text-[10px] text-muted-foreground leading-snug">
-                    {progress.hint}
-                  </p>
-                )}
+          {progress && (
+            <div className="mt-3 pt-2.5 border-t border-border/40 space-y-2.5">
+              <div className="text-[11px] font-semibold text-muted-foreground">
+                {progress.label}
               </div>
-            );
-          })()}
+
+              {progress.levels.length > 0 && (
+                <div className="space-y-2" aria-label="Progresso por nível">
+                  {progress.levels.map((lvl) => {
+                    const safePct = Math.max(0, Math.min(100, Math.round(lvl.percentage)));
+                    const fillToneClass =
+                      safePct >= 80
+                        ? 'bg-status-easy'
+                        : safePct >= 50
+                          ? 'bg-primary'
+                          : safePct > 0
+                            ? 'bg-warm-amber'
+                            : 'bg-muted';
+                    const textToneClass =
+                      safePct >= 80
+                        ? 'text-status-easy'
+                        : safePct >= 50
+                          ? 'text-primary'
+                          : safePct > 0
+                            ? 'text-warm-amber-subtle-foreground'
+                            : 'text-muted-foreground';
+
+                    return (
+                      <div key={`${lvl.levelNumber}-${lvl.label}`} className="space-y-1">
+                        <div className="flex items-center justify-between gap-2 text-[11px]">
+                          <span className="font-semibold text-foreground truncate">
+                            {lvl.label}
+                          </span>
+                          <span className={cn('font-extrabold tabular-nums shrink-0', textToneClass)}>
+                            {safePct}%
+                          </span>
+                        </div>
+                        <div
+                          role="progressbar"
+                          aria-valuenow={safePct}
+                          aria-valuemin={0}
+                          aria-valuemax={100}
+                          aria-label={`Evolução em ${title} — ${lvl.label}: ${safePct}%`}
+                          className="h-2 w-full rounded-full bg-muted overflow-hidden"
+                        >
+                          <div
+                            className={cn(
+                              'h-full rounded-full transition-all duration-300 ease-out',
+                              fillToneClass,
+                            )}
+                            style={{ width: `${safePct}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {progress.hint && (
+                <p className="text-[10px] text-muted-foreground leading-snug">
+                  {progress.hint}
+                </p>
+              )}
+            </div>
+          )}
 
           <div className="mt-auto flex items-center justify-between pt-3 border-t border-border/40">
             <span className="text-xs font-medium text-foreground/80">

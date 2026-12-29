@@ -275,7 +275,7 @@ describe('GamesCatalogPage', () => {
     expect(screen.getByLabelText('Selecionar paciente')).toHaveValue('pat-1');
   });
 
-  it('exibe barra de evolução no card com níveis e percentual atingido pelo paciente', () => {
+  it('exibe uma barra de progressão por nível com o percentual da última tentativa', () => {
     mockState.selectedPatient = {
       id: 'pat-1',
       name: 'Lucas Silva',
@@ -283,7 +283,27 @@ describe('GamesCatalogPage', () => {
     };
     mockState.gameSessions = [
       {
-        id: 'sess-1',
+        id: 'sess-1-old',
+        gameId: 'game-1',
+        gameName: 'Associação Som-Imagem',
+        gameSlug: 'associacao-som-imagem',
+        levelId: 'lvl-1',
+        levelNumber: 1,
+        levelTitle: 'Nível 1',
+        patientId: 'pat-1',
+        patientName: 'Lucas Silva',
+        origin: 'CASA_REMOTO',
+        status: 'COMPLETED',
+        startedAt: '2026-12-18T14:00:00.000Z',
+        endedAt: '2026-12-18T14:02:00.000Z',
+        correctCount: 19,
+        errorCount: 1,
+        totalAttempts: 20,
+        durationSeconds: 120,
+        accuracyPercentage: 95,
+      },
+      {
+        id: 'sess-1-latest',
         gameId: 'game-1',
         gameName: 'Associação Som-Imagem',
         gameSlug: 'associacao-som-imagem',
@@ -296,11 +316,11 @@ describe('GamesCatalogPage', () => {
         status: 'COMPLETED',
         startedAt: '2026-12-20T14:00:00.000Z',
         endedAt: '2026-12-20T14:02:00.000Z',
-        correctCount: 8,
-        errorCount: 2,
+        correctCount: 7,
+        errorCount: 3,
         totalAttempts: 10,
         durationSeconds: 120,
-        accuracyPercentage: 80,
+        accuracyPercentage: 70,
       },
       {
         id: 'sess-2',
@@ -326,14 +346,25 @@ describe('GamesCatalogPage', () => {
 
     renderCatalog();
 
-    const progressBar = screen.getByRole('progressbar', {
-      name: 'Evolução em Associação Som-Imagem: 67%',
+    const level1Bar = screen.getByRole('progressbar', {
+      name: 'Evolução em Associação Som-Imagem — Nível 1: 70%',
     });
-    expect(progressBar).toHaveAttribute('aria-valuenow', '67');
-    expect(screen.getByText('67%')).toBeInTheDocument();
-    expect(screen.getByText('N1')).toBeInTheDocument();
-    expect(screen.getByText('N2')).toBeInTheDocument();
-    expect(screen.getByText('N3')).toBeInTheDocument();
+    expect(level1Bar).toHaveAttribute('aria-valuenow', '70');
+    expect(screen.getByText('Nível 1')).toBeInTheDocument();
+    expect(screen.getByText('70%')).toBeInTheDocument();
+
+    const level2Bar = screen.getByRole('progressbar', {
+      name: 'Evolução em Associação Som-Imagem — Nível 2: 90%',
+    });
+    expect(level2Bar).toHaveAttribute('aria-valuenow', '90');
+    expect(screen.getByText('Nível 2')).toBeInTheDocument();
+    expect(screen.getByText('90%')).toBeInTheDocument();
+
+    const level3Bar = screen.getByRole('progressbar', {
+      name: 'Evolução em Associação Som-Imagem — Nível 3: 0%',
+    });
+    expect(level3Bar).toHaveAttribute('aria-valuenow', '0');
+    expect(screen.getByText('Nível 3')).toBeInTheDocument();
   });
 
   it('exibe estado vazio e restaura todos os itens ao clicar em Limpar filtros', () => {
