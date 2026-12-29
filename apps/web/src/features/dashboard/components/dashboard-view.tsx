@@ -379,11 +379,6 @@ export const DashboardView: React.FC = () => {
                         <h3 className="font-extrabold text-sm uppercase tracking-tight text-patient-ice-foreground leading-tight truncate">
                           {patient.name}
                         </h3>
-                        {isSelected && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-warm-amber px-2 py-0.5 text-[10px] font-bold text-warm-amber-foreground shrink-0">
-                            Selecionado
-                          </span>
-                        )}
                       </div>
                       <p className="text-[11px] text-patient-ice-muted mt-0.5 font-medium">
                         {formatPatientAgeLabel(patient.birthDate)}
@@ -627,7 +622,7 @@ export const DashboardView: React.FC = () => {
           >
             <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
               <div className="space-y-2.5 max-w-2xl z-10">
-                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight text-topbar-foreground">
+                <h1 className="font-sans text-2xl sm:text-3xl font-semibold tracking-wide leading-tight text-topbar-foreground">
                   Bem-vindo(a), {firstName}!
                 </h1>
                 <p className="text-sm text-topbar-foreground/85 leading-relaxed">
@@ -643,9 +638,9 @@ export const DashboardView: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleOpenCreateModal}
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-warm-amber hover:bg-warm-amber-hover text-warm-amber-foreground font-bold text-sm px-5 shadow-md transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-cta-light hover:bg-cta-light-hover text-cta-light-foreground font-bold text-sm px-5 shadow-md transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
                 >
-                  <UserPlus className="h-4 w-4" aria-hidden="true" />
+                  <UserPlus className="h-4 w-4 text-cta-light-icon" aria-hidden="true" />
                   <span>Cadastrar pacientes</span>
                 </button>
               </div>
