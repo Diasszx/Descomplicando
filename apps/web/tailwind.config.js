@@ -107,6 +107,40 @@ export default {
           muted: 'hsl(var(--patient-dark-muted))',
           surface: 'hsl(var(--patient-dark-surface))',
         },
+        'patient-ice': {
+          DEFAULT: 'hsl(var(--patient-ice))',
+          surface: 'hsl(var(--patient-ice-surface))',
+          border: 'hsl(var(--patient-ice-border))',
+          foreground: 'hsl(var(--patient-ice-foreground))',
+          muted: 'hsl(var(--patient-ice-muted))',
+        },
+        pastel: {
+          blue: {
+            DEFAULT: 'hsl(var(--pastel-blue))',
+            foreground: 'hsl(var(--pastel-blue-foreground))',
+          },
+          mint: {
+            DEFAULT: 'hsl(var(--pastel-mint))',
+            foreground: 'hsl(var(--pastel-mint-foreground))',
+          },
+          lavender: {
+            DEFAULT: 'hsl(var(--pastel-lavender))',
+            foreground: 'hsl(var(--pastel-lavender-foreground))',
+          },
+          peach: {
+            DEFAULT: 'hsl(var(--pastel-peach))',
+            foreground: 'hsl(var(--pastel-peach-foreground))',
+          },
+          rose: {
+            DEFAULT: 'hsl(var(--pastel-rose))',
+            foreground: 'hsl(var(--pastel-rose-foreground))',
+          },
+        },
+        report: {
+          ink: 'hsl(var(--report-ink))',
+          gray: 'hsl(var(--report-gray))',
+          'gray-subtle': 'hsl(var(--report-gray-subtle))',
+        },
         'cta-light': {
           DEFAULT: 'hsl(var(--cta-light))',
           hover: 'hsl(var(--cta-light-hover))',

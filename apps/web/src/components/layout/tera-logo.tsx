@@ -53,10 +53,10 @@ export const TeraLogo: React.FC<TeraLogoProps> = ({
       )}
       <span
         className={cn(
-          'block leading-none truncate',
+          'block font-session uppercase leading-none truncate',
           isSessionLabel
-            ? 'font-session uppercase font-medium tracking-[0.18em] text-sm sm:text-base'
-            : cn('font-extrabold tracking-tight', compact ? 'text-base' : 'text-lg sm:text-xl'),
+            ? 'font-medium tracking-[0.18em] text-sm sm:text-base'
+            : cn('font-semibold tracking-[0.22em]', compact ? 'text-base' : 'text-lg sm:text-xl'),
           isLight ? 'text-topbar-foreground' : 'text-foreground',
         )}
       >
@@ -82,7 +82,7 @@ export const TeraSidebarFooter: React.FC<TeraSidebarFooterProps> = ({ collapsed 
       <TeraLogoMark className="h-full w-full" />
     </span>
     {!collapsed && (
-      <span className="text-[11px] font-medium tracking-wide text-sidebar-muted">
+      <span className="font-session text-[10px] font-medium uppercase tracking-[0.16em] text-sidebar-muted">
         Tera v1.0
       </span>
     )}

@@ -12,6 +12,7 @@ import { GameHistoryPage } from './game-history-page';
 
 const mockNavigate = vi.fn();
 const mockSelectPatient = vi.fn();
+const mockClearPatient = vi.fn();
 
 const mockState = {
   role: 'PROFISSIONAL' as 'PROFISSIONAL' | 'AUTONOMO' | 'PACIENTE',
@@ -76,11 +77,11 @@ const mockState = {
       status: 'COMPLETED',
       startedAt: '2026-12-20T12:00:00.000Z',
       endedAt: '2026-12-20T12:05:00.000Z',
-      correctCount: 7,
-      errorCount: 3,
+      correctCount: 6,
+      errorCount: 4,
       totalAttempts: 10,
       durationSeconds: 300,
-      accuracyPercentage: 70,
+      accuracyPercentage: 60,
     },
     {
       id: 'gs-2',
@@ -116,13 +117,35 @@ const mockState = {
       minDurationSeconds: 8,
       maxDurationSeconds: 15,
       intervalSeconds: 5,
-      startedAt: '2026-12-22T14:00:00.000Z',
-      endedAt: '2026-12-22T14:03:00.000Z',
+      startedAt: '2026-12-21T14:00:00.000Z',
+      endedAt: '2026-12-21T14:03:00.000Z',
       averageDurationMs: 11200,
       minRecordedMs: 10000,
       maxRecordedMs: 12500,
       belowMinCount: 0,
       withinRangeCount: 3,
+      aboveMaxCount: 0,
+      attemptsCount: 3,
+    },
+    {
+      id: 'tmf-2',
+      prescriptionId: null,
+      patientId: 'pat-1',
+      patientName: 'Lucas Silva',
+      origin: 'CLINICA_PRESENCIAL',
+      status: 'COMPLETED',
+      targetPhoneme: 'A',
+      repetitions: 3,
+      minDurationSeconds: 8,
+      maxDurationSeconds: 15,
+      intervalSeconds: 5,
+      startedAt: '2026-12-27T14:00:00.000Z',
+      endedAt: '2026-12-27T14:03:00.000Z',
+      averageDurationMs: 6500,
+      minRecordedMs: 6000,
+      maxRecordedMs: 7000,
+      belowMinCount: 2,
+      withinRangeCount: 1,
       aboveMaxCount: 0,
       attemptsCount: 3,
     },
@@ -153,7 +176,7 @@ vi.mock('@/features/patients/context/clinical-context', () => ({
   useClinicalContext: () => ({
     selectedPatient: mockState.selectedPatient,
     selectPatient: mockSelectPatient,
-    clearPatient: vi.fn(),
+    clearPatient: mockClearPatient,
   }),
 }));
 
@@ -175,10 +198,8 @@ vi.mock('../hooks/use-games-catalog', () => ({
 }));
 
 vi.mock('../hooks/use-game-history', () => ({
-  useGameHistory: (patientId?: string) => ({
-    data: {
-      items: patientId === 'pat-2' ? [] : mockState.gameSessions,
-    },
+  useGameHistory: (_patientId?: string, _limit?: number, enabled = true) => ({
+    data: enabled ? { items: mockState.gameSessions } : undefined,
     isLoading: false,
     isError: false,
     refetch: vi.fn(),
@@ -191,10 +212,8 @@ vi.mock('../hooks/use-game-history', () => ({
 }));
 
 vi.mock('@/features/voice-tmf/hooks/use-voice-tmf', () => ({
-  useVoiceTmfHistory: (patientId?: string) => ({
-    data: {
-      items: patientId === 'pat-2' ? [] : mockState.tmfSessions,
-    },
+  useVoiceTmfHistory: (_patientId?: string, _limit?: number, enabled = true) => ({
+    data: enabled ? { items: mockState.tmfSessions } : undefined,
     isLoading: false,
     isError: false,
     refetch: vi.fn(),
@@ -218,70 +237,85 @@ function renderReports() {
   );
 }
 
-describe('GameHistoryPage (Relatórios & Dashboard)', () => {
+describe('GameHistoryPage (Relatórios & Dashboard clínico)', () => {
   beforeEach(() => {
     mockState.role = 'PROFISSIONAL';
     mockState.selectedPatient = null;
     mockNavigate.mockReset();
     mockSelectPatient.mockReset();
+    mockClearPatient.mockReset();
   });
 
   afterEach(() => {
     cleanup();
   });
 
-  it('exibe filtros no topo e lista um paciente por linha com tags de jogos e botão Expandir', () => {
+  it('pede seleção de paciente quando nenhum está filtrado e não lista relatórios múltiplos', () => {
     renderReports();
-
-    expect(screen.getByRole('region', { name: 'Filtros do relatório' })).toBeInTheDocument();
-
-    const lucasRow = screen.getByRole('region', { name: 'Relatório de Lucas Silva' });
-    expect(within(lucasRow).getByText('Associação Som-Imagem')).toBeInTheDocument();
-    expect(within(lucasRow).getByText('TMF (Voz)')).toBeInTheDocument();
-    expect(within(lucasRow).getByRole('button', { name: 'Expandir' })).toBeInTheDocument();
-
-    const mariaRow = screen.getByRole('region', { name: 'Relatório de Maria Souza' });
-    expect(within(mariaRow).getByText('Nenhum jogo liberado no plano')).toBeInTheDocument();
-  });
-
-  it('ao expandir um paciente, agrupa os resultados por jogo e exercício e exibe um gráfico para cada', () => {
-    renderReports();
-
-    const lucasRow = screen.getByRole('region', { name: 'Relatório de Lucas Silva' });
-    fireEvent.click(within(lucasRow).getByRole('button', { name: 'Expandir' }));
 
     expect(
-      within(lucasRow).getByRole('figure', {
-        name: 'Gráfico de evolução: Evolução de acerto — Associação Som-Imagem',
-      }),
+      screen.getByRole('heading', { name: 'Selecione um paciente para visualizar o relatório' }),
     ).toBeInTheDocument();
-
     expect(
-      within(lucasRow).getByRole('figure', {
-        name: 'Gráfico de evolução: Evolução de sustentação vocal — Tempo Máximo de Fonação (TMF)',
-      }),
-    ).toBeInTheDocument();
+      screen.queryByRole('region', { name: 'Indicadores de desenvolvimento' }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText('Filtrar por paciente'), {
+      target: { value: 'pat-1' },
+    });
+    expect(mockSelectPatient).toHaveBeenCalledWith({
+      id: 'pat-1',
+      name: 'Lucas Silva',
+      ageGroup: 'Escolar (6-9)',
+    });
   });
 
-  it('filtra por tipo Exercícios dentro da linha expandida', () => {
+  it('exibe exclusivamente o paciente filtrado com os 4 KPIs e os 3 gráficos clínicos de evolução e regressão', () => {
+    mockState.selectedPatient = {
+      id: 'pat-1',
+      name: 'Lucas Silva',
+      ageGroup: 'Escolar (6-9)',
+    };
     renderReports();
 
-    const lucasRow = screen.getByRole('region', { name: 'Relatório de Lucas Silva' });
-    fireEvent.click(within(lucasRow).getByRole('button', { name: 'Expandir' }));
+    expect(
+      screen.getByRole('region', { name: 'Paciente filtrado: Lucas Silva' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('region', { name: 'Paciente filtrado: Maria Souza' }),
+    ).not.toBeInTheDocument();
+
+    const kpis = screen.getByRole('region', { name: 'Indicadores de desenvolvimento' });
+    expect(within(kpis).getByText('Taxa de acerto')).toBeInTheDocument();
+    expect(within(kpis).getByText('Acertos × Erros')).toBeInTheDocument();
+    expect(within(kpis).getByText('Melhora na capacidade')).toBeInTheDocument();
+    expect(within(kpis).getByText('Sessões no período')).toBeInTheDocument();
+
+    expect(
+      screen.getByRole('figure', { name: 'Gráfico de relação entre acertos e erros' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('figure', { name: 'Gráfico de melhora na capacidade do paciente' }),
+    ).toBeInTheDocument();
+
+    const areaChart = screen.getByRole('figure', { name: 'Evolução ou regressão por área' });
+    expect(within(areaChart).getByText('Evolução (+30%)')).toBeInTheDocument();
+    expect(within(areaChart).getByText('Regressão (-67%)')).toBeInTheDocument();
+  });
+
+  it('filtra por tipo Exercícios mantendo apenas os dados de TMF', () => {
+    mockState.selectedPatient = {
+      id: 'pat-1',
+      name: 'Lucas Silva',
+      ageGroup: 'Escolar (6-9)',
+    };
+    renderReports();
 
     const typeGroup = screen.getByRole('group', { name: 'Filtrar por tipo de atividade' });
     fireEvent.click(within(typeGroup).getByRole('button', { name: 'Exercícios' }));
 
-    expect(
-      within(lucasRow).queryByRole('figure', {
-        name: 'Gráfico de evolução: Evolução de acerto — Associação Som-Imagem',
-      }),
-    ).not.toBeInTheDocument();
-
-    expect(
-      within(lucasRow).getByRole('figure', {
-        name: 'Gráfico de evolução: Evolução de sustentação vocal — Tempo Máximo de Fonação (TMF)',
-      }),
-    ).toBeInTheDocument();
+    const areaChart = screen.getByRole('figure', { name: 'Evolução ou regressão por área' });
+    expect(within(areaChart).queryByText('Associação Som-Imagem')).not.toBeInTheDocument();
+    expect(within(areaChart).getByText('Área da Voz (TMF)')).toBeInTheDocument();
   });
 });

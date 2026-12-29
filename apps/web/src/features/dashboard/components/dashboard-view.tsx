@@ -373,22 +373,22 @@ export const DashboardView: React.FC = () => {
               key={patient.id}
               style={{ animationDelay: `${index * 50}ms` }}
               className={cn(
-                'animate-stagger-in bg-patient-dark text-patient-dark-foreground rounded-2xl border p-5 flex flex-col justify-between gap-4 shadow-lg hover:-translate-y-0.5 hover:shadow-xl transition-all duration-200',
+                'animate-stagger-in bg-patient-ice text-patient-ice-foreground rounded-2xl border p-5 flex flex-col justify-between gap-4 shadow-sm hover:-translate-y-0.5 hover:shadow-md transition-all duration-200',
                 isSelected
-                  ? 'border-highlight ring-2 ring-highlight/50'
-                  : 'border-patient-dark-foreground/10 hover:border-highlight/40',
+                  ? 'border-primary ring-2 ring-highlight/60'
+                  : 'border-patient-ice-border hover:border-primary/45',
               )}
             >
               <div className="space-y-3.5">
                 {/* Topo: Avatar + Nome + Ações rápidas */}
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-start gap-3 min-w-0 flex-1">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-light/25 text-patient-dark-foreground font-extrabold text-sm ring-2 ring-brand-light/50">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-pastel-blue text-pastel-blue-foreground font-extrabold text-sm ring-2 ring-card shadow-2xs">
                       <span aria-hidden="true">{getPatientInitials(patient.name)}</span>
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <h3 className="font-extrabold text-sm uppercase tracking-tight text-patient-dark-foreground leading-tight truncate">
+                        <h3 className="font-extrabold text-sm uppercase tracking-tight text-patient-ice-foreground leading-tight truncate">
                           {patient.name}
                         </h3>
                         {isSelected && (
@@ -397,15 +397,15 @@ export const DashboardView: React.FC = () => {
                           </span>
                         )}
                       </div>
-                      <p className="text-[11px] text-patient-dark-muted mt-0.5 font-medium">
+                      <p className="text-[11px] text-patient-ice-muted mt-0.5 font-medium">
                         {formatPatientAgeLabel(patient.birthDate)} • {patient.ageGroup}
                       </p>
                       <span
                         className={cn(
                           'inline-block mt-1.5 text-[10px] px-2.5 py-0.5 rounded-full border font-semibold',
                           patient.activePlanStatus === 'ACTIVE'
-                            ? 'bg-warm-amber/15 border-warm-amber/40 text-warm-amber'
-                            : 'bg-patient-dark-foreground/15 border-patient-dark-foreground/15 text-patient-dark-foreground',
+                            ? 'bg-pastel-mint border-pastel-mint-foreground/20 text-pastel-mint-foreground'
+                            : 'bg-card border-patient-ice-border text-patient-ice-muted',
                         )}
                       >
                         Plano {planStatusLabel}
@@ -413,14 +413,14 @@ export const DashboardView: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Ícones-botões: Editar, Histórico de acessos, Excluir */}
+                  {/* Ícones-botões pastéis: Editar, Calendário, Histórico de acessos, Excluir */}
                   <div className="flex items-center gap-1 shrink-0">
                     <button
                       type="button"
                       onClick={() => handleOpenEditModal(patient)}
                       aria-label={`Editar ${patient.name}`}
                       title="Editar informações"
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-patient-dark-foreground/15 bg-patient-dark-surface/60 text-patient-dark-muted hover:bg-patient-dark-foreground/15 hover:text-patient-dark-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-pastel-blue text-pastel-blue-foreground border border-card shadow-2xs hover:opacity-85 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
@@ -436,7 +436,7 @@ export const DashboardView: React.FC = () => {
                       }}
                       aria-label={`Ver calendário de ${patient.name}`}
                       title="Ver calendário de uso"
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-patient-dark-foreground/15 bg-patient-dark-surface/60 text-patient-dark-muted hover:bg-warm-amber/20 hover:border-warm-amber/50 hover:text-warm-amber transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-pastel-peach text-pastel-peach-foreground border border-card shadow-2xs hover:opacity-85 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
@@ -445,7 +445,7 @@ export const DashboardView: React.FC = () => {
                       onClick={() => setHistoryPatient(patient)}
                       aria-label={`Ver histórico de acessos de ${patient.name}`}
                       title="Ver histórico de acessos"
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-patient-dark-foreground/15 bg-patient-dark-surface/60 text-patient-dark-muted hover:bg-patient-dark-foreground/15 hover:text-highlight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-pastel-lavender text-pastel-lavender-foreground border border-card shadow-2xs hover:opacity-85 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <History className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
@@ -454,7 +454,7 @@ export const DashboardView: React.FC = () => {
                       onClick={() => setDeletingPatient(patient)}
                       aria-label={`Excluir ${patient.name}`}
                       title="Excluir paciente"
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-patient-dark-foreground/15 bg-patient-dark-surface/60 text-patient-dark-muted hover:border-destructive/50 hover:bg-destructive/20 hover:text-destructive-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-pastel-rose text-pastel-rose-foreground border border-card shadow-2xs hover:opacity-85 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
@@ -462,9 +462,11 @@ export const DashboardView: React.FC = () => {
                 </div>
 
                 {/* E-mail */}
-                <div className="flex items-center gap-2 rounded-xl bg-patient-dark-surface/75 px-3.5 py-2.5 border border-patient-dark-foreground/10 min-w-0">
-                  <Mail className="w-3.5 h-3.5 text-patient-dark-muted shrink-0" aria-hidden="true" />
-                  <span className="truncate font-mono text-[11px] text-patient-dark-foreground/95">
+                <div className="flex items-center gap-2.5 rounded-xl bg-patient-ice-surface px-3.5 py-2.5 border border-patient-ice-border/80 min-w-0">
+                  <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-pastel-blue text-pastel-blue-foreground">
+                    <Mail className="w-3.5 h-3.5" aria-hidden="true" />
+                  </span>
+                  <span className="truncate font-mono text-[11px] text-patient-ice-foreground">
                     {patient.email}
                   </span>
                 </div>
@@ -472,47 +474,49 @@ export const DashboardView: React.FC = () => {
 
               <div className="space-y-3">
                 {/* Último login */}
-                <div className="flex items-center justify-between gap-2 rounded-xl bg-patient-dark-surface/75 px-3.5 py-2.5 border border-patient-dark-foreground/10">
-                  <div className="flex items-center gap-2 min-w-0">
-                    {patient.lastLoginAt ? (
-                      <LogIn className="h-4 w-4 shrink-0 text-highlight" aria-hidden="true" />
-                    ) : (
-                      <Clock className="h-4 w-4 shrink-0 text-patient-dark-muted" aria-hidden="true" />
-                    )}
+                <div className="flex items-center justify-between gap-2 rounded-xl bg-patient-ice-surface px-3.5 py-2.5 border border-patient-ice-border/80">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-pastel-mint text-pastel-mint-foreground">
+                      {patient.lastLoginAt ? (
+                        <LogIn className="h-4 w-4" aria-hidden="true" />
+                      ) : (
+                        <Clock className="h-4 w-4" aria-hidden="true" />
+                      )}
+                    </span>
                     <div className="min-w-0">
-                      <span className="block text-[10px] font-semibold uppercase tracking-wider text-patient-dark-muted">
+                      <span className="block text-[10px] font-semibold uppercase tracking-wider text-patient-ice-muted">
                         Último login
                       </span>
-                      <span className="block truncate text-xs font-bold text-patient-dark-foreground tabular-nums">
+                      <span className="block truncate text-xs font-bold text-patient-ice-foreground tabular-nums">
                         {formatPatientLastLogin(patient.lastLoginAt)}
                       </span>
                     </div>
                   </div>
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-patient-dark-foreground/15 border border-patient-dark-foreground/10 px-2.5 py-0.5 text-[10px] font-semibold text-patient-dark-foreground">
-                    <Gamepad2 className="h-3 w-3 text-warm-coral" aria-hidden="true" />
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-pastel-peach border border-card px-2.5 py-0.5 text-[10px] font-bold text-pastel-peach-foreground">
+                    <Gamepad2 className="h-3 w-3" aria-hidden="true" />
                     {patient.releasedGames.length}{' '}
                     {patient.releasedGames.length === 1 ? 'jogo' : 'jogos'}
                   </span>
                 </div>
 
-                {/* Botão selecionar/desmarcar paciente */}
+                {/* Botão selecionar/desmarcar paciente em cor destaque */}
                 <div className="pt-1">
                   {isSelected ? (
                     <button
                       type="button"
                       onClick={() => handleToggleSelectPatient(patient)}
-                      className="w-full h-10 rounded-xl bg-highlight/20 hover:bg-highlight/30 border border-highlight/60 text-patient-dark-foreground text-xs font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="w-full h-10 rounded-xl bg-warm-coral-strong hover:bg-warm-coral-hover text-warm-coral-foreground text-xs font-bold shadow-sm transition-colors flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                      <UserCheck className="w-4 h-4 text-highlight" aria-hidden="true" />
+                      <UserCheck className="w-4 h-4" aria-hidden="true" />
                       <span>Desmarcar paciente</span>
                     </button>
                   ) : (
                     <button
                       type="button"
                       onClick={() => handleToggleSelectPatient(patient)}
-                      className="w-full h-10 rounded-xl bg-cta-light hover:bg-cta-light-hover text-cta-light-foreground text-xs font-bold shadow-sm transition-colors flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="w-full h-10 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-bold shadow-sm transition-colors flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                      <UserCheck className="w-4 h-4 text-cta-light-icon" aria-hidden="true" />
+                      <UserCheck className="w-4 h-4" aria-hidden="true" />
                       <span>Selecionar paciente</span>
                     </button>
                   )}
@@ -659,9 +663,9 @@ export const DashboardView: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleOpenCreateModal}
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-cta-light hover:bg-cta-light-hover text-cta-light-foreground font-bold text-sm px-5 shadow-md transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-warm-amber hover:bg-warm-amber-hover text-warm-amber-foreground font-bold text-sm px-5 shadow-md transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
                 >
-                  <UserPlus className="h-4 w-4 text-cta-light-icon" aria-hidden="true" />
+                  <UserPlus className="h-4 w-4" aria-hidden="true" />
                   <span>Cadastrar pacientes</span>
                 </button>
               </div>

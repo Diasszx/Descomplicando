@@ -201,3 +201,199 @@ export function groupPatientActivities(
 
   return groups;
 }
+
+export type DevelopmentTrend = 'evolucao' | 'estavel' | 'regressao';
+
+export interface HitErrorPoint {
+  id: string;
+  dateLabel: string;
+  fullDateLabel: string;
+  activityName: string;
+  correctCount: number;
+  errorCount: number;
+  accuracyPercentage: number;
+}
+
+export interface CapacityPoint {
+  id: string;
+  dateLabel: string;
+  fullDateLabel: string;
+  activityName: string;
+  score: number;
+  baselineScore: number;
+  deltaFromStart: number;
+}
+
+export interface AreaProgressItem {
+  areaKey: string;
+  areaName: string;
+  kind: 'jogo' | 'exercicio';
+  sessionsCount: number;
+  initialScore: number;
+  currentScore: number;
+  delta: number;
+  trend: DevelopmentTrend;
+  unitLabel: '%';
+}
+
+export interface PatientDevelopmentSummary {
+  totalSessions: number;
+  totalHits: number;
+  totalErrors: number;
+  overallAccuracy: number;
+  baselineScore: number;
+  latestScore: number;
+  capacityDelta: number;
+  overallTrend: DevelopmentTrend;
+  hitErrorPoints: HitErrorPoint[];
+  capacityPoints: CapacityPoint[];
+  areaProgress: AreaProgressItem[];
+}
+
+function classifyTrend(delta: number): DevelopmentTrend {
+  if (delta >= 3) return 'evolucao';
+  if (delta <= -3) return 'regressao';
+  return 'estavel';
+}
+
+interface NormalizedSessionRecord {
+  id: string;
+  kind: 'jogo' | 'exercicio';
+  areaKey: string;
+  areaName: string;
+  startedAt: string;
+  correctCount: number;
+  errorCount: number;
+  score: number;
+}
+
+export function buildPatientDevelopmentSummary(
+  gameSessions: readonly GameSessionSummary[],
+  tmfSessions: readonly VoiceTmfSessionSummary[],
+  options: GroupPatientActivitiesOptions = {},
+): PatientDevelopmentSummary {
+  const { period = 'all', kindFilter = 'all', activityKey = '', now = new Date() } = options;
+
+  const records: NormalizedSessionRecord[] = [];
+
+  if (kindFilter === 'all' || kindFilter === 'jogo') {
+    const filteredGames = filterSessionsByPeriod(gameSessions, period, now);
+    for (const s of filteredGames) {
+      if (activityKey && s.gameSlug !== activityKey) continue;
+      records.push({
+        id: `game-${s.id}`,
+        kind: 'jogo',
+        areaKey: s.gameSlug,
+        areaName: s.gameName,
+        startedAt: s.startedAt,
+        correctCount: s.correctCount,
+        errorCount: s.errorCount,
+        score: Math.round(s.accuracyPercentage),
+      });
+    }
+  }
+
+  if (
+    (kindFilter === 'all' || kindFilter === 'exercicio') &&
+    (!activityKey || activityKey === 'voice-tmf')
+  ) {
+    const filteredTmf = filterSessionsByPeriod(tmfSessions, period, now);
+    for (const s of filteredTmf) {
+      const hits = s.withinRangeCount;
+      const errors = s.belowMinCount + s.aboveMaxCount;
+      const score = s.attemptsCount > 0 ? Math.round((hits / s.attemptsCount) * 100) : 0;
+      records.push({
+        id: `tmf-${s.id}`,
+        kind: 'exercicio',
+        areaKey: 'voice-tmf',
+        areaName: 'Área da Voz (TMF)',
+        startedAt: s.startedAt,
+        correctCount: hits,
+        errorCount: errors,
+        score,
+      });
+    }
+  }
+
+  records.sort((a, b) => new Date(a.startedAt).getTime() - new Date(b.startedAt).getTime());
+
+  const totalSessions = records.length;
+  const totalHits = records.reduce((sum, r) => sum + r.correctCount, 0);
+  const totalErrors = records.reduce((sum, r) => sum + r.errorCount, 0);
+  const totalJudged = totalHits + totalErrors;
+  const overallAccuracy =
+    totalJudged > 0
+      ? Math.round((totalHits / totalJudged) * 100)
+      : totalSessions > 0
+        ? Math.round(records.reduce((sum, r) => sum + r.score, 0) / totalSessions)
+        : 0;
+
+  const baselineScore = records.length > 0 ? records[0]!.score : 0;
+  const latestScore = records.length > 0 ? records[records.length - 1]!.score : 0;
+  const capacityDelta = records.length > 1 ? latestScore - baselineScore : 0;
+  const overallTrend = classifyTrend(capacityDelta);
+
+  const hitErrorPoints: HitErrorPoint[] = records.map((r) => ({
+    id: r.id,
+    dateLabel: formatShortDate(r.startedAt),
+    fullDateLabel: formatFullDateTime(r.startedAt),
+    activityName: r.areaName,
+    correctCount: r.correctCount,
+    errorCount: r.errorCount,
+    accuracyPercentage: r.score,
+  }));
+
+  const capacityPoints: CapacityPoint[] = records.map((r) => ({
+    id: r.id,
+    dateLabel: formatShortDate(r.startedAt),
+    fullDateLabel: formatFullDateTime(r.startedAt),
+    activityName: r.areaName,
+    score: r.score,
+    baselineScore,
+    deltaFromStart: r.score - baselineScore,
+  }));
+
+  const byArea = new Map<string, NormalizedSessionRecord[]>();
+  for (const r of records) {
+    const list = byArea.get(r.areaKey);
+    if (list) {
+      list.push(r);
+    } else {
+      byArea.set(r.areaKey, [r]);
+    }
+  }
+
+  const areaProgress: AreaProgressItem[] = [];
+  for (const [areaKey, list] of byArea.entries()) {
+    const first = list[0]!;
+    const last = list[list.length - 1]!;
+    const delta = list.length > 1 ? last.score - first.score : 0;
+    areaProgress.push({
+      areaKey,
+      areaName: first.areaName,
+      kind: first.kind,
+      sessionsCount: list.length,
+      initialScore: first.score,
+      currentScore: last.score,
+      delta,
+      trend: classifyTrend(delta),
+      unitLabel: '%',
+    });
+  }
+
+  areaProgress.sort((a, b) => b.delta - a.delta || a.areaName.localeCompare(b.areaName, 'pt-BR'));
+
+  return {
+    totalSessions,
+    totalHits,
+    totalErrors,
+    overallAccuracy,
+    baselineScore,
+    latestScore,
+    capacityDelta,
+    overallTrend,
+    hitErrorPoints,
+    capacityPoints,
+    areaProgress,
+  };
+}

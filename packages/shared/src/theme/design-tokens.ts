@@ -395,7 +395,7 @@ export const designTokens = {
   },
   typography: {
     fontFamily: {
-      sans: 'Inter',
+      sans: 'Montserrat',
     },
     fontSize: {
       xs: 12,
