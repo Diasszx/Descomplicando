@@ -16,7 +16,7 @@ const mockClearPatient = vi.fn();
 
 const mockState = {
   role: 'PROFISSIONAL' as 'PROFISSIONAL' | 'AUTONOMO' | 'PACIENTE',
-  selectedPatient: null as { id: string; name: string; ageGroup: string } | null,
+  selectedPatient: null as { id: string; name: string; ageGroup: string; birthDate?: string } | null,
   patients: [
     {
       id: 'pat-1',
@@ -77,26 +77,6 @@ const mockState = {
       status: 'COMPLETED',
       startedAt: '2026-12-20T12:00:00.000Z',
       endedAt: '2026-12-20T12:05:00.000Z',
-      correctCount: 6,
-      errorCount: 4,
-      totalAttempts: 10,
-      durationSeconds: 300,
-      accuracyPercentage: 60,
-    },
-    {
-      id: 'gs-2',
-      gameId: 'game-1',
-      gameName: 'Associação Som-Imagem',
-      gameSlug: 'associacao-som-imagem',
-      levelId: 'lvl-2',
-      levelNumber: 2,
-      levelTitle: 'Nível 2',
-      patientId: 'pat-1',
-      patientName: 'Lucas Silva',
-      origin: 'CASA_REMOTO',
-      status: 'COMPLETED',
-      startedAt: '2026-12-26T12:00:00.000Z',
-      endedAt: '2026-12-26T12:05:00.000Z',
       correctCount: 9,
       errorCount: 1,
       totalAttempts: 10,
@@ -117,35 +97,13 @@ const mockState = {
       minDurationSeconds: 8,
       maxDurationSeconds: 15,
       intervalSeconds: 5,
-      startedAt: '2026-12-21T14:00:00.000Z',
-      endedAt: '2026-12-21T14:03:00.000Z',
+      startedAt: '2026-12-27T14:00:00.000Z',
+      endedAt: '2026-12-27T14:03:00.000Z',
       averageDurationMs: 11200,
       minRecordedMs: 10000,
       maxRecordedMs: 12500,
       belowMinCount: 0,
       withinRangeCount: 3,
-      aboveMaxCount: 0,
-      attemptsCount: 3,
-    },
-    {
-      id: 'tmf-2',
-      prescriptionId: null,
-      patientId: 'pat-1',
-      patientName: 'Lucas Silva',
-      origin: 'CLINICA_PRESENCIAL',
-      status: 'COMPLETED',
-      targetPhoneme: 'A',
-      repetitions: 3,
-      minDurationSeconds: 8,
-      maxDurationSeconds: 15,
-      intervalSeconds: 5,
-      startedAt: '2026-12-27T14:00:00.000Z',
-      endedAt: '2026-12-27T14:03:00.000Z',
-      averageDurationMs: 6500,
-      minRecordedMs: 6000,
-      maxRecordedMs: 7000,
-      belowMinCount: 2,
-      withinRangeCount: 1,
       aboveMaxCount: 0,
       attemptsCount: 3,
     },
@@ -205,7 +163,10 @@ vi.mock('../hooks/use-game-history', () => ({
     refetch: vi.fn(),
   }),
   useGameSessionDetail: () => ({
-    data: null,
+    data: {
+      ...mockState.gameSessions[0],
+      attempts: [],
+    },
     isLoading: false,
     isError: false,
   }),
@@ -237,7 +198,7 @@ function renderReports() {
   );
 }
 
-describe('GameHistoryPage (Relatórios & Dashboard clínico)', () => {
+describe('GameHistoryPage (lista simples padronizada sem gráficos)', () => {
   beforeEach(() => {
     mockState.role = 'PROFISSIONAL';
     mockState.selectedPatient = null;
@@ -250,15 +211,14 @@ describe('GameHistoryPage (Relatórios & Dashboard clínico)', () => {
     cleanup();
   });
 
-  it('pede seleção de paciente quando nenhum está filtrado e não lista relatórios múltiplos', () => {
+  it('pede seleção de paciente e exibe apenas nome e idade (sem faixa etária)', () => {
     renderReports();
 
     expect(
       screen.getByRole('heading', { name: 'Selecione um paciente para visualizar o relatório' }),
     ).toBeInTheDocument();
-    expect(
-      screen.queryByRole('region', { name: 'Indicadores de desenvolvimento' }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText(/Escolar \(6-9\)/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole('figure')).not.toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText('Filtrar por paciente'), {
       target: { value: 'pat-1' },
@@ -267,55 +227,69 @@ describe('GameHistoryPage (Relatórios & Dashboard clínico)', () => {
       id: 'pat-1',
       name: 'Lucas Silva',
       ageGroup: 'Escolar (6-9)',
+      birthDate: '2018-05-10',
     });
   });
 
-  it('exibe exclusivamente o paciente filtrado com os 4 KPIs e os 3 gráficos clínicos de evolução e regressão', () => {
+  it('exibe apenas o paciente selecionado com nome e idade e lista padronizada sem gráficos', () => {
     mockState.selectedPatient = {
       id: 'pat-1',
       name: 'Lucas Silva',
       ageGroup: 'Escolar (6-9)',
+      birthDate: '2018-05-10',
     };
     renderReports();
 
-    expect(
-      screen.getByRole('region', { name: 'Paciente filtrado: Lucas Silva' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByRole('region', { name: 'Paciente filtrado: Maria Souza' }),
-    ).not.toBeInTheDocument();
+    const patientInfo = screen.getByRole('region', { name: 'Paciente selecionado: Lucas Silva' });
+    expect(within(patientInfo).getByText('Lucas Silva')).toBeInTheDocument();
+    expect(within(patientInfo).getByText(/\d+ anos/)).toBeInTheDocument();
+    expect(within(patientInfo).queryByText(/Escolar \(6-9\)/i)).not.toBeInTheDocument();
 
-    const kpis = screen.getByRole('region', { name: 'Indicadores de desenvolvimento' });
-    expect(within(kpis).getByText('Taxa de acerto')).toBeInTheDocument();
-    expect(within(kpis).getByText('Acertos × Erros')).toBeInTheDocument();
-    expect(within(kpis).getByText('Melhora na capacidade')).toBeInTheDocument();
-    expect(within(kpis).getByText('Sessões no período')).toBeInTheDocument();
+    // Garante que não existem gráficos
+    expect(screen.queryByRole('figure')).not.toBeInTheDocument();
 
-    expect(
-      screen.getByRole('figure', { name: 'Gráfico de relação entre acertos e erros' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('figure', { name: 'Gráfico de melhora na capacidade do paciente' }),
-    ).toBeInTheDocument();
+    // Lista padronizada contendo jogo e exercício no mesmo formato
+    const listSection = screen.getByRole('region', {
+      name: 'Lista padronizada de jogos e exercícios',
+    });
+    expect(within(listSection).getByText('Associação Som-Imagem')).toBeInTheDocument();
+    expect(within(listSection).getByText('Nível 1')).toBeInTheDocument();
+    expect(within(listSection).getByText('9 acertos • 1 erro')).toBeInTheDocument();
+    expect(within(listSection).getByText('90%')).toBeInTheDocument();
 
-    const areaChart = screen.getByRole('figure', { name: 'Evolução ou regressão por área' });
-    expect(within(areaChart).getByText('Evolução (+30%)')).toBeInTheDocument();
-    expect(within(areaChart).getByText('Regressão (-67%)')).toBeInTheDocument();
+    expect(within(listSection).getByText('Tempo Máximo de Fonação (TMF)')).toBeInTheDocument();
+    expect(within(listSection).getByText('Fonema A')).toBeInTheDocument();
+    expect(within(listSection).getByText('3 na meta • 0 fora')).toBeInTheDocument();
+    expect(within(listSection).getByText('100%')).toBeInTheDocument();
   });
 
-  it('filtra por tipo Exercícios mantendo apenas os dados de TMF', () => {
+  it('permite filtrar por tipo e expandir detalhes de uma linha', () => {
     mockState.selectedPatient = {
       id: 'pat-1',
       name: 'Lucas Silva',
       ageGroup: 'Escolar (6-9)',
+      birthDate: '2018-05-10',
     };
     renderReports();
 
     const typeGroup = screen.getByRole('group', { name: 'Filtrar por tipo de atividade' });
-    fireEvent.click(within(typeGroup).getByRole('button', { name: 'Exercícios' }));
+    fireEvent.click(within(typeGroup).getByRole('button', { name: 'Jogos' }));
 
-    const areaChart = screen.getByRole('figure', { name: 'Evolução ou regressão por área' });
-    expect(within(areaChart).queryByText('Associação Som-Imagem')).not.toBeInTheDocument();
-    expect(within(areaChart).getByText('Área da Voz (TMF)')).toBeInTheDocument();
+    const listSection = screen.getByRole('region', {
+      name: 'Lista padronizada de jogos e exercícios',
+    });
+    expect(within(listSection).getByText('Associação Som-Imagem')).toBeInTheDocument();
+    expect(
+      within(listSection).queryByText('Tempo Máximo de Fonação (TMF)'),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(
+      within(listSection).getByRole('button', { name: 'Ver detalhes de Associação Som-Imagem' }),
+    );
+    expect(
+      within(listSection).getByText(
+        'Nenhuma tentativa foi registrada antes do encerramento desta sessão.',
+      ),
+    ).toBeInTheDocument();
   });
 });

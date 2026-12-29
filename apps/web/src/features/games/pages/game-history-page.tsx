@@ -1,19 +1,11 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Activity,
-  ArrowDownRight,
-  ArrowRight,
-  ArrowUpRight,
   CalendarDays,
-  CheckCircle2,
-  Clock,
   FileBarChart2,
-  Gamepad2,
+  ListChecks,
   RotateCcw,
   SlidersHorizontal,
-  Target,
-  TrendingUp,
   UserCheck,
   Users,
 } from 'lucide-react';
@@ -24,19 +16,14 @@ import { cn } from '@/lib/utils';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { useClinicalContext } from '@/features/patients/context/clinical-context';
 import { usePatients } from '@/features/patients/hooks/use-patients';
-import { formatPatientAgeLabel, formatPatientLastLogin } from '@/features/patients/types';
+import { formatPatientAgeLabel } from '@/features/patients/types';
 import { useVoiceTmfHistory } from '@/features/voice-tmf/hooks/use-voice-tmf';
 import { useGamesCatalog } from '../hooks/use-games-catalog';
 import { useGameHistory } from '../hooks/use-game-history';
 import { GamesAppShell } from '../components/games-app-shell';
-import { PatientReportExpandedContent } from '../components/patient-report-row';
+import { StandardizedActivityList } from '../components/standardized-activity-list';
 import {
-  AreaTrendChart,
-  CapacityImprovementChart,
-  HitsErrorsChart,
-} from '../components/patient-development-charts';
-import {
-  buildPatientDevelopmentSummary,
+  buildStandardizedReportList,
   type ReportKindFilter,
   type ReportPeriodFilter,
 } from '../utils/reports-grouping';
@@ -83,15 +70,17 @@ export function GameHistoryPage() {
     return patients.find((patient) => patient.id === selectedPatient.id) ?? null;
   }, [canManagePatients, patients, selectedPatient]);
 
+  const activePatientBirthDate = activePatientRecord?.birthDate ?? selectedPatient?.birthDate;
+
   const shouldLoadReportData = !canManagePatients || Boolean(selectedPatient);
   const reportPatientId = canManagePatients ? selectedPatient?.id : undefined;
 
   const gameHistoryQuery = useGameHistory(reportPatientId, 50, shouldLoadReportData);
   const tmfHistoryQuery = useVoiceTmfHistory(reportPatientId, 50, shouldLoadReportData);
 
-  const developmentSummary = useMemo(
+  const reportItems = useMemo(
     () =>
-      buildPatientDevelopmentSummary(
+      buildStandardizedReportList(
         gameHistoryQuery.data?.items ?? [],
         tmfHistoryQuery.data?.items ?? [],
         { period, kindFilter, activityKey },
@@ -125,25 +114,6 @@ export function GameHistoryPage() {
     setPeriod('all');
   };
 
-  const trendDeltaText =
-    developmentSummary.capacityDelta > 0
-      ? `+${developmentSummary.capacityDelta}%`
-      : `${developmentSummary.capacityDelta}%`;
-
-  const TrendIcon =
-    developmentSummary.overallTrend === 'evolucao'
-      ? ArrowUpRight
-      : developmentSummary.overallTrend === 'regressao'
-        ? ArrowDownRight
-        : ArrowRight;
-
-  const trendLabel =
-    developmentSummary.overallTrend === 'evolucao'
-      ? 'Evolução'
-      : developmentSummary.overallTrend === 'regressao'
-        ? 'Regressão'
-        : 'Estável';
-
   const isLoadingReport =
     shouldLoadReportData && (gameHistoryQuery.isLoading || tmfHistoryQuery.isLoading);
   const isReportError =
@@ -162,7 +132,7 @@ export function GameHistoryPage() {
               <div className="space-y-1.5 lg:col-span-4">
                 <label
                   htmlFor="report-patient-filter"
-                  className="flex items-center gap-1.5 text-xs font-semibold text-report-ink"
+                  className="flex items-center gap-1.5 text-xs font-semibold text-foreground"
                 >
                   <UserCheck className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                   <span>Paciente</span>
@@ -184,10 +154,11 @@ export function GameHistoryPage() {
                         id: chosen.id,
                         name: chosen.name,
                         ageGroup: chosen.ageGroup,
+                        birthDate: chosen.birthDate,
                       });
                     }
                   }}
-                  className="h-10 w-full rounded-xl border border-border bg-background px-3 text-sm text-report-ink focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+                  className="h-10 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
                 >
                   <option value="">
                     {patientsQuery.isLoading
@@ -196,7 +167,7 @@ export function GameHistoryPage() {
                   </option>
                   {patients.map((patient) => (
                     <option key={patient.id} value={patient.id}>
-                      {patient.name} ({patient.ageGroup})
+                      {patient.name} ({formatPatientAgeLabel(patient.birthDate)})
                     </option>
                   ))}
                 </select>
@@ -205,7 +176,7 @@ export function GameHistoryPage() {
 
             {/* Tipo */}
             <div className={cn('space-y-1.5', canManagePatients ? 'lg:col-span-3' : 'lg:col-span-4')}>
-              <span className="block text-xs font-semibold text-report-ink">Tipo</span>
+              <span className="block text-xs font-semibold text-foreground">Tipo</span>
               <div
                 role="group"
                 aria-label="Filtrar por tipo de atividade"
@@ -226,7 +197,7 @@ export function GameHistoryPage() {
                         'flex-1 h-full rounded-lg px-2 text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
                         isActive
                           ? 'bg-primary text-primary-foreground shadow-xs'
-                          : 'text-report-gray hover:text-report-ink',
+                          : 'text-muted-foreground hover:text-foreground',
                       )}
                     >
                       {option.label}
@@ -240,19 +211,19 @@ export function GameHistoryPage() {
             <div className={cn('space-y-1.5', canManagePatients ? 'lg:col-span-3' : 'lg:col-span-4')}>
               <label
                 htmlFor="report-activity-filter"
-                className="flex items-center gap-1.5 text-xs font-semibold text-report-ink"
+                className="flex items-center gap-1.5 text-xs font-semibold text-foreground"
               >
                 <SlidersHorizontal className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                <span>Área / Jogo / Exercício</span>
+                <span>Jogo / Exercício</span>
               </label>
               <select
                 id="report-activity-filter"
                 aria-label="Filtrar por jogo ou exercício"
                 value={activityKey}
                 onChange={(event) => setActivityKey(event.target.value)}
-                className="h-10 w-full rounded-xl border border-border bg-background px-3 text-sm text-report-ink focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+                className="h-10 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <option value="">Todas as áreas</option>
+                <option value="">Todos</option>
                 {activityOptions.map((option) => (
                   <option key={option.value} value={option.value}>
                     {option.label}
@@ -265,7 +236,7 @@ export function GameHistoryPage() {
             <div className={cn('space-y-1.5', canManagePatients ? 'lg:col-span-2' : 'lg:col-span-4')}>
               <label
                 htmlFor="report-period-filter"
-                className="block text-xs font-semibold text-report-ink"
+                className="block text-xs font-semibold text-foreground"
               >
                 Período
               </label>
@@ -274,7 +245,7 @@ export function GameHistoryPage() {
                 aria-label="Filtrar por período"
                 value={period}
                 onChange={(event) => setPeriod(event.target.value as ReportPeriodFilter)}
-                className="h-10 w-full rounded-xl border border-border bg-background px-3 text-sm text-report-ink focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+                className="h-10 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {PERIOD_FILTER_OPTIONS.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -301,7 +272,7 @@ export function GameHistoryPage() {
           )}
         </section>
 
-        {/* Estado: terapeuta sem paciente filtrado */}
+        {/* Estado: terapeuta sem paciente selecionado */}
         {canManagePatients && !selectedPatient ? (
           patientsQuery.isError ? (
             <Alert variant="destructive">
@@ -321,15 +292,15 @@ export function GameHistoryPage() {
               </div>
             </Alert>
           ) : patientsQuery.isLoading ? (
-            <Skeleton className="h-56 w-full rounded-2xl" />
+            <Skeleton className="h-48 w-full rounded-2xl" />
           ) : patients.length === 0 ? (
             <section className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-card p-10 text-center shadow-xs">
-              <Users className="h-10 w-10 text-report-gray" aria-hidden="true" />
-              <h2 className="text-lg font-bold text-report-ink">
+              <Users className="h-10 w-10 text-muted-foreground" aria-hidden="true" />
+              <h2 className="text-lg font-bold text-foreground">
                 Nenhum paciente cadastrado ainda
               </h2>
-              <p className="max-w-md text-sm text-report-gray">
-                Cadastre um paciente para visualizar os gráficos de acertos, erros e evolução clínica.
+              <p className="max-w-md text-sm text-muted-foreground">
+                Cadastre um paciente para visualizar a lista de jogos e exercícios realizados.
               </p>
             </section>
           ) : (
@@ -338,12 +309,12 @@ export function GameHistoryPage() {
                 <FileBarChart2 className="h-6 w-6" aria-hidden="true" />
               </div>
               <div className="space-y-1 max-w-md">
-                <h2 className="text-lg font-bold text-report-ink">
+                <h2 className="text-lg font-bold text-foreground">
                   Selecione um paciente para visualizar o relatório
                 </h2>
-                <p className="text-sm text-report-gray">
-                  O painel exibe apenas o paciente filtrado, com leitura rápida de acertos, erros,
-                  melhora na capacidade e evolução ou regressão por área.
+                <p className="text-sm text-muted-foreground">
+                  A lista exibe apenas o paciente selecionado, com informações padronizadas de cada
+                  jogo e exercício realizado.
                 </p>
               </div>
               <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
@@ -356,92 +327,73 @@ export function GameHistoryPage() {
                         id: patient.id,
                         name: patient.name,
                         ageGroup: patient.ageGroup,
+                        birthDate: patient.birthDate,
                       })
                     }
                     className="inline-flex h-9 items-center gap-2 rounded-full border border-patient-ice-border bg-patient-ice px-3.5 text-xs font-semibold text-patient-ice-foreground hover:border-primary hover:bg-accent transition-colors cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <UserCheck className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                    <span>{patient.name}</span>
+                    <span>
+                      {patient.name} • {formatPatientAgeLabel(patient.birthDate)}
+                    </span>
                   </button>
                 ))}
               </div>
             </section>
           )
         ) : (
-          <div className="space-y-6">
-            {/* Cabeçalho compacto do paciente filtrado */}
+          <div className="space-y-5">
+            {/* Informações gerais do paciente: apenas nome e idade */}
             {canManagePatients && selectedPatient && (
               <section
-                aria-label={`Paciente filtrado: ${selectedPatient.name}`}
+                aria-label={`Paciente selecionado: ${selectedPatient.name}`}
                 className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-patient-ice-border bg-patient-ice p-4 sm:p-5 shadow-xs"
               >
                 <div className="flex items-center gap-3.5 min-w-0">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-pastel-blue text-pastel-blue-foreground font-extrabold text-sm ring-2 ring-card">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-pastel-blue text-pastel-blue-foreground font-extrabold text-sm ring-2 ring-card">
                     <span aria-hidden="true">{getInitials(selectedPatient.name)}</span>
                   </div>
-                  <div className="min-w-0 space-y-1">
-                    <h2 className="text-base sm:text-lg font-bold text-report-ink truncate">
+                  <div className="min-w-0">
+                    <h2 className="text-base font-bold text-foreground truncate">
                       {selectedPatient.name}
                     </h2>
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-report-gray">
-                      <span>
-                        {activePatientRecord
-                          ? `${formatPatientAgeLabel(activePatientRecord.birthDate)} • ${activePatientRecord.ageGroup}`
-                          : selectedPatient.ageGroup}
-                      </span>
-                      {activePatientRecord && (
-                        <span className="inline-flex items-center gap-1">
-                          <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                          {formatPatientLastLogin(activePatientRecord.lastLoginAt)}
-                        </span>
-                      )}
-                    </div>
-                    {activePatientRecord && activePatientRecord.releasedGames.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 pt-0.5">
-                        {activePatientRecord.releasedGames.map((game) => (
-                          <span
-                            key={game.id}
-                            className="inline-flex items-center gap-1 rounded-full bg-card border border-patient-ice-border px-2 py-0.5 text-[10px] font-semibold text-report-ink"
-                          >
-                            <Gamepad2 className="h-3 w-3 text-primary" aria-hidden="true" />
-                            {game.name}
-                          </span>
-                        ))}
-                      </div>
+                    {activePatientBirthDate && (
+                      <p className="text-xs font-medium text-patient-ice-muted">
+                        {formatPatientAgeLabel(activePatientBirthDate)}
+                      </p>
                     )}
                   </div>
                 </div>
 
-                <Button
-                  type="button"
-                  size="sm"
-                  onClick={() => navigate('/calendario')}
-                  className="rounded-xl bg-warm-amber hover:bg-warm-amber-hover text-warm-amber-foreground font-bold shadow-xs"
-                >
-                  <CalendarDays className="mr-1.5 h-4 w-4" aria-hidden="true" />
-                  Ver calendário
-                </Button>
+                <div className="flex items-center gap-2.5">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-patient-ice-border bg-card px-3 py-1 text-xs font-semibold text-foreground tabular-nums">
+                    <ListChecks className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                    {reportItems.length} {reportItems.length === 1 ? 'registro' : 'registros'}
+                  </span>
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => navigate('/calendario')}
+                    className="rounded-xl bg-warm-amber hover:bg-warm-amber-hover text-warm-amber-foreground font-bold shadow-xs"
+                  >
+                    <CalendarDays className="mr-1.5 h-4 w-4" aria-hidden="true" />
+                    Ver calendário
+                  </Button>
+                </div>
               </section>
             )}
 
             {isLoadingReport ? (
-              <div className="space-y-4" aria-busy="true">
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                  <Skeleton className="h-24 rounded-2xl" />
-                  <Skeleton className="h-24 rounded-2xl" />
-                  <Skeleton className="h-24 rounded-2xl" />
-                  <Skeleton className="h-24 rounded-2xl" />
-                </div>
-                <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-                  <Skeleton className="h-64 rounded-2xl" />
-                  <Skeleton className="h-64 rounded-2xl" />
-                </div>
+              <div className="space-y-3" aria-busy="true">
+                <Skeleton className="h-20 w-full rounded-2xl" />
+                <Skeleton className="h-20 w-full rounded-2xl" />
+                <Skeleton className="h-20 w-full rounded-2xl" />
               </div>
             ) : isReportError ? (
               <Alert variant="destructive">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <p className="text-sm">
-                    Não foi possível carregar os dados clínicos deste paciente no momento.
+                    Não foi possível carregar os registros deste paciente no momento.
                   </p>
                   <Button
                     type="button"
@@ -457,118 +409,31 @@ export function GameHistoryPage() {
                   </Button>
                 </div>
               </Alert>
+            ) : reportItems.length === 0 ? (
+              <section className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-card p-10 text-center shadow-xs">
+                <ListChecks className="h-9 w-9 text-muted-foreground" aria-hidden="true" />
+                <h2 className="text-base font-bold text-foreground">
+                  Nenhum jogo ou exercício encontrado
+                </h2>
+                <p className="max-w-md text-xs text-muted-foreground">
+                  {hasActiveFilters
+                    ? 'Ajuste os filtros de tipo, atividade ou período para visualizar mais registros.'
+                    : 'Assim que um jogo ou exercício for realizado, ele aparecerá nesta lista.'}
+                </p>
+                {hasActiveFilters && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={handleClearFilters}
+                  >
+                    <RotateCcw className="mr-1.5 h-4 w-4" aria-hidden="true" />
+                    Limpar filtros
+                  </Button>
+                )}
+              </section>
             ) : (
-              <>
-                {/* 4 KPIs de leitura clínica rápida */}
-                <section
-                  aria-label="Indicadores de desenvolvimento"
-                  className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
-                >
-                  <div className="rounded-2xl border border-border bg-card p-4 shadow-xs flex items-center gap-3.5">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-pastel-blue text-pastel-blue-foreground">
-                      <Target className="h-5 w-5" aria-hidden="true" />
-                    </div>
-                    <div>
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-report-gray">
-                        Taxa de acerto
-                      </p>
-                      <p className="text-2xl font-extrabold text-report-ink tabular-nums">
-                        {developmentSummary.overallAccuracy}%
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="rounded-2xl border border-border bg-card p-4 shadow-xs flex items-center gap-3.5">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-pastel-peach text-pastel-peach-foreground">
-                      <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
-                    </div>
-                    <div>
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-report-gray">
-                        Acertos × Erros
-                      </p>
-                      <p className="text-base font-extrabold text-report-ink tabular-nums">
-                        <span className="text-primary">{developmentSummary.totalHits}</span>
-                        {' / '}
-                        <span className="text-warm-coral-strong">
-                          {developmentSummary.totalErrors}
-                        </span>
-                      </p>
-                      <p className="text-[11px] text-report-gray">acertos • erros</p>
-                    </div>
-                  </div>
-
-                  <div className="rounded-2xl border border-border bg-card p-4 shadow-xs flex items-center gap-3.5">
-                    <div
-                      className={cn(
-                        'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl',
-                        developmentSummary.overallTrend === 'regressao'
-                          ? 'bg-pastel-rose text-pastel-rose-foreground'
-                          : developmentSummary.overallTrend === 'evolucao'
-                            ? 'bg-pastel-mint text-pastel-mint-foreground'
-                            : 'bg-report-gray-subtle text-report-ink',
-                      )}
-                    >
-                      <TrendIcon className="h-5 w-5" aria-hidden="true" />
-                    </div>
-                    <div>
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-report-gray">
-                        Melhora na capacidade
-                      </p>
-                      <p className="text-2xl font-extrabold text-report-ink tabular-nums">
-                        {trendDeltaText}
-                      </p>
-                      <p className="text-[11px] font-semibold text-report-gray">{trendLabel}</p>
-                    </div>
-                  </div>
-
-                  <div className="rounded-2xl border border-border bg-card p-4 shadow-xs flex items-center gap-3.5">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-report-gray-subtle text-report-ink">
-                      <Activity className="h-5 w-5" aria-hidden="true" />
-                    </div>
-                    <div>
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-report-gray">
-                        Sessões no período
-                      </p>
-                      <p className="text-2xl font-extrabold text-report-ink tabular-nums">
-                        {developmentSummary.totalSessions}
-                      </p>
-                      <p className="text-[11px] text-report-gray">
-                        {developmentSummary.areaProgress.length}{' '}
-                        {developmentSummary.areaProgress.length === 1 ? 'área' : 'áreas'}
-                      </p>
-                    </div>
-                  </div>
-                </section>
-
-                {/* Gráficos de leitura clínica rápida */}
-                <section aria-label="Gráficos de desenvolvimento" className="space-y-5">
-                  <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-                    <HitsErrorsChart points={developmentSummary.hitErrorPoints} />
-                    <CapacityImprovementChart
-                      points={developmentSummary.capacityPoints}
-                      baselineScore={developmentSummary.baselineScore}
-                      latestScore={developmentSummary.latestScore}
-                      delta={developmentSummary.capacityDelta}
-                      trend={developmentSummary.overallTrend}
-                    />
-                  </div>
-                  <AreaTrendChart areas={developmentSummary.areaProgress} />
-                </section>
-
-                {/* Detalhamento agrupado por jogo / exercício */}
-                <section aria-label="Detalhamento por jogo e exercício" className="space-y-3">
-                  <h3 className="flex items-center gap-2 text-sm font-bold uppercase tracking-[0.12em] text-report-ink">
-                    <TrendingUp className="h-4 w-4 text-primary" aria-hidden="true" />
-                    <span>Detalhamento por jogo e exercício</span>
-                  </h3>
-                  <PatientReportExpandedContent
-                    patientId={reportPatientId}
-                    period={period}
-                    kindFilter={kindFilter}
-                    activityKey={activityKey}
-                  />
-                </section>
-              </>
+              <StandardizedActivityList items={reportItems} />
             )}
           </div>
         )}

@@ -397,3 +397,107 @@ export function buildPatientDevelopmentSummary(
     areaProgress,
   };
 }
+
+export interface StandardizedActivityReportItem {
+  id: string;
+  sessionId: string;
+  kind: 'jogo' | 'exercicio';
+  kindLabel: 'Jogo' | 'Exercício';
+  name: string;
+  activityKey: string;
+  stageLabel: string;
+  startedAt: string;
+  dateLabel: string;
+  originLabel: string;
+  status: GameSessionSummary['status'];
+  statusLabel: string;
+  hitsCount: number;
+  errorsCount: number;
+  performancePercentage: number;
+  durationLabel: string;
+  resultSummaryLabel: string;
+}
+
+const REPORT_STATUS_LABELS: Record<GameSessionSummary['status'], string> = {
+  IN_PROGRESS: 'Em andamento',
+  COMPLETED: 'Concluída',
+  ABANDONED: 'Abandonada',
+};
+
+const REPORT_ORIGIN_LABELS: Record<GameSessionSummary['origin'], string> = {
+  CLINICA_PRESENCIAL: 'Clínica',
+  CASA_REMOTO: 'Casa',
+  TESTE_PROFISSIONAL_AUTONOMO: 'Teste',
+};
+
+export function buildStandardizedReportList(
+  gameSessions: readonly GameSessionSummary[],
+  tmfSessions: readonly VoiceTmfSessionSummary[],
+  options: GroupPatientActivitiesOptions = {},
+): StandardizedActivityReportItem[] {
+  const { period = 'all', kindFilter = 'all', activityKey = '', now = new Date() } = options;
+  const items: StandardizedActivityReportItem[] = [];
+
+  if (kindFilter === 'all' || kindFilter === 'jogo') {
+    const filteredGames = filterSessionsByPeriod(gameSessions, period, now);
+    for (const s of filteredGames) {
+      if (activityKey && s.gameSlug !== activityKey) continue;
+      items.push({
+        id: `jogo-${s.id}`,
+        sessionId: s.id,
+        kind: 'jogo',
+        kindLabel: 'Jogo',
+        name: s.gameName,
+        activityKey: s.gameSlug,
+        stageLabel: s.levelTitle,
+        startedAt: s.startedAt,
+        dateLabel: formatFullDateTime(s.startedAt),
+        originLabel: REPORT_ORIGIN_LABELS[s.origin],
+        status: s.status,
+        statusLabel: REPORT_STATUS_LABELS[s.status],
+        hitsCount: s.correctCount,
+        errorsCount: s.errorCount,
+        performancePercentage: Math.round(s.accuracyPercentage),
+        durationLabel: `${s.durationSeconds}s`,
+        resultSummaryLabel: `${s.correctCount} ${s.correctCount === 1 ? 'acerto' : 'acertos'} • ${s.errorCount} ${s.errorCount === 1 ? 'erro' : 'erros'}`,
+      });
+    }
+  }
+
+  if (
+    (kindFilter === 'all' || kindFilter === 'exercicio') &&
+    (!activityKey || activityKey === 'voice-tmf')
+  ) {
+    const filteredTmf = filterSessionsByPeriod(tmfSessions, period, now);
+    for (const s of filteredTmf) {
+      const hitsCount = s.withinRangeCount;
+      const errorsCount = s.belowMinCount + s.aboveMaxCount;
+      const performancePercentage =
+        s.attemptsCount > 0 ? Math.round((hitsCount / s.attemptsCount) * 100) : 0;
+      const avgSec = (s.averageDurationMs / 1000).toFixed(1);
+      items.push({
+        id: `exercicio-${s.id}`,
+        sessionId: s.id,
+        kind: 'exercicio',
+        kindLabel: 'Exercício',
+        name: 'Tempo Máximo de Fonação (TMF)',
+        activityKey: 'voice-tmf',
+        stageLabel: `Fonema ${s.targetPhoneme}`,
+        startedAt: s.startedAt,
+        dateLabel: formatFullDateTime(s.startedAt),
+        originLabel: REPORT_ORIGIN_LABELS[s.origin],
+        status: s.status,
+        statusLabel: REPORT_STATUS_LABELS[s.status],
+        hitsCount,
+        errorsCount,
+        performancePercentage,
+        durationLabel: `Média ${avgSec}s • meta ${s.minDurationSeconds}s–${s.maxDurationSeconds}s`,
+        resultSummaryLabel: `${hitsCount} na meta • ${errorsCount} fora`,
+      });
+    }
+  }
+
+  return items.sort(
+    (a, b) => new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime(),
+  );
+}

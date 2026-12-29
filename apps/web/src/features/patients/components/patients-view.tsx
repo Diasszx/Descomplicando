@@ -69,7 +69,6 @@ export const PatientsView: React.FC<PatientsViewProps> = ({ onNavigateToGames })
       (patient) =>
         patient.name.toLowerCase().includes(query) ||
         patient.email.toLowerCase().includes(query) ||
-        patient.ageGroup.toLowerCase().includes(query) ||
         patient.releasedGames.some((game) => game.name.toLowerCase().includes(query)),
     );
   }, [patients, searchQuery]);
@@ -83,6 +82,7 @@ export const PatientsView: React.FC<PatientsViewProps> = ({ onNavigateToGames })
         id: patient.id,
         name: patient.name,
         ageGroup: patient.ageGroup,
+        birthDate: patient.birthDate,
       });
       toast.success(
         `Contexto ativado: ${patient.name}. Partidas jogadas agora serão gravadas no prontuário deste paciente.`,
@@ -96,6 +96,7 @@ export const PatientsView: React.FC<PatientsViewProps> = ({ onNavigateToGames })
         id: patient.id,
         name: patient.name,
         ageGroup: patient.ageGroup,
+        birthDate: patient.birthDate,
       });
     }
     if (onNavigateToGames) {
@@ -118,7 +119,7 @@ export const PatientsView: React.FC<PatientsViewProps> = ({ onNavigateToGames })
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Buscar por nome do paciente, e-mail, faixa etária ou jogo liberado..."
+            placeholder="Buscar por nome do paciente, e-mail ou jogo liberado..."
             aria-label="Buscar pacientes"
             className="w-full h-10 pl-10 pr-4 text-xs rounded-xl bg-background border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 text-foreground"
           />
@@ -233,7 +234,7 @@ export const PatientsView: React.FC<PatientsViewProps> = ({ onNavigateToGames })
                         )}
                       </div>
                       <p className="text-[11px] text-patient-dark-muted mt-0.5 font-medium">
-                        {formatPatientAgeLabel(patient.birthDate)} • {patient.ageGroup}
+                        {formatPatientAgeLabel(patient.birthDate)}
                       </p>
                     </div>
 
@@ -342,6 +343,7 @@ export const PatientsView: React.FC<PatientsViewProps> = ({ onNavigateToGames })
                         id: patient.id,
                         name: patient.name,
                         ageGroup: patient.ageGroup,
+                        birthDate: patient.birthDate,
                       });
                       navigate('/calendario');
                     }}

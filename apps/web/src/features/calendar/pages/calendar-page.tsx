@@ -19,7 +19,8 @@ import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { useClinicalContext } from '@/features/patients/context/clinical-context';
-import { useClinicalPatients } from '@/features/patients/hooks/use-clinical-patients';
+import { usePatients } from '@/features/patients/hooks/use-patients';
+import { formatPatientAgeLabel } from '@/features/patients/types';
 import { useGameHistory } from '@/features/games/hooks/use-game-history';
 import { useVoiceTmfHistory } from '@/features/voice-tmf/hooks/use-voice-tmf';
 import { GamesAppShell } from '@/features/games/components/games-app-shell';
@@ -75,8 +76,12 @@ export function CalendarPage() {
   const canManagePatients = userRole === 'PROFISSIONAL' || userRole === 'AUTONOMO';
 
   const { selectedPatient, selectPatient, clearPatient } = useClinicalContext();
-  const patientsQuery = useClinicalPatients(canManagePatients);
+  const patientsQuery = usePatients(canManagePatients);
   const patients = patientsQuery.data?.items ?? [];
+  const activePatientRecord = selectedPatient
+    ? patients.find((item) => item.id === selectedPatient.id)
+    : undefined;
+  const activePatientBirthDate = activePatientRecord?.birthDate ?? selectedPatient?.birthDate;
 
   const today = useMemo(() => new Date(), []);
   const [viewYear, setViewYear] = useState(today.getFullYear());
@@ -168,7 +173,9 @@ export function CalendarPage() {
                 </p>
                 <p className="truncate text-sm font-bold text-foreground">
                   {selectedPatient
-                    ? `${selectedPatient.name} (${selectedPatient.ageGroup})`
+                    ? activePatientBirthDate
+                      ? `${selectedPatient.name} (${formatPatientAgeLabel(activePatientBirthDate)})`
+                      : selectedPatient.name
                     : 'Nenhum paciente selecionado'}
                 </p>
               </div>
@@ -195,6 +202,7 @@ export function CalendarPage() {
                       id: chosen.id,
                       name: chosen.name,
                       ageGroup: chosen.ageGroup,
+                      birthDate: chosen.birthDate,
                     });
                   }
                 }}
@@ -207,7 +215,7 @@ export function CalendarPage() {
                 </option>
                 {patients.map((patient) => (
                   <option key={patient.id} value={patient.id}>
-                    {patient.name} ({patient.ageGroup})
+                    {patient.name} ({formatPatientAgeLabel(patient.birthDate)})
                   </option>
                 ))}
               </select>

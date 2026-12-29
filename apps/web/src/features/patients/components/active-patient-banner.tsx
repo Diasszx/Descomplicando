@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { useClinicalContext } from '../context/clinical-context';
 import { useClinicalPatients } from '../hooks/use-clinical-patients';
+import { formatPatientAgeLabel } from '../types';
 
 export interface ActivePatientBannerProps {
   locked?: boolean;
@@ -43,8 +44,13 @@ export function ActivePatientBanner({
               Atendimento Presencial Ativo
             </p>
             <p className="text-sm font-bold text-foreground">
-              Atendendo: {selectedPatient.name}{' '}
-              <span className="font-normal text-muted-foreground">({selectedPatient.ageGroup})</span>
+              Atendendo: {selectedPatient.name}
+              {selectedPatient.birthDate ? (
+                <span className="font-normal text-muted-foreground">
+                  {' '}
+                  ({formatPatientAgeLabel(selectedPatient.birthDate)})
+                </span>
+              ) : null}
             </p>
           </div>
         </div>
@@ -115,7 +121,7 @@ export function ActivePatientBanner({
           </option>
           {patients.map((patient) => (
             <option key={patient.id} value={patient.id}>
-              {patient.name} ({patient.ageGroup})
+              {patient.name}
             </option>
           ))}
         </select>

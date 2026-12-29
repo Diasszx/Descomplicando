@@ -10,7 +10,8 @@ import { resolveGameMediaUrl } from '@/lib/media-url';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { useClinicalContext } from '@/features/patients/context/clinical-context';
-import { useClinicalPatients } from '@/features/patients/hooks/use-clinical-patients';
+import { usePatients } from '@/features/patients/hooks/use-patients';
+import { formatPatientAgeLabel } from '@/features/patients/types';
 import { useGamesCatalog } from '../hooks/use-games-catalog';
 import { useGameHistory } from '../hooks/use-game-history';
 import { useVoiceTmfHistory } from '@/features/voice-tmf/hooks/use-voice-tmf';
@@ -106,7 +107,7 @@ export function GamesCatalogPage() {
   const canManagePatients = userRole === 'PROFISSIONAL' || userRole === 'AUTONOMO';
 
   const { selectedPatient, selectPatient, clearPatient } = useClinicalContext();
-  const patientsQuery = useClinicalPatients(canManagePatients);
+  const patientsQuery = usePatients(canManagePatients);
   const catalogQuery = useGamesCatalog();
 
   const shouldLoadProgress = userRole === 'PACIENTE' || Boolean(selectedPatient);
@@ -334,6 +335,7 @@ export function GamesCatalogPage() {
                         id: chosen.id,
                         name: chosen.name,
                         ageGroup: chosen.ageGroup,
+                        birthDate: chosen.birthDate,
                       });
                     }
                   }}
@@ -346,7 +348,7 @@ export function GamesCatalogPage() {
                   </option>
                   {patients.map((patient) => (
                     <option key={patient.id} value={patient.id}>
-                      {patient.name} ({patient.ageGroup})
+                      {patient.name} ({formatPatientAgeLabel(patient.birthDate)})
                     </option>
                   ))}
                 </select>

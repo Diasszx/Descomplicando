@@ -13,6 +13,7 @@ export interface SelectedClinicalPatient {
   id: string;
   name: string;
   ageGroup: string;
+  birthDate?: string | undefined;
 }
 
 interface ClinicalContextValue {

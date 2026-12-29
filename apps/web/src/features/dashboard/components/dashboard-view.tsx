@@ -10,7 +10,6 @@ import {
   Clock,
   FileBarChart2,
   Gamepad2,
-  History,
   Home,
   Loader2,
   LogIn,
@@ -37,7 +36,6 @@ import { useAuth } from '@/features/auth/hooks/use-auth';
 import { useUserProfile } from '@/features/auth/hooks/use-user-profile';
 import { useClinicalContext } from '@/features/patients/context/clinical-context';
 import { PatientModal } from '@/features/patients/components/patient-modal';
-import { PatientAccessHistoryModal } from '@/features/patients/components/patient-access-history-modal';
 import { usePatients } from '@/features/patients/hooks/use-patients';
 import { useDeletePatient } from '@/features/patients/hooks/use-delete-patient';
 import {
@@ -92,7 +90,6 @@ export const DashboardView: React.FC = () => {
 
   const [isPatientModalOpen, setIsPatientModalOpen] = React.useState(false);
   const [editingPatient, setEditingPatient] = React.useState<PatientSummary | null>(null);
-  const [historyPatient, setHistoryPatient] = React.useState<PatientSummary | null>(null);
   const [deletingPatient, setDeletingPatient] = React.useState<PatientSummary | null>(null);
 
   const user = session?.user;
@@ -110,7 +107,6 @@ export const DashboardView: React.FC = () => {
       (patient) =>
         patient.name.toLowerCase().includes(query) ||
         patient.email.toLowerCase().includes(query) ||
-        patient.ageGroup.toLowerCase().includes(query) ||
         patient.releasedGames.some((game) => game.name.toLowerCase().includes(query)),
     );
   }, [patients, searchQuery]);
@@ -136,6 +132,7 @@ export const DashboardView: React.FC = () => {
         id: updated.id,
         name: updated.name,
         ageGroup: updated.ageGroup,
+        birthDate: updated.birthDate,
       });
     }
   };
@@ -143,7 +140,7 @@ export const DashboardView: React.FC = () => {
   const handleToggleSelectPatient = (patient: PatientSummary) => {
     if (selectedPatient?.id === patient.id) {
       clearPatient();
-      toast.info('Paciente desmarcado. Jogos e histórico voltaram ao seu perfil.');
+      toast.info('Paciente desmarcado. Jogos e relatórios voltaram ao seu perfil.');
       return;
     }
 
@@ -151,20 +148,11 @@ export const DashboardView: React.FC = () => {
       id: patient.id,
       name: patient.name,
       ageGroup: patient.ageGroup,
+      birthDate: patient.birthDate,
     });
     toast.success(
-      `${patient.name} selecionado(a). Os jogos e a sessão Histórico agora estão filtrados para este paciente.`,
+      `${patient.name} selecionado(a). Os jogos e a sessão Relatórios agora estão filtrados para este paciente.`,
     );
-  };
-
-  const handleOpenFullHistory = (patient: PatientSummary) => {
-    selectPatient({
-      id: patient.id,
-      name: patient.name,
-      ageGroup: patient.ageGroup,
-    });
-    setHistoryPatient(null);
-    navigate('/jogos/historico');
   };
 
   const handleConfirmDelete = async () => {
@@ -398,7 +386,7 @@ export const DashboardView: React.FC = () => {
                         )}
                       </div>
                       <p className="text-[11px] text-patient-ice-muted mt-0.5 font-medium">
-                        {formatPatientAgeLabel(patient.birthDate)} • {patient.ageGroup}
+                        {formatPatientAgeLabel(patient.birthDate)}
                       </p>
                       <span
                         className={cn(
@@ -413,7 +401,7 @@ export const DashboardView: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Ícones-botões pastéis: Editar, Calendário, Histórico de acessos, Excluir */}
+                  {/* Ícones-botões pastéis: Editar, Calendário, Excluir */}
                   <div className="flex items-center gap-1 shrink-0">
                     <button
                       type="button"
@@ -431,6 +419,7 @@ export const DashboardView: React.FC = () => {
                           id: patient.id,
                           name: patient.name,
                           ageGroup: patient.ageGroup,
+                          birthDate: patient.birthDate,
                         });
                         navigate('/calendario');
                       }}
@@ -439,15 +428,6 @@ export const DashboardView: React.FC = () => {
                       className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-pastel-peach text-pastel-peach-foreground border border-card shadow-2xs hover:opacity-85 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setHistoryPatient(patient)}
-                      aria-label={`Ver histórico de acessos de ${patient.name}`}
-                      title="Ver histórico de acessos"
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-pastel-lavender text-pastel-lavender-foreground border border-card shadow-2xs hover:opacity-85 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                      <History className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                     <button
                       type="button"
@@ -683,13 +663,6 @@ export const DashboardView: React.FC = () => {
         onClose={handleClosePatientModal}
         initialPatient={editingPatient}
         onUpdated={handlePatientUpdated}
-      />
-
-      {/* Modal de Histórico de Acessos do Paciente */}
-      <PatientAccessHistoryModal
-        patient={historyPatient}
-        onClose={() => setHistoryPatient(null)}
-        onOpenFullHistory={handleOpenFullHistory}
       />
 
       {/* Modal de Confirmação de Exclusão */}

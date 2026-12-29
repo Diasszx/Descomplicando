@@ -11,7 +11,14 @@ const mockClearPatient = vi.fn();
 const mockState = {
   role: 'PACIENTE' as 'PROFISSIONAL' | 'AUTONOMO' | 'PACIENTE',
   selectedPatient: null as { id: string; name: string; ageGroup: string } | null,
-  patients: [{ id: 'pat-1', name: 'Lucas Silva', ageGroup: 'Escolar (6-9)' }],
+  patients: [
+    {
+      id: 'pat-1',
+      name: 'Lucas Silva',
+      birthDate: '2018-05-10',
+      ageGroup: 'Escolar (6-9)',
+    },
+  ],
   gameSessions: [] as GameSessionSummary[],
   tmfSessions: [] as VoiceTmfSessionSummary[],
 };
@@ -36,8 +43,8 @@ vi.mock('@/features/patients/context/clinical-context', () => ({
   }),
 }));
 
-vi.mock('@/features/patients/hooks/use-clinical-patients', () => ({
-  useClinicalPatients: (enabled: boolean) => ({
+vi.mock('@/features/patients/hooks/use-patients', () => ({
+  usePatients: (enabled: boolean) => ({
     data: enabled ? { items: mockState.patients } : undefined,
     isLoading: false,
     isError: false,
@@ -201,6 +208,7 @@ describe('CalendarPage', () => {
       id: 'pat-1',
       name: 'Lucas Silva',
       ageGroup: 'Escolar (6-9)',
+      birthDate: '2018-05-10',
     });
   });
 });
